@@ -32,7 +32,7 @@ Suffix states the purpose: `*.component.tsx`, `*.hook.ts`, `*.store.ts`, `*.util
 ## Documentation
 - JSDoc on every exported symbol (purpose, not internals). Comments only when necessary.
 - Every architectural or tooling decision gets an ADR in `docs/decisions/NNNN-title.md`.
-- User-visible changes go into `CHANGELOG.md` (Keep a Changelog, SemVer); bump `package.json` version on release and tag `vX.Y.Z`.
+- User-visible changes go into `CHANGELOG.md` (Keep a Changelog, SemVer); bump `package.json` version on release, write `docs/releases/vX.Y.Z.md` (used as GitHub release notes) and tag `vX.Y.Z`.
 
 ## Security
 - Keep `public/_headers` CSP strict; no third-party origins, no `eval`.

@@ -1,10 +1,10 @@
 # Changelog
 
-All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Release notes are also published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
+All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Detailed release documents are in [docs/releases](docs/releases) and published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
 
 ## [1.0.0] – 2026-12-01
 
-First release: the e-ink prototype as an installable, offline-first PWA.
+First release: the e-ink prototype as an installable, offline-first PWA. Release document: [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md).
 
 ### Added
 - **Game rules:** full backgammon for two players on one device. Opening roll with one die each (ties re-roll), doubles played four times, as many dice as possible, the higher die when only one can be played, hitting, entering from the bar, bearing off with the exact or a higher number.
