@@ -117,12 +117,13 @@ Coding conventions are in [CLAUDE.md](CLAUDE.md).
 
 - Changes go through pull requests into `main`. The PR workflow must be green.
 - Every push to `main` is built and deployed by Cloudflare Workers Builds ([ADR 0007](docs/decisions/0007-deploy-via-cloudflare-workers-builds.md)).
-- Releases follow Semantic Versioning: bump `package.json`, add a section to [CHANGELOG.md](CHANGELOG.md), tag `vX.Y.Z` and publish a GitHub release.
+- Releases follow Semantic Versioning: bump `package.json`, add a section to [CHANGELOG.md](CHANGELOG.md), write `docs/releases/vX.Y.Z.md`, tag `vX.Y.Z` and publish a GitHub release with that document as its notes.
 - Installed apps pick up a new version at their next start, or within an hour while online.
 
 ## Further documentation
 
 - [CHANGELOG.md](CHANGELOG.md)
+- [Release documents](docs/releases)
 - [SECURITY.md](SECURITY.md)
 - [Architecture decisions](docs/decisions)
 
