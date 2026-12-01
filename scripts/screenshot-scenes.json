@@ -1,0 +1,738 @@
+[
+  {
+    "name": "board-landscape",
+    "width": 1200,
+    "height": 825,
+    "storage": {
+      "bg_settings_v1": {
+        "names": ["Anna", "Ben"],
+        "anim": false,
+        "cube": true,
+        "jacoby": false,
+        "flip": false,
+        "theme": "light"
+      },
+      "bg_game_v1": {
+        "id": 1764600000000,
+        "started": 1764600000000,
+        "names": ["Anna", "Ben"],
+        "pos": {
+          "pts": [
+            0, -2, 0, 0, 0, 2, 4, 0, 3, 0, 0, 0, -4, 4, 0, 0, 0, -3, 0, -4, 1, -1, 0, 0, 1, 0
+          ],
+          "bar": [0, 1],
+          "off": [0, 0]
+        },
+        "phase": "moving",
+        "turn": 0,
+        "dice": [5, 3],
+        "openDice": [0, 0],
+        "played": [],
+        "turnStart": {
+          "pts": [
+            0, -2, 0, 0, 0, 2, 4, 0, 3, 0, 0, 0, -4, 4, 0, 0, 0, -3, 0, -4, 1, -1, 0, 0, 1, 0
+          ],
+          "bar": [0, 1],
+          "off": [0, 0]
+        },
+        "turns": 12,
+        "cube": {
+          "value": 2,
+          "owner": 0
+        },
+        "winner": -1,
+        "result": null,
+        "recorded": false,
+        "last": [],
+        "notes": ["", ""]
+      }
+    },
+    "steps": [
+      {
+        "tapPoint": "[data-source='24']"
+      }
+    ]
+  },
+  {
+    "name": "board-portrait",
+    "width": 825,
+    "height": 1200,
+    "storage": {
+      "bg_settings_v1": {
+        "names": ["Anna", "Ben"],
+        "anim": false,
+        "cube": true,
+        "jacoby": false,
+        "flip": false,
+        "theme": "light"
+      },
+      "bg_game_v1": {
+        "id": 1764600000000,
+        "started": 1764600000000,
+        "names": ["Anna", "Ben"],
+        "pos": {
+          "pts": [
+            0, -2, 0, 0, 0, 2, 4, 0, 3, 0, 0, 0, -4, 4, 0, 0, 0, -3, 0, -4, 1, -1, 0, 0, 1, 0
+          ],
+          "bar": [0, 1],
+          "off": [0, 0]
+        },
+        "phase": "moving",
+        "turn": 0,
+        "dice": [5, 3],
+        "openDice": [0, 0],
+        "played": [],
+        "turnStart": {
+          "pts": [
+            0, -2, 0, 0, 0, 2, 4, 0, 3, 0, 0, 0, -4, 4, 0, 0, 0, -3, 0, -4, 1, -1, 0, 0, 1, 0
+          ],
+          "bar": [0, 1],
+          "off": [0, 0]
+        },
+        "turns": 12,
+        "cube": {
+          "value": 2,
+          "owner": 0
+        },
+        "winner": -1,
+        "result": null,
+        "recorded": false,
+        "last": [],
+        "notes": ["", ""]
+      }
+    },
+    "steps": [
+      {
+        "tapPoint": "[data-source='13']"
+      }
+    ]
+  },
+  {
+    "name": "board-dark",
+    "width": 1200,
+    "height": 825,
+    "storage": {
+      "bg_settings_v1": {
+        "names": ["Anna", "Ben"],
+        "anim": false,
+        "cube": true,
+        "jacoby": false,
+        "flip": false,
+        "theme": "dark"
+      },
+      "bg_game_v1": {
+        "id": 1764600000000,
+        "started": 1764600000000,
+        "names": ["Anna", "Ben"],
+        "pos": {
+          "pts": [
+            0, -2, 0, 0, 0, 2, 4, 0, 3, 0, 0, 0, -4, 4, 0, 0, 0, -3, 0, -4, 1, -1, 0, 0, 1, 0
+          ],
+          "bar": [0, 1],
+          "off": [0, 0]
+        },
+        "phase": "moving",
+        "turn": 0,
+        "dice": [5, 3],
+        "openDice": [0, 0],
+        "played": [],
+        "turnStart": {
+          "pts": [
+            0, -2, 0, 0, 0, 2, 4, 0, 3, 0, 0, 0, -4, 4, 0, 0, 0, -3, 0, -4, 1, -1, 0, 0, 1, 0
+          ],
+          "bar": [0, 1],
+          "off": [0, 0]
+        },
+        "turns": 12,
+        "cube": {
+          "value": 2,
+          "owner": 0
+        },
+        "winner": -1,
+        "result": null,
+        "recorded": false,
+        "last": [],
+        "notes": ["", ""]
+      }
+    },
+    "steps": [
+      {
+        "tapPoint": "[data-source='13']"
+      }
+    ]
+  },
+  {
+    "name": "opening",
+    "width": 1200,
+    "height": 825,
+    "storage": {
+      "bg_settings_v1": {
+        "names": ["Anna", "Ben"],
+        "anim": false,
+        "cube": true,
+        "jacoby": false,
+        "flip": false,
+        "theme": "light"
+      }
+    }
+  },
+  {
+    "name": "last-move",
+    "width": 1200,
+    "height": 825,
+    "storage": {
+      "bg_settings_v1": {
+        "names": ["Anna", "Ben"],
+        "anim": false,
+        "cube": true,
+        "jacoby": false,
+        "flip": false,
+        "theme": "light"
+      },
+      "bg_game_v1": {
+        "id": 1764600000000,
+        "started": 1764600000000,
+        "names": ["Anna", "Ben"],
+        "pos": {
+          "pts": [
+            0, -2, 0, 0, 0, 2, 4, 0, 3, 0, 0, 0, -4, 4, 0, 0, 0, -3, 0, -4, 1, -1, 0, 0, 1, 0
+          ],
+          "bar": [0, 1],
+          "off": [0, 0]
+        },
+        "phase": "preroll",
+        "turn": 0,
+        "dice": [],
+        "openDice": [0, 0],
+        "played": [],
+        "turnStart": null,
+        "turns": 12,
+        "cube": {
+          "value": 1,
+          "owner": -1
+        },
+        "winner": -1,
+        "result": null,
+        "recorded": false,
+        "last": [
+          {
+            "from": 17,
+            "to": 21,
+            "die": 4
+          },
+          {
+            "from": 12,
+            "to": 17,
+            "die": 5
+          }
+        ],
+        "notes": ["Ben played 5-4", ""]
+      }
+    }
+  },
+  {
+    "name": "double-offer",
+    "width": 1200,
+    "height": 825,
+    "storage": {
+      "bg_settings_v1": {
+        "names": ["Anna", "Ben"],
+        "anim": false,
+        "cube": true,
+        "jacoby": false,
+        "flip": false,
+        "theme": "light"
+      },
+      "bg_game_v1": {
+        "id": 1764600000000,
+        "started": 1764600000000,
+        "names": ["Anna", "Ben"],
+        "pos": {
+          "pts": [
+            0, -2, 0, 0, 0, 2, 4, 0, 3, 0, 0, 0, -4, 4, 0, 0, 0, -3, 0, -4, 1, -1, 0, 0, 1, 0
+          ],
+          "bar": [0, 1],
+          "off": [0, 0]
+        },
+        "phase": "offer",
+        "turn": 0,
+        "dice": [],
+        "openDice": [0, 0],
+        "played": [],
+        "turnStart": null,
+        "turns": 12,
+        "cube": {
+          "value": 1,
+          "owner": -1
+        },
+        "winner": -1,
+        "result": null,
+        "recorded": false,
+        "last": [],
+        "notes": ["", ""]
+      }
+    }
+  },
+  {
+    "name": "route-choice",
+    "width": 1200,
+    "height": 825,
+    "storage": {
+      "bg_settings_v1": {
+        "names": ["Anna", "Ben"],
+        "anim": false,
+        "cube": true,
+        "jacoby": false,
+        "flip": false,
+        "theme": "light"
+      },
+      "bg_game_v1": {
+        "id": 1764600000000,
+        "started": 1764600000000,
+        "names": ["Anna", "Ben"],
+        "pos": {
+          "pts": [0, 14, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -14, 0],
+          "bar": [0, 0],
+          "off": [0, 0]
+        },
+        "phase": "moving",
+        "turn": 0,
+        "dice": [6, 4],
+        "openDice": [0, 0],
+        "played": [],
+        "turnStart": {
+          "pts": [0, 14, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -14, 0],
+          "bar": [0, 0],
+          "off": [0, 0]
+        },
+        "turns": 30,
+        "cube": {
+          "value": 1,
+          "owner": -1
+        },
+        "winner": -1,
+        "result": null,
+        "recorded": false,
+        "last": [],
+        "notes": ["", ""]
+      }
+    },
+    "steps": [
+      {
+        "tapPoint": "[data-source='13']"
+      },
+      {
+        "tapPoint": "[data-target='3']"
+      }
+    ]
+  },
+  {
+    "name": "game-over",
+    "width": 1200,
+    "height": 825,
+    "storage": {
+      "bg_settings_v1": {
+        "names": ["Anna", "Ben"],
+        "anim": false,
+        "cube": true,
+        "jacoby": false,
+        "flip": false,
+        "theme": "light"
+      },
+      "bg_game_v1": {
+        "id": 1764600000000,
+        "started": 1764600000000,
+        "names": ["Anna", "Ben"],
+        "pos": {
+          "pts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -5, -4, -3, -3, 0, 0, 0],
+          "bar": [0, 0],
+          "off": [15, 0]
+        },
+        "phase": "over",
+        "turn": 0,
+        "dice": [],
+        "openDice": [0, 0],
+        "played": [],
+        "turnStart": null,
+        "turns": 37,
+        "cube": {
+          "value": 1,
+          "owner": -1
+        },
+        "winner": 0,
+        "result": {
+          "level": 2,
+          "how": "borne off",
+          "points": 2
+        },
+        "recorded": true,
+        "last": [],
+        "notes": ["", ""]
+      },
+      "bg_history_v1": [
+        {
+          "n": 1,
+          "start": 1764600000000,
+          "end": 1764601500000,
+          "names": ["Anna", "Ben"],
+          "finished": true,
+          "winner": 1,
+          "winnerName": "Ben",
+          "level": 1,
+          "how": "borne off",
+          "points": 2,
+          "cube": 2,
+          "turns": 44,
+          "rounds": 22
+        },
+        {
+          "n": 2,
+          "start": 1764601600000,
+          "end": 1764603000000,
+          "names": ["Anna", "Ben"],
+          "finished": true,
+          "winner": 0,
+          "winnerName": "Anna",
+          "level": 2,
+          "how": "borne off",
+          "points": 2,
+          "cube": 1,
+          "turns": 38,
+          "rounds": 19
+        },
+        {
+          "n": 3,
+          "start": 1764603100000,
+          "end": 1764603500000,
+          "names": ["Anna", "Ben"],
+          "finished": true,
+          "winner": 0,
+          "winnerName": "Anna",
+          "level": 0,
+          "how": "double declined",
+          "points": 4,
+          "cube": 4,
+          "turns": 16,
+          "rounds": 8
+        },
+        {
+          "n": 4,
+          "start": 1764603600000,
+          "end": 1764603900000,
+          "names": ["Anna", "Ben"],
+          "finished": false,
+          "winner": -1,
+          "winnerName": "",
+          "level": 0,
+          "how": "",
+          "points": 0,
+          "cube": 1,
+          "turns": 6,
+          "rounds": 3
+        }
+      ]
+    }
+  },
+  {
+    "name": "history",
+    "width": 1200,
+    "height": 825,
+    "storage": {
+      "bg_settings_v1": {
+        "names": ["Anna", "Ben"],
+        "anim": false,
+        "cube": true,
+        "jacoby": false,
+        "flip": false,
+        "theme": "light"
+      },
+      "bg_game_v1": {
+        "id": 1764600000000,
+        "started": 1764600000000,
+        "names": ["Anna", "Ben"],
+        "pos": {
+          "pts": [
+            0, -2, 0, 0, 0, 2, 4, 0, 3, 0, 0, 0, -4, 4, 0, 0, 0, -3, 0, -4, 1, -1, 0, 0, 1, 0
+          ],
+          "bar": [0, 1],
+          "off": [0, 0]
+        },
+        "phase": "preroll",
+        "turn": 0,
+        "dice": [],
+        "openDice": [0, 0],
+        "played": [],
+        "turnStart": null,
+        "turns": 12,
+        "cube": {
+          "value": 1,
+          "owner": -1
+        },
+        "winner": -1,
+        "result": null,
+        "recorded": false,
+        "last": [
+          {
+            "from": 17,
+            "to": 21,
+            "die": 4
+          },
+          {
+            "from": 12,
+            "to": 17,
+            "die": 5
+          }
+        ],
+        "notes": ["Ben played 5-4", ""]
+      },
+      "bg_history_v1": [
+        {
+          "n": 1,
+          "start": 1764600000000,
+          "end": 1764601500000,
+          "names": ["Anna", "Ben"],
+          "finished": true,
+          "winner": 1,
+          "winnerName": "Ben",
+          "level": 1,
+          "how": "borne off",
+          "points": 2,
+          "cube": 2,
+          "turns": 44,
+          "rounds": 22
+        },
+        {
+          "n": 2,
+          "start": 1764601600000,
+          "end": 1764603000000,
+          "names": ["Anna", "Ben"],
+          "finished": true,
+          "winner": 0,
+          "winnerName": "Anna",
+          "level": 2,
+          "how": "borne off",
+          "points": 2,
+          "cube": 1,
+          "turns": 38,
+          "rounds": 19
+        },
+        {
+          "n": 3,
+          "start": 1764603100000,
+          "end": 1764603500000,
+          "names": ["Anna", "Ben"],
+          "finished": true,
+          "winner": 0,
+          "winnerName": "Anna",
+          "level": 0,
+          "how": "double declined",
+          "points": 4,
+          "cube": 4,
+          "turns": 16,
+          "rounds": 8
+        },
+        {
+          "n": 4,
+          "start": 1764603600000,
+          "end": 1764603900000,
+          "names": ["Anna", "Ben"],
+          "finished": false,
+          "winner": -1,
+          "winnerName": "",
+          "level": 0,
+          "how": "",
+          "points": 0,
+          "cube": 1,
+          "turns": 6,
+          "rounds": 3
+        }
+      ]
+    },
+    "steps": [
+      {
+        "click": "Menu"
+      },
+      {
+        "click": "History"
+      }
+    ]
+  },
+  {
+    "name": "settings",
+    "width": 1200,
+    "height": 825,
+    "storage": {
+      "bg_settings_v1": {
+        "names": ["Anna", "Ben"],
+        "anim": false,
+        "cube": true,
+        "jacoby": false,
+        "flip": false,
+        "theme": "light"
+      },
+      "bg_game_v1": {
+        "id": 1764600000000,
+        "started": 1764600000000,
+        "names": ["Anna", "Ben"],
+        "pos": {
+          "pts": [
+            0, -2, 0, 0, 0, 2, 4, 0, 3, 0, 0, 0, -4, 4, 0, 0, 0, -3, 0, -4, 1, -1, 0, 0, 1, 0
+          ],
+          "bar": [0, 1],
+          "off": [0, 0]
+        },
+        "phase": "preroll",
+        "turn": 0,
+        "dice": [],
+        "openDice": [0, 0],
+        "played": [],
+        "turnStart": null,
+        "turns": 12,
+        "cube": {
+          "value": 1,
+          "owner": -1
+        },
+        "winner": -1,
+        "result": null,
+        "recorded": false,
+        "last": [
+          {
+            "from": 17,
+            "to": 21,
+            "die": 4
+          },
+          {
+            "from": 12,
+            "to": 17,
+            "die": 5
+          }
+        ],
+        "notes": ["Ben played 5-4", ""]
+      }
+    },
+    "steps": [
+      {
+        "click": "Menu"
+      },
+      {
+        "click": "Settings"
+      }
+    ]
+  },
+  {
+    "name": "rules",
+    "width": 1200,
+    "height": 825,
+    "storage": {
+      "bg_settings_v1": {
+        "names": ["Anna", "Ben"],
+        "anim": false,
+        "cube": true,
+        "jacoby": false,
+        "flip": false,
+        "theme": "light"
+      },
+      "bg_game_v1": {
+        "id": 1764600000000,
+        "started": 1764600000000,
+        "names": ["Anna", "Ben"],
+        "pos": {
+          "pts": [
+            0, -2, 0, 0, 0, 2, 4, 0, 3, 0, 0, 0, -4, 4, 0, 0, 0, -3, 0, -4, 1, -1, 0, 0, 1, 0
+          ],
+          "bar": [0, 1],
+          "off": [0, 0]
+        },
+        "phase": "preroll",
+        "turn": 0,
+        "dice": [],
+        "openDice": [0, 0],
+        "played": [],
+        "turnStart": null,
+        "turns": 12,
+        "cube": {
+          "value": 1,
+          "owner": -1
+        },
+        "winner": -1,
+        "result": null,
+        "recorded": false,
+        "last": [
+          {
+            "from": 17,
+            "to": 21,
+            "die": 4
+          },
+          {
+            "from": 12,
+            "to": 17,
+            "die": 5
+          }
+        ],
+        "notes": ["Ben played 5-4", ""]
+      }
+    },
+    "steps": [
+      {
+        "click": "Menu"
+      },
+      {
+        "click": "Rules"
+      }
+    ]
+  },
+  {
+    "name": "face-to-face",
+    "width": 825,
+    "height": 1200,
+    "storage": {
+      "bg_settings_v1": {
+        "names": ["Anna", "Ben"],
+        "anim": false,
+        "cube": true,
+        "jacoby": false,
+        "flip": true,
+        "theme": "light"
+      },
+      "bg_game_v1": {
+        "id": 1764600000000,
+        "started": 1764600000000,
+        "names": ["Anna", "Ben"],
+        "pos": {
+          "pts": [
+            0, -2, 0, 0, 0, 2, 4, 0, 3, 0, 0, 0, -4, 4, 0, 0, 0, -3, 0, -4, 1, -1, 0, 0, 1, 0
+          ],
+          "bar": [0, 1],
+          "off": [0, 0]
+        },
+        "phase": "preroll",
+        "turn": 0,
+        "dice": [],
+        "openDice": [0, 0],
+        "played": [],
+        "turnStart": null,
+        "turns": 12,
+        "cube": {
+          "value": 1,
+          "owner": -1
+        },
+        "winner": -1,
+        "result": null,
+        "recorded": false,
+        "last": [
+          {
+            "from": 17,
+            "to": 21,
+            "die": 4
+          },
+          {
+            "from": 12,
+            "to": 17,
+            "die": 5
+          }
+        ],
+        "notes": ["Ben played 5-4", ""]
+      }
+    }
+  }
+]
