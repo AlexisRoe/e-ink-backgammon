@@ -6,16 +6,18 @@ Backgammon for two players on one tablet, designed for e-ink displays. The board
 
 ## Contents
 
-- [Security by Design](#security-by-design)
-- [Features](#features)
-- [How to play](#how-to-play)
-- [Screenshots](#screenshots)
-- [Technologies](#technologies)
-- [Architecture](#architecture)
-- [Development](#development)
-- [Release and deployment](#release-and-deployment)
-- [Further documentation](#further-documentation)
-- [License](#license)
+- [E-ink Backgammon](#e-ink-backgammon)
+  - [Contents](#contents)
+  - [Security by Design](#security-by-design)
+  - [Features](#features)
+  - [How to play](#how-to-play)
+  - [Screenshots](#screenshots)
+  - [Technologies](#technologies)
+  - [Architecture](#architecture)
+  - [Development](#development)
+  - [Release and deployment](#release-and-deployment)
+  - [Further documentation](#further-documentation)
+  - [License](#license)
 
 ## Security by Design
 
@@ -29,21 +31,21 @@ Details: [SECURITY.md](SECURITY.md) and the [ADRs](docs/decisions).
 
 ## Features
 
-| Area | What you get |
-|---|---|
-| **Rules** | Full backgammon rules. Opening roll with one die each; ties re-roll. Doubles are played four times. You must use as many dice as possible, and the higher die when only one can be played. Hitting blots, entering from the bar, bearing off with the exact or a higher number. |
-| **Moving** | Tap a checker and every point it can reach is outlined: single steps and every combined stop, labelled with the dice used (`6`, `3+5`, `3×2`) and marked **HIT** where a blot is hit. Points you can move from have their number in a black box. A checker on the bar is selected automatically. |
-| **Route choice** | If two routes reach the same point but hit different blots, the app asks which route to take. |
-| **Turn flow** | Moves are final. The turn passes by itself once every playable die is used, or right away when no move is possible ("rolled 6-5: no move"). Dashed rings show where the opponent's checkers landed last turn. |
-| **Doubling cube** | Double before rolling, then take or drop. The cube moves to its owner's side, up to 64. It can be turned off in the settings. |
-| **Scoring** | Single game, gammon (2×) and backgammon (3×), times the cube. Optional Jacoby rule. Players can resign at any time with the result the board shows. |
-| **Dice animation** | An e-ink friendly roll of six hard-cut frames, where the dice jump and tilt, then settle. It can be turned off. |
-| **History** | Every finished or abandoned game, with date, players, result, rounds and points, plus wins and points per player. It can be cleared after a confirmation. |
-| **Two-player layout** | The player rails run along the board's long sides: top and bottom in landscape, left and right around the turned board in portrait. Black's rail can be turned upside down for face-to-face play. Point numbers are shown from the side of the player to move. |
-| **Themes** | Light (default) and dark, chosen in the settings. Checkers keep their colours in both themes. |
-| **Offline & updates** | Installable PWA that works fully offline. New versions install and load automatically, with no prompt and no lost game. |
-| **Resume** | Close the app at any point and continue exactly where you stopped. |
-| **About** | Settings show the application name, version, build time and the GitHub commit of the running build. |
+| Area                  | What you get                                                                                                                                                                                                                                                                                     |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Rules**             | Full backgammon rules. Opening roll with one die each; ties re-roll. Doubles are played four times. You must use as many dice as possible, and the higher die when only one can be played. Hitting blots, entering from the bar, bearing off with the exact or a higher number.                  |
+| **Moving**            | Tap a checker and every point it can reach is outlined: single steps and every combined stop, labelled with the dice used (`6`, `3+5`, `3×2`) and marked **HIT** where a blot is hit. Points you can move from have their number in a black box. A checker on the bar is selected automatically. |
+| **Route choice**      | If two routes reach the same point but hit different blots, the app asks which route to take.                                                                                                                                                                                                    |
+| **Turn flow**         | Moves are final. The turn passes by itself once every playable die is used, or right away when no move is possible ("rolled 6-5: no move"). Dashed rings show where the opponent's checkers landed last turn.                                                                                    |
+| **Doubling cube**     | Double before rolling, then take or drop. The cube moves to its owner's side, up to 64. It can be turned off in the settings.                                                                                                                                                                    |
+| **Scoring**           | Single game, gammon (2×) and backgammon (3×), times the cube. Optional Jacoby rule. Players can resign at any time with the result the board shows.                                                                                                                                              |
+| **Dice animation**    | An e-ink friendly roll of six hard-cut frames, where the dice jump and tilt, then settle. It can be turned off.                                                                                                                                                                                  |
+| **History**           | Every finished or abandoned game, with date, players, result, rounds and points, plus wins and points per player. It can be cleared after a confirmation.                                                                                                                                        |
+| **Two-player layout** | The player rails run along the board's long sides: top and bottom in landscape, left and right around the turned board in portrait. Black's rail can be turned upside down for face-to-face play. Point numbers are shown from the side of the player to move.                                   |
+| **Themes**            | Light (default) and dark, chosen in the settings. Checkers keep their colours in both themes.                                                                                                                                                                                                    |
+| **Offline & updates** | Installable PWA that works fully offline. New versions install and load automatically, with no prompt and no lost game.                                                                                                                                                                          |
+| **Resume**            | Close the app at any point and continue exactly where you stopped.                                                                                                                                                                                                                               |
+| **About**             | Settings show the application name, version, build time and the GitHub commit of the running build.                                                                                                                                                                                              |
 
 ## How to play
 
@@ -57,25 +59,25 @@ White moves from point 24 toward 1, Black the opposite way. The short rules are 
 
 ## Screenshots
 
-| | |
-|---|---|
-| ![Landscape board with targets](screenshots/board-landscape.png) **Landscape:** selected checker with a single step that hits and a combined stop | ![Dark theme](screenshots/board-dark.png) **Dark theme**, chosen in the settings |
-| ![Portrait board](screenshots/board-portrait.png) **Portrait:** board turned, rails left and right | ![Face to face](screenshots/face-to-face.png) **Face to face:** Black's rail upside down, last-move rings |
-| ![Opening roll](screenshots/opening.png) **Opening:** both players roll one die | ![Before the roll](screenshots/last-move.png) **Before the roll:** Roll / Double, where the opponent landed |
-| ![Double offered](screenshots/double-offer.png) **Double offered:** Take or Drop | ![Route choice](screenshots/route-choice.png) **Route choice:** same target, different hits |
-| ![Game over](screenshots/game-over.png) **Game over:** points, result and rounds | ![History](screenshots/history.png) **History** with totals per player |
-| ![Settings](screenshots/settings.png) **Settings:** names, options, theme, build info | ![Rules](screenshots/rules.png) **Rules in brief** |
+|                                                                                                                                                   |                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| ![Landscape board with targets](screenshots/board-landscape.png) **Landscape:** selected checker with a single step that hits and a combined stop | ![Dark theme](screenshots/board-dark.png) **Dark theme**, chosen in the settings                            |
+| ![Portrait board](screenshots/board-portrait.png) **Portrait:** board turned, rails left and right                                                | ![Face to face](screenshots/face-to-face.png) **Face to face:** Black's rail upside down, last-move rings   |
+| ![Opening roll](screenshots/opening.png) **Opening:** both players roll one die                                                                   | ![Before the roll](screenshots/last-move.png) **Before the roll:** Roll / Double, where the opponent landed |
+| ![Double offered](screenshots/double-offer.png) **Double offered:** Take or Drop                                                                  | ![Route choice](screenshots/route-choice.png) **Route choice:** same target, different hits                 |
+| ![Game over](screenshots/game-over.png) **Game over:** points, result and rounds                                                                  | ![History](screenshots/history.png) **History** with totals per player                                      |
+| ![Settings](screenshots/settings.png) **Settings:** names, options, theme, build info                                                             | ![Rules](screenshots/rules.png) **Rules in brief**                                                          |
 
 ## Technologies
 
-| Purpose | Technology |
-|---|---|
-| UI | React 19, TypeScript (strict), plain CSS, SVG via JSX |
-| State | zustand with validated localStorage persistence |
-| Build & PWA | Vite, vite-plugin-pwa (Workbox, precache, auto update) |
-| Font | Atkinson Hyperlegible via `@fontsource` (self-hosted) |
-| Quality | Biome (lint + format), Vitest + Testing Library (coverage thresholds), CodeQL |
-| Hosting | Cloudflare Workers (static assets) via Workers Builds |
+| Purpose     | Technology                                                                    |
+| ----------- | ----------------------------------------------------------------------------- |
+| UI          | React 19, TypeScript (strict), plain CSS, SVG via JSX                         |
+| State       | zustand with validated localStorage persistence                               |
+| Build & PWA | Vite, vite-plugin-pwa (Workbox, precache, auto update)                        |
+| Font        | Atkinson Hyperlegible via `@fontsource` (self-hosted)                         |
+| Quality     | Biome (lint + format), Vitest + Testing Library (coverage thresholds), CodeQL |
+| Hosting     | Cloudflare Workers (static assets) via Workers Builds                         |
 
 ## Architecture
 
