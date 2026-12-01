@@ -1,0 +1,184 @@
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { geometry, pointX, slotY } from "@/features/board/board-geometry.utils";
+import { SETTINGS_STORAGE_KEY } from "@/storage/storage.constants";
+import { useGameStore } from "@/stores/game.store";
+import { useHistoryStore } from "@/stores/history.store";
+import { useSettingsStore } from "@/stores/settings.store";
+import { game, loadGame } from "@/test/game.utils";
+import { makePosition } from "@/test/positions.utils";
+import { App } from "./app.component";
+
+// jsdom has no layout: the board falls back to a 1200×900 viewBox, drawn 1:1.
+const G = geometry(1200, 900);
+
+beforeEach(() => {
+  vi.spyOn(SVGElement.prototype, "getBoundingClientRect").mockReturnValue({
+    left: 0,
+    top: 0,
+    width: 1200,
+    height: 900,
+    x: 0,
+    y: 0,
+    right: 1200,
+    bottom: 900,
+    toJSON: () => ({}),
+  });
+  useSettingsStore.setState({ anim: false });
+});
+
+afterEach(() => vi.restoreAllMocks());
+
+function tapPoint(i: number, k = 0) {
+  const svg = screen.getByRole("img", { name: "Backgammon board" });
+  fireEvent.click(svg, { clientX: pointX(G, i), clientY: slotY(G, i, k) });
+}
+
+function mockRolls(...values: number[]) {
+  const spy = vi.spyOn(Math, "random");
+  for (const v of values) spy.mockReturnValueOnce((v - 1) / 6 + 0.01);
+}
+
+const panel = (name: RegExp) => screen.getByRole("region", { name });
+
+describe("App", () => {
+  it("starts in light mode with both players ready to roll", () => {
+    render(<App />);
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(screen.getAllByText("Highest die starts")).toHaveLength(2);
+    expect(within(panel(/White/)).getByRole("button", { name: "Roll" })).toBeEnabled();
+  });
+
+  it("plays an opening roll and a move by tapping checker and target", () => {
+    mockRolls(6, 1);
+    render(<App />);
+    fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Roll" }));
+    expect(game().phase).toBe("moving");
+    expect(screen.getByText("White starts with 6 vs 1")).toBeInTheDocument();
+
+    tapPoint(13, 4);
+    expect(screen.getByTestId("selection")).toBeInTheDocument();
+    expect(document.querySelector("[data-target='7']")).not.toBeNull();
+
+    tapPoint(7);
+    expect(game().played).toEqual([{ from: 13, to: 7, die: 6 }]);
+    expect(screen.getByRole("img", { name: "die 6 used" })).toBeInTheDocument();
+    tapPoint(8, 2);
+    tapPoint(7, 1);
+    expect(game().phase).toBe("preroll");
+    expect(game().turn).toBe(1);
+    expect(screen.getByText("White played 6-1 · Round 1")).toBeInTheDocument();
+  });
+
+  it("lets the player choose between routes that hit differently", () => {
+    const pos = makePosition({ 13: 1, 1: 14, 9: -1, 24: -14 });
+    loadGame({ phase: "moving", turn: 0, dice: [6, 4], pos, turnStart: pos });
+    render(<App />);
+    tapPoint(13);
+    tapPoint(3);
+    const dlg = screen.getByRole("dialog", { name: "Choose your route" });
+    fireEvent.click(within(dlg).getByRole("button", { name: "Via 9 — hits on 9" }));
+    expect(game().pos.bar[1]).toBe(1);
+    expect(game().phase).toBe("preroll");
+  });
+
+  it("doubles and takes via the panels", () => {
+    loadGame({ phase: "preroll", turn: 0 });
+    render(<App />);
+    fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Double ×2" }));
+    expect(screen.getByText("White doubles to 2")).toBeInTheDocument();
+    fireEvent.click(within(panel(/Black/)).getByRole("button", { name: "Take" }));
+    expect(game().cube).toEqual({ value: 2, owner: 1 });
+    expect(screen.getByTestId("cube")).toHaveTextContent("2");
+  });
+
+  it("switches to dark mode in the settings and shows the build info", () => {
+    render(<App />);
+    fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    const dlg = screen.getByRole("dialog", { name: "Settings" });
+    expect(within(dlg).getByRole("radio", { name: "Light" })).toBeChecked();
+    expect(within(dlg).getByText("E-ink Backgammon")).toBeInTheDocument();
+    expect(within(dlg).getByText("Version")).toBeInTheDocument();
+    expect(within(dlg).getByText("Commit")).toBeInTheDocument();
+
+    fireEvent.change(within(dlg).getByLabelText("White player name"), {
+      target: { value: "Ann" },
+    });
+    fireEvent.click(within(dlg).getByRole("radio", { name: "Dark" }));
+    fireEvent.click(within(dlg).getByRole("button", { name: "Save" }));
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) ?? "{}").theme).toBe("dark");
+    expect(game().names[0]).toBe("Ann");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("opens rules and history from the menu; Escape closes", () => {
+    render(<App />);
+    fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Rules" }));
+    expect(screen.getByRole("dialog", { name: "Rules in brief" })).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(within(panel(/Black/)).getByRole("button", { name: "Menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "History" }));
+    expect(screen.getByText(/No games yet/)).toBeInTheDocument();
+  });
+
+  it("asks before abandoning a running game and records it", () => {
+    loadGame({ phase: "preroll", turn: 1, turns: 3 });
+    render(<App />);
+    fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "New game" }));
+    fireEvent.click(screen.getByRole("button", { name: "Start new game" }));
+    expect(game().phase).toBe("opening");
+    expect(useHistoryStore.getState().entries[0]?.finished).toBe(false);
+  });
+
+  it("shows the result after a resignation and lists it in the history", () => {
+    loadGame({ phase: "preroll", turn: 0 });
+    render(<App />);
+    fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "White resigns" }));
+    const dlg = screen.getByRole("dialog", { name: "Black wins" });
+    expect(dlg).toHaveTextContent("3 points — White resigned (backgammon), cube at 1.");
+    fireEvent.click(within(dlg).getByRole("button", { name: "History" }));
+    const hist = screen.getByRole("dialog", { name: "Game history" });
+    expect(within(hist).getByTestId("totals")).toHaveTextContent("Black: 1 win, 3 pts");
+    expect(hist).toHaveTextContent("Black won — resigned, backgammon");
+    fireEvent.click(within(hist).getByRole("button", { name: "Clear history" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(useHistoryStore.getState().entries).toEqual([]);
+    expect(within(panel(/Black/)).getByText("Winner — 3 pts")).toBeInTheDocument();
+    fireEvent.click(within(panel(/Black/)).getByRole("button", { name: "New game" }));
+    expect(game().phase).toBe("opening");
+  });
+
+  it("animates the roll with hard cuts and disables buttons meanwhile", () => {
+    vi.useFakeTimers();
+    useSettingsStore.setState({ anim: true });
+    loadGame({ phase: "preroll", turn: 0 });
+    render(<App />);
+    fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Roll" }));
+    expect(within(panel(/White/)).getByRole("button", { name: "Roll" })).toBeDisabled();
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(useGameStore.getState().game.phase).not.toBe("preroll");
+    vi.useRealTimers();
+  });
+
+  it("re-lays out on resize into portrait", () => {
+    vi.useFakeTimers();
+    render(<App />);
+    Object.defineProperty(window, "innerWidth", { value: 600, configurable: true });
+    Object.defineProperty(window, "innerHeight", { value: 900, configurable: true });
+    act(() => {
+      window.dispatchEvent(new Event("resize"));
+      vi.advanceTimersByTime(200);
+    });
+    expect(document.querySelector("main")).toHaveClass("vb");
+    Object.defineProperty(window, "innerWidth", { value: 1024, configurable: true });
+    Object.defineProperty(window, "innerHeight", { value: 768, configurable: true });
+    vi.useRealTimers();
+  });
+});

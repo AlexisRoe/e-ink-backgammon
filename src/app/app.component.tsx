@@ -1,0 +1,229 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { Player } from "@/engine/backgammon.types";
+import type { TargetOption } from "@/engine/game.types";
+import { BLACK, WHITE } from "@/engine/position.utils";
+import { isComplete, routeGroups, sources, targetsFor } from "@/engine/turn.utils";
+import { Board } from "@/features/board/board.component";
+import { decideTap } from "@/features/board/board-tap.utils";
+import type { DialogState, RouteChoice } from "@/features/dialogs/dialog.types";
+import { HistoryDialog } from "@/features/dialogs/history-dialog.component";
+import { SettingsDialog } from "@/features/dialogs/settings-dialog.component";
+import {
+  ConfirmClearDialog,
+  ConfirmNewDialog,
+  GameOverDialog,
+  MenuDialog,
+  RouteDialog,
+  RulesDialog,
+} from "@/features/dialogs/simple-dialogs.component";
+import { rollDie, useRollAnimation } from "@/features/dice/roll-animation.hook";
+import type { PanelAction } from "@/features/panel/panel-view.utils";
+import { PlayerPanel } from "@/features/panel/player-panel.component";
+import { usePwaAutoUpdate } from "@/hooks/pwa-update.hook";
+import { useThemeEffect } from "@/hooks/theme.hook";
+import { useViewport } from "@/hooks/viewport.hook";
+import { useGameStore } from "@/stores/game.store";
+import { useHistoryStore } from "@/stores/history.store";
+import { type SettingsData, useSettingsStore } from "@/stores/settings.store";
+
+/** Point number as seen by `persp`. */
+function viewPoint(to: number | "off", persp: Player): string {
+  if (to === "off") return "off";
+  return String(persp === WHITE ? to : 25 - to);
+}
+
+/** The game screen: two player rails around the board, plus dialogs. */
+export function App() {
+  usePwaAutoUpdate();
+  const { portrait, layoutKey } = useViewport();
+  const settings = useSettingsStore();
+  const history = useHistoryStore();
+  const { game, seqs, maxLen, sel } = useGameStore();
+  const actions = useGameStore.getState();
+  const anim = useRollAnimation(settings.anim);
+  const [dialog, setDialog] = useState<DialogState | null>(null);
+
+  useThemeEffect(settings.theme);
+
+  // Show the result whenever a game ends (and on start when the last game is over).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-open only for a new game id
+  useEffect(() => {
+    if (game.phase === "over") setDialog({ kind: "over" });
+  }, [game.phase, game.id]);
+
+  const close = useCallback(() => setDialog(null), []);
+  const moving = game.phase === "moving" && !anim.animating;
+  const srcs = useMemo(
+    () => (game.phase === "moving" ? sources(seqs, game.played) : new Set<string>()),
+    [game.phase, seqs, game.played],
+  );
+  const targets = useMemo(
+    () => (sel === null ? {} : targetsFor(seqs, game.played, sel)),
+    [seqs, game.played, sel],
+  );
+
+  const startNew = () => {
+    actions.startNew();
+    setDialog(null);
+  };
+
+  const askNew = () => {
+    if (game.phase === "over" || (game.phase === "opening" && game.turns === 0)) startNew();
+    else setDialog({ kind: "askNew" });
+  };
+
+  const onPanelAction = (a: PanelAction) => {
+    switch (a) {
+      case "open": {
+        const w = rollDie();
+        const b = rollDie();
+        anim.play([WHITE, BLACK], [1, 1], [[w], [b]], () =>
+          useGameStore.getState().applyOpeningRoll(w, b),
+        );
+        break;
+      }
+      case "roll": {
+        const x = rollDie();
+        const y = rollDie();
+        anim.play([game.turn], [2], [[x, y]], () => useGameStore.getState().applyRoll(x, y));
+        break;
+      }
+      case "double":
+        actions.offerDouble();
+        break;
+      case "take":
+        actions.take();
+        break;
+      case "drop":
+        actions.drop();
+        break;
+      case "new":
+        startNew();
+        break;
+    }
+  };
+
+  const chooseAndMove = (opts: TargetOption[]) => {
+    const groups = routeGroups(opts);
+    const first = opts[0];
+    if (!first) return;
+    if (groups.length === 1) {
+      actions.doMoves(first.moves);
+      return;
+    }
+    const persp = game.turn;
+    const routes: RouteChoice[] = groups.map((gr) => ({
+      moves: gr.moves,
+      via: gr.moves
+        .slice(0, -1)
+        .map((m) => viewPoint(m.to, persp))
+        .join(", "),
+      hits: gr.hits.map((t) => viewPoint(t, persp)).join(", "),
+    }));
+    setDialog({ kind: "route", routes });
+  };
+
+  const onBoardTap = (r: number | "bar" | "off" | null) => {
+    if (game.phase !== "moving" || anim.animating || isComplete(game, maxLen)) return;
+    const act = decideTap(r, sel, targets, srcs);
+    if (act.type === "move") chooseAndMove(act.options);
+    else if (act.type === "select") actions.select(act.src);
+  };
+
+  const saveSettings = (data: SettingsData) => {
+    useSettingsStore.getState().save(data);
+    useGameStore.getState().renamePlayers(data.names);
+    setDialog(null);
+  };
+
+  const panel = (p: Player) => (
+    <PlayerPanel
+      key={`p${p}`}
+      player={p}
+      game={game}
+      cubeEnabled={settings.cube}
+      flip={settings.flip && p === BLACK}
+      portrait={portrait}
+      animating={anim.animating}
+      frame={anim.frames[p]}
+      onAction={onPanelAction}
+      onMenu={() => setDialog({ kind: "menu" })}
+    />
+  );
+
+  const board = (
+    <Board
+      key="board"
+      game={game}
+      sel={sel}
+      targets={moving ? targets : {}}
+      sources={srcs}
+      moving={moving}
+      cubeEnabled={settings.cube}
+      portrait={portrait}
+      layoutKey={layoutKey}
+      onTap={onBoardTap}
+    />
+  );
+
+  return (
+    <>
+      <main className={`app ${portrait ? "vb" : "hb"}`}>
+        {portrait ? [panel(WHITE), board, panel(BLACK)] : [panel(BLACK), board, panel(WHITE)]}
+      </main>
+      {dialog?.kind === "menu" && (
+        <MenuDialog
+          game={game}
+          onNew={askNew}
+          onHistory={() => setDialog({ kind: "history" })}
+          onSettings={() => setDialog({ kind: "settings" })}
+          onRules={() => setDialog({ kind: "rules" })}
+          onResign={(p) => {
+            setDialog(null);
+            actions.resign(p);
+          }}
+          onClose={close}
+        />
+      )}
+      {dialog?.kind === "askNew" && <ConfirmNewDialog onNew={startNew} onClose={close} />}
+      {dialog?.kind === "over" && (
+        <GameOverDialog
+          game={game}
+          onNew={startNew}
+          onHistory={() => setDialog({ kind: "history" })}
+          onClose={close}
+        />
+      )}
+      {dialog?.kind === "history" && (
+        <HistoryDialog
+          entries={history.entries}
+          onAskClear={() => setDialog({ kind: "askClear" })}
+          onClose={close}
+        />
+      )}
+      {dialog?.kind === "askClear" && (
+        <ConfirmClearDialog
+          onClear={() => {
+            history.clear();
+            setDialog(null);
+          }}
+          onCancel={() => setDialog({ kind: "history" })}
+        />
+      )}
+      {dialog?.kind === "settings" && (
+        <SettingsDialog settings={settings} onSave={saveSettings} onClose={close} />
+      )}
+      {dialog?.kind === "rules" && <RulesDialog onClose={close} />}
+      {dialog?.kind === "route" && (
+        <RouteDialog
+          routes={dialog.routes}
+          onChoose={(r) => {
+            setDialog(null);
+            actions.doMoves(r.moves);
+          }}
+          onClose={close}
+        />
+      )}
+    </>
+  );
+}

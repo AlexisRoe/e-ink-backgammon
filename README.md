@@ -1,2 +1,131 @@
-# e-ink-backgammon
-Backgammon game for two players to be intented to be played on an e-ink tablet
+# E-ink Backgammon
+
+Backgammon for two players on one tablet, designed for e-ink displays. The board looks like it was printed in black ink on paper: no colours, no fades, only hard redraws. The app is a Progressive Web App: after the first visit it works fully offline, installs to the home screen and updates itself.
+
+![Board in landscape with a selected checker and its targets](screenshots/board-landscape.png)
+
+## Contents
+
+- [E-ink Backgammon](#e-ink-backgammon)
+  - [Contents](#contents)
+  - [Security by Design](#security-by-design)
+  - [Features](#features)
+  - [How to play](#how-to-play)
+  - [Screenshots](#screenshots)
+  - [Technologies](#technologies)
+  - [Architecture](#architecture)
+  - [Development](#development)
+  - [Release and deployment](#release-and-deployment)
+  - [Further documentation](#further-documentation)
+  - [License](#license)
+
+## Security by Design
+
+Security is built in from the development environment to delivery:
+
+- **Development setup:** dependencies are pinned to exact versions and installed with `npm ci` and npm lifecycle scripts turned off (`ignore-scripts=true`). `npm audit` and npm signature checks run in CI. GitHub Actions are pinned to commit SHAs and run with read-only permissions. Pull requests also run CodeQL, dependency review and gitleaks secret scanning, and Dependabot proposes updates weekly ([ADR 0002](docs/decisions/0002-supply-chain-hardening.md)).
+- **Delivery:** only static files are served via Cloudflare, with a strict Content-Security-Policy: own origin only, no inline scripts, no `eval`, Trusted Types required. HSTS, `Referrer-Policy: no-referrer`, COOP and a restrictive `Permissions-Policy` are set as well ([`public/_headers`](public/_headers)).
+- **Privacy:** there is no backend, no analytics and no third-party origin. Even the font is self-hosted. The game, history and settings stay in the browser's local storage and are validated whenever they are loaded.
+
+Details: [SECURITY.md](SECURITY.md) and the [ADRs](docs/decisions).
+
+## Features
+
+| Area                  | What you get                                                                                                                                                                                                                                                                                     |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Rules**             | Full backgammon rules. Opening roll with one die each; ties re-roll. Doubles are played four times. You must use as many dice as possible, and the higher die when only one can be played. Hitting blots, entering from the bar, bearing off with the exact or a higher number.                  |
+| **Moving**            | Tap a checker and every point it can reach is outlined: single steps and every combined stop, labelled with the dice used (`6`, `3+5`, `3×2`) and marked **HIT** where a blot is hit. Points you can move from have their number in a black box. A checker on the bar is selected automatically. |
+| **Route choice**      | If two routes reach the same point but hit different blots, the app asks which route to take.                                                                                                                                                                                                    |
+| **Turn flow**         | Moves are final. The turn passes by itself once every playable die is used, or right away when no move is possible ("rolled 6-5: no move"). Dashed rings show where the opponent's checkers landed last turn.                                                                                    |
+| **Doubling cube**     | Double before rolling, then take or drop. The cube moves to its owner's side, up to 64. It can be turned off in the settings.                                                                                                                                                                    |
+| **Scoring**           | Single game, gammon (2×) and backgammon (3×), times the cube. Optional Jacoby rule. Players can resign at any time with the result the board shows.                                                                                                                                              |
+| **Dice animation**    | An e-ink friendly roll of six hard-cut frames, where the dice jump and tilt, then settle. It can be turned off.                                                                                                                                                                                  |
+| **History**           | Every finished or abandoned game, with date, players, result, rounds and points, plus wins and points per player. It can be cleared after a confirmation.                                                                                                                                        |
+| **Two-player layout** | The player rails run along the board's long sides: top and bottom in landscape, left and right around the turned board in portrait. Black's rail can be turned upside down for face-to-face play. Point numbers are shown from the side of the player to move.                                   |
+| **Themes**            | Light (default) and dark, chosen in the settings. Checkers keep their colours in both themes.                                                                                                                                                                                                    |
+| **Offline & updates** | Installable PWA that works fully offline. New versions install and load automatically, with no prompt and no lost game.                                                                                                                                                                          |
+| **Resume**            | Close the app at any point and continue exactly where you stopped.                                                                                                                                                                                                                               |
+| **About**             | Settings show the application name, version, build time and the GitHub commit of the running build.                                                                                                                                                                                              |
+
+## How to play
+
+1. Open the app (locally: `npm run dev`, see [Development](#development)). Optionally choose **Install app** or **Add to Home Screen** in the browser menu.
+2. Both players tap **Roll**. The higher die starts and moves with both numbers.
+3. Tap one of your checkers (its point number is in a black box), then tap one of the outlined targets. Repeat until the turn passes by itself.
+4. Before rolling you can **Double**; your opponent then has to **Take** or **Drop**.
+5. The menu (☰ in each rail) has New game, History, Settings, Rules and Resign.
+
+White moves from point 24 toward 1, Black the opposite way. The short rules are also in the app under **Menu → Rules**.
+
+## Screenshots
+
+|                                                                                                                                                   |                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| ![Landscape board with targets](screenshots/board-landscape.png) **Landscape:** selected checker with a single step that hits and a combined stop | ![Dark theme](screenshots/board-dark.png) **Dark theme**, chosen in the settings                            |
+| ![Portrait board](screenshots/board-portrait.png) **Portrait:** board turned, rails left and right                                                | ![Face to face](screenshots/face-to-face.png) **Face to face:** Black's rail upside down, last-move rings   |
+| ![Opening roll](screenshots/opening.png) **Opening:** both players roll one die                                                                   | ![Before the roll](screenshots/last-move.png) **Before the roll:** Roll / Double, where the opponent landed |
+| ![Double offered](screenshots/double-offer.png) **Double offered:** Take or Drop                                                                  | ![Route choice](screenshots/route-choice.png) **Route choice:** same target, different hits                 |
+| ![Game over](screenshots/game-over.png) **Game over:** points, result and rounds                                                                  | ![History](screenshots/history.png) **History** with totals per player                                      |
+| ![Settings](screenshots/settings.png) **Settings:** names, options, theme, build info                                                             | ![Rules](screenshots/rules.png) **Rules in brief**                                                          |
+
+## Technologies
+
+| Purpose     | Technology                                                                    |
+| ----------- | ----------------------------------------------------------------------------- |
+| UI          | React 19, TypeScript (strict), plain CSS, SVG via JSX                         |
+| State       | zustand with validated localStorage persistence                               |
+| Build & PWA | Vite, vite-plugin-pwa (Workbox, precache, auto update)                        |
+| Font        | Atkinson Hyperlegible via `@fontsource` (self-hosted)                         |
+| Quality     | Biome (lint + format), Vitest + Testing Library (coverage thresholds), CodeQL |
+| Hosting     | Cloudflare Workers (static assets) via Workers Builds                         |
+
+## Architecture
+
+```
+src/
+  engine/       pure rules: positions, legal move sequences, targets, scoring (no React)
+  stores/       game flow, history and settings (zustand), persisted to localStorage
+  storage/      localStorage access and type guards for untrusted data
+  features/
+    board/      SVG board, geometry, hit testing, tap handling
+    panel/      player rails: name, dice, message, buttons
+    dice/       die SVG and the hard-cut roll animation
+    dialogs/    menu, settings (+ about), history, rules, game over, route choice
+  hooks/        PWA auto update, Trusted Types policy, theme, viewport
+  app/          composition of rails, board and dialogs
+```
+
+The rules engine is a typed port of the prototype's engine ([ADR 0008](docs/decisions/0008-pure-rules-engine.md)). The game store receives dice values from the UI, so the whole game flow can be tested deterministically.
+
+## Development
+
+Requirements: Node.js as in `.nvmrc` (24.17.0) and npm.
+
+```sh
+nvm use
+npm ci
+npm run dev          # development server
+npm run check        # lint + typecheck + tests with coverage + build
+npm run security     # npm audit (high) + signature verification
+npm run preview      # serve the production build
+npm run screenshots  # regenerate README screenshots (needs preview + Chrome)
+```
+
+Coding conventions are in [CLAUDE.md](CLAUDE.md).
+
+## Release and deployment
+
+- Changes go through pull requests into `main`. The PR workflow must be green.
+- Every push to `main` is built and deployed by Cloudflare Workers Builds ([ADR 0007](docs/decisions/0007-deploy-via-cloudflare-workers-builds.md)).
+- Releases follow Semantic Versioning: bump `package.json`, add a section to [CHANGELOG.md](CHANGELOG.md), tag `vX.Y.Z` and publish a GitHub release.
+- Installed apps pick up a new version at their next start, or within an hour while online.
+
+## Further documentation
+
+- [CHANGELOG.md](CHANGELOG.md)
+- [SECURITY.md](SECURITY.md)
+- [Architecture decisions](docs/decisions)
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,225 @@
+import type { Game } from "@/engine/game.types";
+import { opponent } from "@/engine/position.utils";
+import type { RouteChoice } from "./dialog.types";
+import { Modal } from "./modal.component";
+import { levelName, plural } from "./result-text.utils";
+
+interface MenuDialogProps {
+  game: Game;
+  onNew: () => void;
+  onHistory: () => void;
+  onSettings: () => void;
+  onRules: () => void;
+  onResign: (p: 0 | 1) => void;
+  onClose: () => void;
+}
+
+/** Main menu; resign buttons only while a game is running. */
+export function MenuDialog({
+  game,
+  onNew,
+  onHistory,
+  onSettings,
+  onRules,
+  onResign,
+  onClose,
+}: MenuDialogProps) {
+  const live = game.phase !== "over" && game.phase !== "opening";
+  return (
+    <Modal title="Menu" onClose={onClose}>
+      <div className="row">
+        <button type="button" onClick={onNew}>
+          New game
+        </button>
+        <button type="button" onClick={onHistory}>
+          History
+        </button>
+      </div>
+      <div className="row">
+        <button type="button" onClick={onSettings}>
+          Settings
+        </button>
+        <button type="button" onClick={onRules}>
+          Rules
+        </button>
+      </div>
+      {live && (
+        <div className="row">
+          <button type="button" onClick={() => onResign(0)}>
+            {game.names[0]} resigns
+          </button>
+          <button type="button" onClick={() => onResign(1)}>
+            {game.names[1]} resigns
+          </button>
+        </div>
+      )}
+      <div className="row">
+        <button type="button" className="pri" onClick={onClose}>
+          Back to game
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+/** Confirmation before abandoning an unfinished game. */
+export function ConfirmNewDialog({ onNew, onClose }: { onNew: () => void; onClose: () => void }) {
+  return (
+    <Modal title="Start a new game?" onClose={onClose}>
+      <p>The current game is not finished. It will be kept in the history as unfinished.</p>
+      <div className="row">
+        <button type="button" className="pri" onClick={onNew}>
+          Start new game
+        </button>
+        <button type="button" onClick={onClose}>
+          Keep playing
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+interface GameOverDialogProps {
+  game: Game;
+  onNew: () => void;
+  onHistory: () => void;
+  onClose: () => void;
+}
+
+/** Result of a finished game. */
+export function GameOverDialog({ game, onNew, onHistory, onClose }: GameOverDialogProps) {
+  const r = game.result;
+  if (!r || game.winner === -1) return null;
+  const w = game.names[game.winner];
+  const rounds = Math.ceil(game.turns / 2);
+  const what =
+    r.how === "double declined"
+      ? "the double was declined"
+      : r.how === "resigned"
+        ? `${game.names[opponent(game.winner)]} resigned (${levelName(r.level).toLowerCase()})`
+        : levelName(r.level).toLowerCase();
+  return (
+    <Modal title={`${w} wins`} onClose={onClose}>
+      <p>
+        <b>{plural(r.points, "point")}</b> — {what}, cube at {game.cube.value}.
+      </p>
+      <p>
+        Finished in <b>{plural(rounds, "round")}</b> ({game.turns} turns).
+      </p>
+      <div className="row">
+        <button type="button" className="pri" onClick={onNew}>
+          New game
+        </button>
+        <button type="button" onClick={onHistory}>
+          History
+        </button>
+        <button type="button" onClick={onClose}>
+          Look at board
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+/** Confirmation before clearing the history. */
+export function ConfirmClearDialog({
+  onClear,
+  onCancel,
+}: {
+  onClear: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <Modal title="Clear all history?" onClose={onCancel}>
+      <p>This removes every recorded game and the point totals.</p>
+      <div className="row">
+        <button type="button" className="pri" onClick={onClear}>
+          Clear
+        </button>
+        <button type="button" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+interface RouteDialogProps {
+  routes: RouteChoice[];
+  onChoose: (route: RouteChoice) => void;
+  onClose: () => void;
+}
+
+/** Lets the player choose between routes to the same point that hit differently. */
+export function RouteDialog({ routes, onChoose, onClose }: RouteDialogProps) {
+  return (
+    <Modal title="Choose your route" onClose={onClose}>
+      <p>Both routes reach the same point but hit differently.</p>
+      <div className="row">
+        {routes.map((r) => (
+          <button key={`${r.via}|${r.hits}`} type="button" onClick={() => onChoose(r)}>
+            Via {r.via}
+            {r.hits ? ` — hits on ${r.hits}` : " — no hit"}
+          </button>
+        ))}
+      </div>
+      <div className="row">
+        <button type="button" className="sm" onClick={onClose}>
+          Cancel
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+/** Short rules and how to play in this app. */
+export function RulesDialog({ onClose }: { onClose: () => void }) {
+  return (
+    <Modal title="Rules in brief" onClose={onClose}>
+      <ul>
+        <li>
+          Each player rolls one die to start; the higher die moves first using both numbers. Ties
+          re-roll.
+        </li>
+        <li>
+          White moves from point 24 toward 1, Black the opposite way. Point numbers on the board are
+          shown from the side of the player to move.
+        </li>
+        <li>
+          Each die is a separate move. Doubles are played four times. You must use both dice if you
+          can; if only one can be used, you must use the higher one.
+        </li>
+        <li>
+          You may not land on a point held by two or more opposing checkers. Landing on a single one
+          (a blot) hits it onto the bar.
+        </li>
+        <li>
+          Checkers on the bar must re-enter in the opponent’s home board before any other move.
+        </li>
+        <li>
+          Once all 15 checkers are in your home board you bear off: with the exact number, or a
+          higher number from your highest occupied point.
+        </li>
+        <li>
+          Before rolling you may double. The opponent takes (and owns the cube) or drops and loses
+          the current stake.
+        </li>
+        <li>
+          Win = 1 × cube. Gammon (loser bore off nothing) = 2 ×. Backgammon (and loser still on the
+          bar or in the winner’s home board) = 3 ×.
+        </li>
+      </ul>
+      <p>
+        <b>Playing here:</b> tap a checker; every point it can reach is outlined with the dice it
+        uses — single steps and every combined stop. Tap a marked point to move. Moves are final,
+        and the turn passes automatically once all playable dice are used. Points you can move from
+        have their number in a black box.
+      </p>
+      <div className="row">
+        <button type="button" className="pri" onClick={onClose}>
+          Close
+        </button>
+      </div>
+    </Modal>
+  );
+}

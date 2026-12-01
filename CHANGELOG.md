@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Release notes are also published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
+
+## [1.0.0] – 2026-12-01
+
+First release: the e-ink prototype as an installable, offline-first PWA.
+
+### Added
+- **Game rules:** full backgammon for two players on one device. Opening roll with one die each (ties re-roll), doubles played four times, as many dice as possible, the higher die when only one can be played, hitting, entering from the bar, bearing off with the exact or a higher number.
+- **Moving by tapping:** a selected checker shows every reachable point (single steps and combined stops) with the dice used and a **HIT** mark. Movable points have their number in a black box. Bar checkers are selected automatically. Moves are final and the turn passes by itself; a turn without legal moves is skipped with a note.
+- **Route choice** when two routes reach the same point with different hits.
+- **Last-move hints:** dashed rings where the opponent's checkers landed.
+- **Doubling cube** (optional) with Double / Take / Drop, the cube shown at its owner's tray, up to 64.
+- **Scoring:** single game, gammon, backgammon times the cube; optional Jacoby rule; resign for either player from the menu.
+- **Game over** dialog with points, result, cube and rounds.
+- **History** of finished and abandoned games with totals per player; clear after confirmation.
+- **Layouts:** landscape (rails top and bottom) and portrait (board turned, rails left and right); point numbers shown from the side of the player to move; Black's rail can be turned upside down for face-to-face play.
+- **E-ink dice animation** of hard-cut frames (optional).
+- **Settings:** player names, dice animation, doubling cube, Jacoby rule, face-to-face rail, **light/dark theme (light by default)**, and an **About** block with application name, version, build time and GitHub commit.
+- **Rules in brief** inside the app.
+- **Offline-first PWA:** installable, fully precached, works without a connection.
+- **Automatic updates:** new versions install and load without user interaction. The running game is kept across the reload.
+- **Resume:** game, history and settings are stored locally and validated on load.
+
+### Security
+- Strict Content-Security-Policy with Trusted Types, HSTS, COOP, `Referrer-Policy: no-referrer` and `Permissions-Policy` via `public/_headers`.
+- Self-hosted font instead of Google Fonts; no third-party origins.
+- Hardened development setup: exact dependency pins, `ignore-scripts`, `npm audit` and signature checks, SHA-pinned GitHub Actions, CodeQL, dependency review, gitleaks and Dependabot.
+
+[1.0.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.0.0
