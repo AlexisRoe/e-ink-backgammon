@@ -366,3 +366,6 @@ th.n {
 .scroll {
   overflow-x: auto;
 }
+.stats svg {
+  vertical-align: middle;
+}

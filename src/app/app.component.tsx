@@ -160,6 +160,7 @@ export function App() {
       sources={srcs}
       moving={moving}
       cubeEnabled={settings.cube}
+      showTargets={settings.hints}
       portrait={portrait}
       layoutKey={layoutKey}
       onTap={onBoardTap}
@@ -197,6 +198,7 @@ export function App() {
       {dialog?.kind === "history" && (
         <HistoryDialog
           entries={history.entries}
+          names={settings.names}
           onAskClear={() => setDialog({ kind: "askClear" })}
           onClose={close}
         />

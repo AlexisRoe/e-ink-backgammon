@@ -83,6 +83,23 @@ export function totalsByWinner(entries: readonly HistoryEntry[]): PlayerTotal[] 
   return [...map.values()];
 }
 
+/** Completed games and wins per colour (0 White, 1 Black). */
+export interface WinStats {
+  completed: number;
+  wins: [number, number];
+}
+
+/** Counts completed games and wins by colour; abandoned games are ignored. */
+export function winStats(entries: readonly HistoryEntry[]): WinStats {
+  const stats: WinStats = { completed: 0, wins: [0, 0] };
+  for (const e of entries) {
+    if (!e.finished) continue;
+    stats.completed++;
+    if (e.winner !== -1) stats.wins[e.winner]++;
+  }
+  return stats;
+}
+
 /** Game history, persisted locally. */
 export const useHistoryStore = create<HistoryState>()((set, get) => ({
   entries: sanitizeHistory(readJson(HISTORY_STORAGE_KEY, isAnything, [])),

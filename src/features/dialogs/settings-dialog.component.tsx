@@ -70,6 +70,8 @@ export function SettingsDialog({
   const [jacoby, setJacoby] = useState(settings.jacoby);
   const [flip, setFlip] = useState(settings.flip);
   const [theme, setTheme] = useState<Theme>(settings.theme);
+  const [hints, setHints] = useState(settings.hints);
+  const [exactBearOff, setExactBearOff] = useState(settings.exactBearOff);
 
   const save = () =>
     onSave({
@@ -79,6 +81,8 @@ export function SettingsDialog({
       jacoby,
       flip,
       theme,
+      hints,
+      exactBearOff,
     });
 
   const check = (label: string, value: boolean, set: (v: boolean) => void) => (
@@ -112,6 +116,12 @@ export function SettingsDialog({
       {check("Dice roll animation", anim, setAnim)}
       {check("Use the doubling cube", cube, setCube)}
       {check("Jacoby rule (gammons only count once the cube is turned)", jacoby, setJacoby)}
+      {check("Show possible moves of a selected checker", hints, setHints)}
+      {check(
+        "Bear off only with the exact number (applies from the next game)",
+        exactBearOff,
+        setExactBearOff,
+      )}
       {check("Turn Black’s panel upside down (face-to-face play)", flip, setFlip)}
       <fieldset>
         <legend>Theme</legend>

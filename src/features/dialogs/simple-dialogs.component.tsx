@@ -198,7 +198,8 @@ export function RulesDialog({ onClose }: { onClose: () => void }) {
         </li>
         <li>
           Once all 15 checkers are in your home board you bear off: with the exact number, or a
-          higher number from your highest occupied point.
+          higher number from your highest occupied point. With “Bear off only with the exact number”
+          in the settings, only the exact number bears off.
         </li>
         <li>
           Before rolling you may double. The opponent takes (and owns the cube) or drops and loses
@@ -211,9 +212,10 @@ export function RulesDialog({ onClose }: { onClose: () => void }) {
       </ul>
       <p>
         <b>Playing here:</b> tap a checker; every point it can reach is outlined with the dice it
-        uses — single steps and every combined stop. Tap a marked point to move. Moves are final,
-        and the turn passes automatically once all playable dice are used. Points you can move from
-        have their number in a black box.
+        uses — single steps and every combined stop (unless the hints are turned off in the
+        settings; tapping a reachable point still moves). Tap a marked point to move. Moves are
+        final, and the turn passes automatically once all playable dice are used. Points you can
+        move from have their number in a black box.
       </p>
       <div className="row">
         <button type="button" className="pri" onClick={onClose}>

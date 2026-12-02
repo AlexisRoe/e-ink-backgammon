@@ -29,6 +29,8 @@ interface BoardProps {
   /** True while the player on turn may move (move phase, no animation running). */
   moving: boolean;
   cubeEnabled: boolean;
+  /** Outline the reachable targets of the selected checker; taps work either way. */
+  showTargets: boolean;
   portrait: boolean;
   /** Changes whenever the layout may have changed, to re-measure the board. */
   layoutKey: number;
@@ -68,6 +70,7 @@ export function Board({
   sources,
   moving,
   cubeEnabled,
+  showTargets,
   portrait,
   layoutKey,
   onTap,
@@ -136,7 +139,7 @@ export function Board({
     const top = i >= 13;
     const yb = top ? g.m : Hd - g.m;
     const yt = top ? g.m + g.pl : Hd - g.m - g.pl;
-    const tgt = Boolean(targets[String(i)]);
+    const tgt = showTargets && Boolean(targets[String(i)]);
     parts.push(
       <path
         key={`pt${i}`}
@@ -210,7 +213,7 @@ export function Board({
   for (const p of ALL_PLAYERS) {
     const t = trayY(g, p);
     const n = pos.off[p];
-    const tg = p === game.turn && Boolean(targets.off);
+    const tg = showTargets && p === game.turn && Boolean(targets.off);
     parts.push(
       <rect
         key={`tray${p}`}
@@ -289,7 +292,7 @@ export function Board({
         strokeDasharray="9 6"
       />,
     );
-    for (const key of Object.keys(targets)) {
+    for (const key of showTargets ? Object.keys(targets) : []) {
       const opts = targets[key] ?? [];
       const first = opts[0];
       if (!first) continue;

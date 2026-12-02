@@ -2,6 +2,16 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Detailed release documents are in [docs/releases](docs/releases) and published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
 
+## [Unreleased]
+
+### Added
+- **Setting “Show possible moves of a selected checker”** (on by default). When off, the reachable points are not outlined; tapping a legal point still moves and every rule still applies.
+- **Setting “Bear off only with the exact number”** (off by default). When on, a higher die no longer bears off from the highest point. The rule is fixed when a game starts and applies from the next game.
+- **Win statistic** in the history: completed games and wins for White and Black.
+
+### Fixed
+- Counts of zero are written in the plural (“0 wins”).
+
 ## [1.0.0] – 2026-12-01
 
 First release: the e-ink prototype as an installable, offline-first PWA. Release document: [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md).

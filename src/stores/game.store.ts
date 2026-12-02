@@ -49,8 +49,8 @@ interface GameActions {
 /** Game store: state plus actions. */
 export type GameState = GameData & GameActions;
 
-/** Creates a fresh game with the current player names. */
-export function createGame(names: [string, string], now = Date.now()): Game {
+/** Creates a fresh game with the given player names and bear-off rule. */
+export function createGame(names: [string, string], now = Date.now(), exactBearOff = false): Game {
   return {
     id: now,
     started: now,
@@ -69,7 +69,14 @@ export function createGame(names: [string, string], now = Date.now()): Game {
     recorded: false,
     last: [],
     notes: ["", ""],
+    exactBearOff,
   };
+}
+
+/** New game with the names and rule options from the settings. */
+function newGameFromSettings(): Game {
+  const st = useSettingsStore.getState();
+  return createGame(st.names, Date.now(), st.exactBearOff);
 }
 
 /** Mutable working copy used inside one action. */
@@ -82,7 +89,7 @@ interface Draft {
 
 function prepareTurn(d: Draft): void {
   if (!d.g.turnStart) return;
-  const r = allSequences(d.g.turnStart, d.g.turn, d.g.dice);
+  const r = allSequences(d.g.turnStart, d.g.turn, d.g.dice, d.g.exactBearOff === true);
   d.seqs = r.seqs;
   d.maxLen = r.maxLen;
 }
@@ -169,7 +176,7 @@ export function restoreGame(stored: Game): Draft {
 function loadDraft(): Draft {
   const stored = readJson<Game | null>(GAME_STORAGE_KEY, (v): v is Game | null => isGame(v), null);
   if (stored) return restoreGame(stored);
-  const g = createGame(useSettingsStore.getState().names);
+  const g = newGameFromSettings();
   writeJson(GAME_STORAGE_KEY, g);
   return { g, seqs: [], maxLen: 0, sel: null };
 }
@@ -282,7 +289,7 @@ export const useGameStore = create<GameState>()((set, get) => {
         if (g.phase !== "over" && !g.recorded && (g.turns > 0 || g.phase !== "opening")) {
           record(g, false);
         }
-        d.g = createGame(useSettingsStore.getState().names);
+        d.g = newGameFromSettings();
         d.seqs = [];
         d.maxLen = 0;
         d.sel = null;
