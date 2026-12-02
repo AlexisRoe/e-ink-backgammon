@@ -1,5 +1,11 @@
 # E-ink Backgammon
 
+[![Lint](https://github.com/AlexisRoe/e-ink-backgammon/actions/workflows/lint.yml/badge.svg)](https://github.com/AlexisRoe/e-ink-backgammon/actions/workflows/lint.yml)
+[![Test](https://github.com/AlexisRoe/e-ink-backgammon/actions/workflows/test.yml/badge.svg)](https://github.com/AlexisRoe/e-ink-backgammon/actions/workflows/test.yml)
+[![Build](https://github.com/AlexisRoe/e-ink-backgammon/actions/workflows/build.yml/badge.svg)](https://github.com/AlexisRoe/e-ink-backgammon/actions/workflows/build.yml)
+[![Security](https://github.com/AlexisRoe/e-ink-backgammon/actions/workflows/security.yml/badge.svg)](https://github.com/AlexisRoe/e-ink-backgammon/actions/workflows/security.yml)
+[![CodeQL](https://github.com/AlexisRoe/e-ink-backgammon/actions/workflows/codeql.yml/badge.svg)](https://github.com/AlexisRoe/e-ink-backgammon/actions/workflows/codeql.yml)
+
 Backgammon for two players on one tablet, designed for e-ink displays. The board looks like it was printed in black ink on paper: no colours, no fades, only hard redraws. The app is a Progressive Web App: after the first visit it works fully offline, installs to the home screen and updates itself.
 
 ![Board in landscape with a selected checker and its targets](screenshots/board-landscape.png)
@@ -23,7 +29,8 @@ Backgammon for two players on one tablet, designed for e-ink displays. The board
 
 Security is built in from the development environment to delivery:
 
-- **Development setup:** dependencies are pinned to exact versions and installed with `npm ci` and npm lifecycle scripts turned off (`ignore-scripts=true`). `npm audit` and npm signature checks run in CI. GitHub Actions are pinned to commit SHAs and run with read-only permissions. Pull requests also run CodeQL, dependency review and gitleaks secret scanning, and Dependabot proposes updates weekly ([ADR 0002](docs/decisions/0002-supply-chain-hardening.md)).
+- **Development setup:** dependencies are pinned to exact versions and installed with `npm ci` and npm lifecycle scripts turned off (`ignore-scripts=true`). GitHub Actions are pinned to commit SHAs and run with read-only permissions. Dependabot proposes updates weekly, after a 7-day cooldown ([ADR 0002](docs/decisions/0002-supply-chain-hardening.md)).
+- **Pipelines:** every concern runs in its own GitHub workflow on pull requests and on `main` ([ADR 0012](docs/decisions/0012-separate-ci-and-security-pipelines.md)). **Security** runs dependency review, `npm audit` with signature checks, gitleaks secret scanning and a zizmor audit of the workflows, and it also runs weekly. **CodeQL** runs static analysis. **Lint**, **Test** and **Build** check style and types, tests with coverage, and the production build.
 - **Delivery:** only static files are served via Cloudflare, with a strict Content-Security-Policy: own origin only, no inline scripts, no `eval`, Trusted Types required. HSTS, `Referrer-Policy: no-referrer`, COOP and a restrictive `Permissions-Policy` are set as well ([`public/_headers`](public/_headers)).
 - **Privacy:** there is no backend, no analytics and no third-party origin. Even the font is self-hosted. The game, history and settings stay in the browser's local storage and are validated whenever they are loaded.
 
@@ -115,7 +122,7 @@ Coding conventions are in [CLAUDE.md](CLAUDE.md).
 
 ## Release and deployment
 
-- Changes go through pull requests into `main`. The PR workflow must be green.
+- Changes go through pull requests into `main`. The Lint, Test, Build, Security and CodeQL workflows must be green.
 - Every push to `main` is built and deployed by Cloudflare Workers Builds ([ADR 0007](docs/decisions/0007-deploy-via-cloudflare-workers-builds.md)).
 - Releases follow Semantic Versioning: bump `package.json`, add a section to [CHANGELOG.md](CHANGELOG.md), write `docs/releases/vX.Y.Z.md`, tag `vX.Y.Z` and publish a GitHub release with that document as its notes.
 - Installed apps pick up a new version at their next start, or within an hour while online.
