@@ -2,7 +2,9 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Detailed release documents are in [docs/releases](docs/releases) and published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
 
-## [Unreleased]
+## [1.1.0] – 2026-12-02
+
+New settings for move hints, exact bear-off and forced landscape, a win statistic, and a two-column settings dialog. Release document: [docs/releases/v1.1.0.md](docs/releases/v1.1.0.md).
 
 ### Added
 - **Setting “Show possible moves of a selected checker”** (on by default). When off, the reachable points are not outlined; tapping a legal point still moves and every rule still applies.
@@ -42,4 +44,5 @@ First release: the e-ink prototype as an installable, offline-first PWA. Release
 - Self-hosted font instead of Google Fonts; no third-party origins.
 - Hardened development setup: exact dependency pins, `ignore-scripts`, `npm audit` and signature checks, SHA-pinned GitHub Actions, CodeQL, dependency review, gitleaks and Dependabot.
 
+[1.1.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.1.0
 [1.0.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.0.0
