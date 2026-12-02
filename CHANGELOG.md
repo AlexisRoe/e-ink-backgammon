@@ -10,6 +10,9 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 - **Setting “Always use the landscape layout”** (off by default). When on, the board stays in landscape even on a portrait screen.
 - **Win statistic** in the history: completed games and wins for White and Black.
 
+### Changed
+- **Settings** use a wider dialog with two columns: Players and Rules on the left, Board and display (theme on top) on the right. The build information is shown as a 2×2 grid.
+
 ### Fixed
 - Counts of zero are written in the plural (“0 wins”).
 

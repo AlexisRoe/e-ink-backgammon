@@ -4,10 +4,12 @@ interface ModalProps {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  /** Use the wide box, e.g. for two-column content. */
+  wide?: boolean;
 }
 
 /** Modal dialog shell: veil, framed box, focus on open, Escape closes. */
-export function Modal({ title, onClose, children }: ModalProps) {
+export function Modal({ title, onClose, children, wide = false }: ModalProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     boxRef.current?.focus();
@@ -22,7 +24,7 @@ export function Modal({ title, onClose, children }: ModalProps) {
   return (
     <div className="dlg">
       <div
-        className="box"
+        className={wide ? "box wide" : "box"}
         role="dialog"
         aria-modal="true"
         aria-labelledby="dlg-title"
