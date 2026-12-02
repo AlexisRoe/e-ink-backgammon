@@ -70,6 +70,9 @@ export function SettingsDialog({
   const [jacoby, setJacoby] = useState(settings.jacoby);
   const [flip, setFlip] = useState(settings.flip);
   const [theme, setTheme] = useState<Theme>(settings.theme);
+  const [hints, setHints] = useState(settings.hints);
+  const [exactBearOff, setExactBearOff] = useState(settings.exactBearOff);
+  const [landscape, setLandscape] = useState(settings.landscape);
 
   const save = () =>
     onSave({
@@ -79,6 +82,9 @@ export function SettingsDialog({
       jacoby,
       flip,
       theme,
+      hints,
+      exactBearOff,
+      landscape,
     });
 
   const check = (label: string, value: boolean, set: (v: boolean) => void) => (
@@ -88,54 +94,72 @@ export function SettingsDialog({
   );
 
   return (
-    <Modal title="Settings" onClose={onClose}>
-      <label>
-        <Chip player={0} />
-        <input
-          type="text"
-          maxLength={NAME_MAX_LENGTH}
-          value={n0}
-          onChange={(e) => setN0(e.target.value)}
-          aria-label="White player name"
-        />
-      </label>
-      <label>
-        <Chip player={1} />
-        <input
-          type="text"
-          maxLength={NAME_MAX_LENGTH}
-          value={n1}
-          onChange={(e) => setN1(e.target.value)}
-          aria-label="Black player name"
-        />
-      </label>
-      {check("Dice roll animation", anim, setAnim)}
-      {check("Use the doubling cube", cube, setCube)}
-      {check("Jacoby rule (gammons only count once the cube is turned)", jacoby, setJacoby)}
-      {check("Turn Black’s panel upside down (face-to-face play)", flip, setFlip)}
-      <fieldset>
-        <legend>Theme</legend>
-        <label>
-          <input
-            type="radio"
-            name="theme"
-            value="light"
-            checked={theme === "light"}
-            onChange={() => setTheme("light")}
-          />{" "}
-          Light
-        </label>
-        <label>
-          <input
-            type="radio"
-            name="theme"
-            value="dark"
-            checked={theme === "dark"}
-            onChange={() => setTheme("dark")}
-          />{" "}
-          Dark
-        </label>
-      </fieldset>
+    <Modal title="Settings" onClose={onClose} wide>
+      <div className="cols">
+        <section aria-labelledby="set-players">
+          <h3 id="set-players">Players</h3>
+          <label>
+            <Chip player={0} />
+            <input
+              type="text"
+              maxLength={NAME_MAX_LENGTH}
+              value={n0}
+              onChange={(e) => setN0(e.target.value)}
+              aria-label="White player name"
+            />
+          </label>
+          <label>
+            <Chip player={1} />
+            <input
+              type="text"
+              maxLength={NAME_MAX_LENGTH}
+              value={n1}
+              onChange={(e) => setN1(e.target.value)}
+              aria-label="Black player name"
+            />
+          </label>
+          <h3>Rules</h3>
+          {check("Use the doubling cube", cube, setCube)}
+          {check("Jacoby rule (gammons only count once the cube is turned)", jacoby, setJacoby)}
+          {check(
+            "Bear off only with the exact number (applies from the next game)",
+            exactBearOff,
+            setExactBearOff,
+          )}
+        </section>
+        <section className="stack" aria-labelledby="set-display">
+          <h3 id="set-display">Board and display</h3>
+          <fieldset className="theme">
+            <legend>Theme</legend>
+            <label>
+              <input
+                type="radio"
+                name="theme"
+                value="light"
+                checked={theme === "light"}
+                onChange={() => setTheme("light")}
+              />{" "}
+              Light
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="theme"
+                value="dark"
+                checked={theme === "dark"}
+                onChange={() => setTheme("dark")}
+              />{" "}
+              Dark
+            </label>
+          </fieldset>
+          <div className="end">
+            {check("Show possible moves of a selected checker", hints, setHints)}
+            {check("Dice roll animation", anim, setAnim)}
+            {check("Turn Black’s panel upside down (face-to-face play)", flip, setFlip)}
+            {check("Always use the landscape layout", landscape, setLandscape)}
+          </div>
+        </section>
+      </div>
       <div className="row">
         <button type="button" className="pri" onClick={save}>
           Save

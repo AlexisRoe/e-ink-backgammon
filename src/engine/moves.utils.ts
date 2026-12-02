@@ -1,8 +1,11 @@
 import type { Move, Player, Position, ResultLevel } from "./backgammon.types";
 import { allHome, clonePos, opponent, own, pipOf, ptFromPip, SIGN } from "./position.utils";
 
-/** All single moves player `p` can make with die `d`. Checkers on the bar must enter first. */
-export function singleMoves(s: Position, p: Player, d: number): Move[] {
+/**
+ * All single moves player `p` can make with die `d`. Checkers on the bar must
+ * enter first. With `exactBearOff` a checker bears off only with the exact number.
+ */
+export function singleMoves(s: Position, p: Player, d: number, exactBearOff = false): Move[] {
   const res: Move[] = [];
   const o = opponent(p);
   if (s.bar[p] > 0) {
@@ -20,7 +23,7 @@ export function singleMoves(s: Position, p: Player, d: number): Move[] {
       if (own(s, o, t) <= 1) res.push({ from: i, to: t, die: d });
     } else if (home) {
       if (tp === 0) res.push({ from: i, to: "off", die: d });
-      else {
+      else if (!exactBearOff) {
         // A higher die bears off only from the highest occupied point.
         let higher = false;
         for (let q = pp + 1; q <= 6; q++) {
@@ -65,8 +68,14 @@ export interface SequenceSet {
 /**
  * Every maximal legal sequence for this roll. Enforces "use as many dice as
  * possible" and "if only one die can be used, use the higher one".
+ * `exactBearOff` restricts bearing off to the exact number.
  */
-export function allSequences(s: Position, p: Player, dice: readonly number[]): SequenceSet {
+export function allSequences(
+  s: Position,
+  p: Player,
+  dice: readonly number[],
+  exactBearOff = false,
+): SequenceSet {
   let out: Move[][] = [];
   let maxLen = 0;
   function rec(st: Position, rem: readonly number[], seq: Move[]): void {
@@ -76,7 +85,7 @@ export function allSequences(s: Position, p: Player, dice: readonly number[]): S
       const d = rem[k] as number;
       if (tried.has(d)) continue;
       tried.add(d);
-      const ms = singleMoves(st, p, d);
+      const ms = singleMoves(st, p, d, exactBearOff);
       if (!ms.length) continue;
       const r2 = rem.slice();
       r2.splice(k, 1);

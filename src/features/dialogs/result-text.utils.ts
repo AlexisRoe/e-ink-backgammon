@@ -15,7 +15,7 @@ export function levelName(level: number): string {
 
 /** "1 point" / "3 points" style plural. */
 export function plural(n: number, word: string): string {
-  return `${n} ${word}${n > 1 ? "s" : ""}`;
+  return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
 
 /** Short date and time of a history entry, in the device locale. */

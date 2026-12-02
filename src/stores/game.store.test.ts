@@ -53,6 +53,31 @@ describe("game store", () => {
     expect(g.notes[1]).toBe("White rolled 6-5: no move");
   });
 
+  it("fixes the exact bear-off rule when a game starts", () => {
+    useSettingsStore.setState({ exactBearOff: true });
+    store().startNew();
+    expect(game().exactBearOff).toBe(true);
+    useSettingsStore.setState({ exactBearOff: false });
+    loadGame({
+      phase: "preroll",
+      turn: 0,
+      pos: makePosition({ 3: 1, 22: -15 }),
+      exactBearOff: true,
+    });
+    store().applyRoll(6, 5);
+    expect(game().notes[1]).toBe("White rolled 6-5: no move");
+  });
+
+  it("loads a stored game without the bear-off rule as standard", () => {
+    loadGame({ phase: "preroll", turn: 0, pos: makePosition({ 3: 1, 22: -15 }) });
+    const { exactBearOff: _, ...old } = game();
+    localStorage.setItem(GAME_STORAGE_KEY, JSON.stringify(old));
+    store().load();
+    store().applyRoll(6, 5);
+    expect(game().phase).toBe("moving");
+    expect(store().seqs).toEqual([[{ from: 3, to: "off", die: 6, hit: false }]]);
+  });
+
   it("selects the bar automatically when a checker must enter", () => {
     loadGame({ phase: "preroll", turn: 0, pos: makePosition({ 6: 14, 19: -15 }, [1, 0]) });
     store().applyRoll(3, 1);
