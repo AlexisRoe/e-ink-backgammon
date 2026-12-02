@@ -2,6 +2,14 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Detailed release documents are in [docs/releases](docs/releases) and published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
 
+## [1.1.1] – 2026-12-02
+
+Maintenance release without visible changes to the game. Release document: [docs/releases/v1.1.1.md](docs/releases/v1.1.1.md).
+
+### Changed
+- **Build tooling updated:** Vite 8.4.0, Vitest 5.1.2, Biome 2.6.9 and newer React type definitions.
+- **Separate pipelines:** lint, tests, build and security checks run as their own GitHub workflows. The security workflow also scans for secrets, audits the workflows and runs weekly on `main` (ADR 0012).
+
 ## [1.1.0] – 2026-12-02
 
 New settings for move hints, exact bear-off and forced landscape, a win statistic, and a two-column settings dialog. Release document: [docs/releases/v1.1.0.md](docs/releases/v1.1.0.md).
