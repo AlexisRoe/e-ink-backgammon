@@ -193,6 +193,8 @@ describe("App", () => {
       vi.advanceTimersByTime(200);
     });
     expect(document.querySelector("main")).toHaveClass("vb");
+    act(() => useSettingsStore.setState({ landscape: true }));
+    expect(document.querySelector("main")).toHaveClass("hb");
     Object.defineProperty(window, "innerWidth", { value: 1024, configurable: true });
     Object.defineProperty(window, "innerHeight", { value: 768, configurable: true });
     vi.useRealTimers();

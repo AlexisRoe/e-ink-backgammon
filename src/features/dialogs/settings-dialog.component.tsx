@@ -72,6 +72,7 @@ export function SettingsDialog({
   const [theme, setTheme] = useState<Theme>(settings.theme);
   const [hints, setHints] = useState(settings.hints);
   const [exactBearOff, setExactBearOff] = useState(settings.exactBearOff);
+  const [landscape, setLandscape] = useState(settings.landscape);
 
   const save = () =>
     onSave({
@@ -83,6 +84,7 @@ export function SettingsDialog({
       theme,
       hints,
       exactBearOff,
+      landscape,
     });
 
   const check = (label: string, value: boolean, set: (v: boolean) => void) => (
@@ -123,6 +125,7 @@ export function SettingsDialog({
         setExactBearOff,
       )}
       {check("Turn Black’s panel upside down (face-to-face play)", flip, setFlip)}
+      {check("Always use the landscape layout", landscape, setLandscape)}
       <fieldset>
         <legend>Theme</legend>
         <label>

@@ -35,8 +35,10 @@ function viewPoint(to: number | "off", persp: Player): string {
 /** The game screen: two player rails around the board, plus dialogs. */
 export function App() {
   usePwaAutoUpdate();
-  const { portrait, layoutKey } = useViewport();
+  const viewport = useViewport();
   const settings = useSettingsStore();
+  const portrait = viewport.portrait && !settings.landscape;
+  const { layoutKey } = viewport;
   const history = useHistoryStore();
   const { game, seqs, maxLen, sel } = useGameStore();
   const actions = useGameStore.getState();

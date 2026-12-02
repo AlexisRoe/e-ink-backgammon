@@ -7,6 +7,7 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 ### Added
 - **Setting “Show possible moves of a selected checker”** (on by default). When off, the reachable points are not outlined; tapping a legal point still moves and every rule still applies.
 - **Setting “Bear off only with the exact number”** (off by default). When on, a higher die no longer bears off from the highest point. The rule is fixed when a game starts and applies from the next game.
+- **Setting “Always use the landscape layout”** (off by default). When on, the board stays in landscape even on a portrait screen.
 - **Win statistic** in the history: completed games and wins for White and Black.
 
 ### Fixed

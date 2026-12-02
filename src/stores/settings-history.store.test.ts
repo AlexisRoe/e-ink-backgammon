@@ -23,6 +23,9 @@ describe("settings", () => {
   it("shows hints and uses the standard bear-off by default", () => {
     expect(DEFAULT_SETTINGS.hints).toBe(true);
     expect(DEFAULT_SETTINGS.exactBearOff).toBe(false);
+    expect(DEFAULT_SETTINGS.landscape).toBe(false);
+    expect(sanitizeSettings({ landscape: true }).landscape).toBe(true);
+    expect(sanitizeSettings({ landscape: "yes" }).landscape).toBe(false);
     expect(sanitizeSettings({ hints: false, exactBearOff: true })).toMatchObject({
       hints: false,
       exactBearOff: true,
