@@ -99,6 +99,7 @@ export function isGame(v: unknown): v is Game {
     v.last.length <= 4 &&
     v.last.every(isMove) &&
     isPair(v.notes, (x): x is string => isStr(x)) &&
+    (v.exactBearOff === undefined || typeof v.exactBearOff === "boolean") &&
     (v.phase !== "moving" || (v.turnStart !== null && v.dice.length > 0)) &&
     (v.phase !== "over" || (v.winner !== -1 && v.result !== null))
   );

@@ -69,6 +69,19 @@ describe("App", () => {
     expect(screen.getByText("White played 6-1 · Round 1")).toBeInTheDocument();
   });
 
+  it("hides the target outlines when hints are off but still moves on tap", () => {
+    useSettingsStore.setState({ hints: false });
+    mockRolls(6, 1);
+    render(<App />);
+    fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Roll" }));
+    tapPoint(13, 4);
+    expect(screen.getByTestId("selection")).toBeInTheDocument();
+    expect(document.querySelector("[data-target]")).toBeNull();
+    expect(document.querySelector("path[stroke-dasharray]")).toBeNull();
+    tapPoint(7);
+    expect(game().played).toEqual([{ from: 13, to: 7, die: 6 }]);
+  });
+
   it("lets the player choose between routes that hit differently", () => {
     const pos = makePosition({ 13: 1, 1: 14, 9: -1, 24: -14 });
     loadGame({ phase: "moving", turn: 0, dice: [6, 4], pos, turnStart: pos });
@@ -144,6 +157,9 @@ describe("App", () => {
     fireEvent.click(within(dlg).getByRole("button", { name: "History" }));
     const hist = screen.getByRole("dialog", { name: "Game history" });
     expect(within(hist).getByTestId("totals")).toHaveTextContent("Black: 1 win, 3 pts");
+    expect(within(hist).getByTestId("stats")).toHaveTextContent(
+      "Completed games: 1 · White: 0 wins · Black: 1 win",
+    );
     expect(hist).toHaveTextContent("Black won — resigned, backgammon");
     fireEvent.click(within(hist).getByRole("button", { name: "Clear history" }));
     fireEvent.click(screen.getByRole("button", { name: "Clear" }));
@@ -177,6 +193,8 @@ describe("App", () => {
       vi.advanceTimersByTime(200);
     });
     expect(document.querySelector("main")).toHaveClass("vb");
+    act(() => useSettingsStore.setState({ landscape: true }));
+    expect(document.querySelector("main")).toHaveClass("hb");
     Object.defineProperty(window, "innerWidth", { value: 1024, configurable: true });
     Object.defineProperty(window, "innerHeight", { value: 768, configurable: true });
     vi.useRealTimers();

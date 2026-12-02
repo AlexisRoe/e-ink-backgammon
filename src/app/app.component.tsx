@@ -35,8 +35,10 @@ function viewPoint(to: number | "off", persp: Player): string {
 /** The game screen: two player rails around the board, plus dialogs. */
 export function App() {
   usePwaAutoUpdate();
-  const { portrait, layoutKey } = useViewport();
+  const viewport = useViewport();
   const settings = useSettingsStore();
+  const portrait = viewport.portrait && !settings.landscape;
+  const { layoutKey } = viewport;
   const history = useHistoryStore();
   const { game, seqs, maxLen, sel } = useGameStore();
   const actions = useGameStore.getState();
@@ -160,6 +162,7 @@ export function App() {
       sources={srcs}
       moving={moving}
       cubeEnabled={settings.cube}
+      showTargets={settings.hints}
       portrait={portrait}
       layoutKey={layoutKey}
       onTap={onBoardTap}
@@ -197,6 +200,7 @@ export function App() {
       {dialog?.kind === "history" && (
         <HistoryDialog
           entries={history.entries}
+          names={settings.names}
           onAskClear={() => setDialog({ kind: "askClear" })}
           onClose={close}
         />

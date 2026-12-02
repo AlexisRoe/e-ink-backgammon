@@ -14,6 +14,13 @@ describe("guards", () => {
     expect(isGame(null)).toBe(false);
   });
 
+  it("accepts games with or without the exact bear-off flag", () => {
+    const { exactBearOff: _, ...old } = createGame(["A", "B"], 1);
+    expect(isGame(old)).toBe(true);
+    expect(isGame({ ...old, exactBearOff: true })).toBe(true);
+    expect(isGame({ ...old, exactBearOff: "yes" })).toBe(false);
+  });
+
   it("requires 15 checkers per side", () => {
     const p = newPosition();
     expect(isPosition(p)).toBe(true);

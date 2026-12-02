@@ -45,9 +45,31 @@ describe("singleMoves", () => {
     expect(singleMoves(s, WHITE, 3).map(key)).not.toContain("3>off");
   });
 
+  it("bears off only with the exact number in exact mode", () => {
+    const s = makePosition({ 2: 1, 5: 1 });
+    expect(singleMoves(s, WHITE, 6, true)).toEqual([]);
+    expect(singleMoves(s, WHITE, 5, true).map(key)).toContain("5>off");
+    expect(singleMoves(s, WHITE, 4, true).map(key)).toEqual(["5>1"]);
+    expect(singleMoves(makePosition({ 3: 1 }), WHITE, 6, true)).toEqual([]);
+  });
+
   it("bears off Black from the mirrored home board", () => {
     const s = makePosition({ 22: -1, 20: -1 });
     expect(singleMoves(s, BLACK, 6).map(key)).toEqual(["20>off"]);
+  });
+});
+
+describe("allSequences with exact bear-off", () => {
+  it("finds no move when only a higher die could bear off", () => {
+    const s = makePosition({ 3: 1 });
+    expect(allSequences(s, WHITE, [6, 5]).maxLen).toBe(1);
+    expect(allSequences(s, WHITE, [6, 5], true).maxLen).toBe(0);
+  });
+
+  it("still combines a move and an exact bear-off", () => {
+    const r = allSequences(makePosition({ 6: 1 }), WHITE, [6, 5], true);
+    expect(r.maxLen).toBe(1);
+    expect(r.seqs.map((q) => q.map(key).join(","))).toEqual(["6>off"]);
   });
 });
 

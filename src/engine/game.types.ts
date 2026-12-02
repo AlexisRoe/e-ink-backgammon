@@ -47,6 +47,8 @@ export interface Game {
   last: Move[];
   /** Message per player panel. */
   notes: [string, string];
+  /** Bear off only with the exact number; fixed when the game starts (missing = false). */
+  exactBearOff?: boolean;
 }
 
 /** Key for a board location: point number as string, "bar" or "off". */
