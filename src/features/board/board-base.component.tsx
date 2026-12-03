@@ -1,9 +1,55 @@
 import { memo } from "react";
+import { BAR_PIP } from "@/engine/backgammon.constants";
 import type { Player } from "@/engine/backgammon.types";
 import { WHITE } from "@/engine/position.utils";
-import { type Geometry, pointX, roundToTenth } from "./board-geometry.utils";
+import {
+  FONT_WEIGHT_BOLD,
+  FONT_WEIGHT_REGULAR,
+  INK,
+  MID,
+  PAPER,
+  SOFT,
+} from "@/styles/theme.constants";
+import {
+  BOARD_POINTS,
+  type Geometry,
+  POINTS_PER_QUARTER,
+  pointX,
+  roundToTenth,
+} from "./board-geometry.utils";
 import { sameKeys } from "./board-memo.utils";
+import { FRAME_STROKE, TARGET_OUTLINE_DASH, TARGET_OUTLINE_STROKE } from "./board-style.constants";
 import { SvgText } from "./svg-text.component";
+
+/** Lowest point of the top row (points 13–24 point down from the top). */
+const FIRST_TOP_POINT = 13;
+
+/** Shift of the point numbers away from the board, to centre them in the margin. */
+const NUMBER_NUDGE = 1;
+
+/** Space between a point triangle and the edge of its column, on each side. */
+const POINT_SIDE_GAP = 2;
+
+/** Line width of a point triangle that is not outlined. */
+const POINT_STROKE = 1.5;
+
+/** Width of the box behind a movable source's point number. */
+const SOURCE_BOX_WIDTH = 34;
+
+/** Height of the box behind a movable source's point number. */
+const SOURCE_BOX_HEIGHT = 26;
+
+/** Corner radius of the source box. */
+const SOURCE_BOX_CORNER_RADIUS = 5;
+
+/** Font size of a boxed (movable source) point number. */
+const SOURCE_NUMBER_SIZE = 18;
+
+/** Font size of a plain point number. */
+const POINT_NUMBER_SIZE = 16;
+
+/** Inset of the paper background from the SVG edge (half the frame line). */
+const FRAME_INSET = 1.5;
 
 /** Props of {@link BoardBase}. */
 interface BoardBaseProps {
@@ -38,38 +84,39 @@ interface PointProps {
 /** One triangle with its point number in the margin. */
 function BoardPoint({ geo, point, label, outlined, source, portrait }: PointProps) {
   const x = pointX(geo, point);
-  const top = point >= 13;
+  const top = point >= FIRST_TOP_POINT;
   const baseY = top ? geo.margin : geo.height - geo.margin;
   const tipY = top ? geo.margin + geo.pointLength : geo.height - geo.margin - geo.pointLength;
-  const labelY = top ? geo.margin / 2 + 1 : geo.height - geo.margin / 2 - 1;
-  const halfWidth = geo.pointWidth / 2 - 2;
+  const labelY = top ? geo.margin / 2 + NUMBER_NUDGE : geo.height - geo.margin / 2 - NUMBER_NUDGE;
+  const halfWidth = geo.pointWidth / 2 - POINT_SIDE_GAP;
+
   return (
     <>
       <path
         d={`M${roundToTenth(x - halfWidth)} ${roundToTenth(baseY)} L${roundToTenth(x)} ${roundToTenth(tipY)} L${roundToTenth(x + halfWidth)} ${roundToTenth(baseY)} Z`}
-        fill={point % 2 ? "var(--mid)" : "var(--paper)"}
-        stroke="var(--ink)"
-        strokeWidth={outlined ? 6 : 1.5}
+        fill={point % 2 ? MID : PAPER}
+        stroke={INK}
+        strokeWidth={outlined ? TARGET_OUTLINE_STROKE : POINT_STROKE}
         strokeLinejoin="round"
-        strokeDasharray={outlined ? "14 7" : undefined}
+        strokeDasharray={outlined ? TARGET_OUTLINE_DASH : undefined}
       />
       <g data-source={source ? point : undefined}>
         {source && (
           <rect
-            x={roundToTenth(x - 17)}
-            y={roundToTenth(labelY - 13)}
-            width={34}
-            height={26}
-            rx={5}
-            fill="var(--ink)"
+            x={roundToTenth(x - SOURCE_BOX_WIDTH / 2)}
+            y={roundToTenth(labelY - SOURCE_BOX_HEIGHT / 2)}
+            width={SOURCE_BOX_WIDTH}
+            height={SOURCE_BOX_HEIGHT}
+            rx={SOURCE_BOX_CORNER_RADIUS}
+            fill={INK}
           />
         )}
         <SvgText
           x={x}
           y={labelY}
-          size={source ? 18 : 16}
-          fill={source ? "var(--paper)" : "var(--ink)"}
-          weight={source ? 700 : 400}
+          size={source ? SOURCE_NUMBER_SIZE : POINT_NUMBER_SIZE}
+          fill={source ? PAPER : INK}
+          weight={source ? FONT_WEIGHT_BOLD : FONT_WEIGHT_REGULAR}
           portrait={portrait}
         >
           {label}
@@ -82,25 +129,26 @@ function BoardPoint({ geo, point, label, outlined, source, portrait }: PointProp
 /** Frame, both board halves and the bar. */
 function BoardFrame({ geo }: { geo: Geometry }) {
   const innerHeight = roundToTenth(geo.height - 2 * geo.margin);
+
   return (
     <>
       <rect
-        x={1.5}
-        y={1.5}
-        width={geo.width - 3}
-        height={roundToTenth(geo.height - 3)}
-        fill="var(--paper)"
+        x={FRAME_INSET}
+        y={FRAME_INSET}
+        width={geo.width - 2 * FRAME_INSET}
+        height={roundToTenth(geo.height - 2 * FRAME_INSET)}
+        fill={PAPER}
       />
       {[geo.leftX, geo.rightX].map((halfX) => (
         <rect
           key={`half${halfX}`}
           x={roundToTenth(halfX)}
           y={geo.margin}
-          width={roundToTenth(6 * geo.pointWidth)}
+          width={roundToTenth(POINTS_PER_QUARTER * geo.pointWidth)}
           height={innerHeight}
-          fill="var(--paper)"
-          stroke="var(--ink)"
-          strokeWidth={2.5}
+          fill={PAPER}
+          stroke={INK}
+          strokeWidth={FRAME_STROKE}
         />
       ))}
       <rect
@@ -108,28 +156,25 @@ function BoardFrame({ geo }: { geo: Geometry }) {
         y={geo.margin}
         width={roundToTenth(geo.barWidth)}
         height={innerHeight}
-        fill="var(--soft)"
-        stroke="var(--ink)"
-        strokeWidth={2.5}
+        fill={SOFT}
+        stroke={INK}
+        strokeWidth={FRAME_STROKE}
       />
     </>
   );
 }
-
-/** All 24 points of the board. */
-const POINTS = Array.from({ length: 24 }, (_, i) => i + 1);
 
 /** Draws the static board for {@link BoardBase}. */
 function BoardBaseView({ geo, perspective, sources, outlined, portrait }: BoardBaseProps) {
   return (
     <g data-layer="base">
       <BoardFrame geo={geo} />
-      {POINTS.map((point) => (
+      {BOARD_POINTS.map((point) => (
         <BoardPoint
           key={point}
           geo={geo}
           point={point}
-          label={perspective === WHITE ? point : 25 - point}
+          label={perspective === WHITE ? point : BAR_PIP - point}
           outlined={outlined.has(String(point))}
           source={sources.has(String(point))}
           portrait={portrait}

@@ -1,5 +1,6 @@
 import { memo } from "react";
 import type { Player } from "@/engine/backgammon.types";
+import { WHITE } from "@/engine/position.utils";
 import { Die, dieSize } from "@/features/dice/die.component";
 import type { FrameDie } from "@/features/dice/roll-animation.hook";
 import { Chip, Hourglass, MenuIcon } from "./icons.component";
@@ -54,10 +55,11 @@ function PlayerPanelView({
   const className = ["panel", view.active ? "on" : "", flip ? "flip" : ""]
     .filter(Boolean)
     .join(" ");
+
   return (
     <section
       className={className}
-      aria-label={`${name} (${player === 0 ? "White" : "Black"})`}
+      aria-label={`${name} (${player === WHITE ? "White" : "Black"})`}
       data-player={player}
     >
       <div className="pin">

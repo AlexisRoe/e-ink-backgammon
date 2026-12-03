@@ -1,3 +1,4 @@
+import { BLACK, WHITE } from "@/engine/position.utils";
 import { Chip } from "@/features/panel/icons.component";
 import { type HistoryEntry, totalsByWinner, winStats } from "@/stores/history.store";
 import { Modal } from "./modal.component";
@@ -20,12 +21,13 @@ export function HistoryDialog({ entries, names, onAskClear, onClose }: HistoryDi
   const newestFirst = entries.slice().reverse();
   const totals = totalsByWinner(newestFirst);
   const stats = winStats(entries);
+
   return (
     <Modal title="Game history" onClose={onClose}>
       <p className="stats" data-testid="stats">
-        Completed games: <b>{stats.completed}</b> · <Chip player={0} /> {names[0]}:{" "}
-        <b>{plural(stats.wins[0], "win")}</b> · <Chip player={1} /> {names[1]}:{" "}
-        <b>{plural(stats.wins[1], "win")}</b>
+        Completed games: <b>{stats.completed}</b> · <Chip player={WHITE} /> {names[WHITE]}:{" "}
+        <b>{plural(stats.wins[WHITE], "win")}</b> · <Chip player={BLACK} /> {names[BLACK]}:{" "}
+        <b>{plural(stats.wins[BLACK], "win")}</b>
       </p>
       {totals.length > 0 && (
         <p data-testid="totals">
@@ -56,7 +58,7 @@ export function HistoryDialog({ entries, names, onAskClear, onClose }: HistoryDi
                   <td className="n">{entry.n}</td>
                   <td>{formatEnded(entry.end)}</td>
                   <td>
-                    {entry.names[0]} vs {entry.names[1]}
+                    {entry.names[WHITE]} vs {entry.names[BLACK]}
                   </td>
                   <td>{historyResultText(entry)}</td>
                   <td className="n">{entry.rounds}</td>

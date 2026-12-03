@@ -1,3 +1,10 @@
+import {
+  BAR_PIP,
+  HOME_BOARD_POINTS,
+  POINT_COUNT,
+  POSITION_SLOTS,
+  STARTING_POINTS,
+} from "./backgammon.constants";
 import type { Player, Position } from "./backgammon.types";
 
 /** White. */
@@ -14,15 +21,11 @@ export function opponent(player: Player): Player {
 
 /** Standard starting position. */
 export function newPosition(): Position {
-  const pts = new Array<number>(26).fill(0);
-  pts[24] = 2;
-  pts[13] = 5;
-  pts[8] = 3;
-  pts[6] = 5;
-  pts[1] = -2;
-  pts[12] = -5;
-  pts[17] = -3;
-  pts[19] = -5;
+  const pts = new Array<number>(POSITION_SLOTS).fill(0);
+
+  for (const [point, signedCount] of Object.entries(STARTING_POINTS)) {
+    pts[Number(point)] = signedCount;
+  }
 
   return { pts, bar: [0, 0], off: [0, 0] };
 }
@@ -45,20 +48,20 @@ export function checkersOf(position: Position, player: Player, point: number): n
 
 /** Distance of `point` from bearing off, seen from `player`. */
 export function pipDistance(player: Player, point: number): number {
-  return player === WHITE ? point : 25 - point;
+  return player === WHITE ? point : BAR_PIP - point;
 }
 
 /** Point number at distance `pip` from bearing off, seen from `player`. */
 export function pointAtPip(player: Player, pip: number): number {
-  return player === WHITE ? pip : 25 - pip;
+  return player === WHITE ? pip : BAR_PIP - pip;
 }
 
 /** True when all of `player`'s checkers are in the home board (none on the bar). */
 export function allHome(position: Position, player: Player): boolean {
   if (position.bar[player]) return false;
 
-  for (let i = 1; i <= 24; i++) {
-    if (checkersOf(position, player, i) && pipDistance(player, i) > 6) return false;
+  for (let i = 1; i <= POINT_COUNT; i++) {
+    if (checkersOf(position, player, i) && pipDistance(player, i) > HOME_BOARD_POINTS) return false;
   }
 
   return true;
@@ -66,9 +69,10 @@ export function allHome(position: Position, player: Player): boolean {
 
 /** Pip count of `player`. */
 export function pipCount(position: Position, player: Player): number {
-  let total = position.bar[player] * 25;
+  let total = position.bar[player] * BAR_PIP;
 
-  for (let i = 1; i <= 24; i++) total += checkersOf(position, player, i) * pipDistance(player, i);
+  for (let i = 1; i <= POINT_COUNT; i++)
+    total += checkersOf(position, player, i) * pipDistance(player, i);
 
   return total;
 }

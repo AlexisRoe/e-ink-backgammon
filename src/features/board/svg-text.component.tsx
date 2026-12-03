@@ -1,3 +1,4 @@
+import { FONT_WEIGHT_BOLD } from "@/styles/theme.constants";
 import { roundToTenth } from "./board-geometry.utils";
 
 /** Props of {@link SvgText}. */
@@ -19,7 +20,15 @@ interface SvgTextProps {
 }
 
 /** Centred board label that stays upright when the board is turned. */
-export function SvgText({ x, y, size, fill, weight = 700, portrait, children }: SvgTextProps) {
+export function SvgText({
+  x,
+  y,
+  size,
+  fill,
+  weight = FONT_WEIGHT_BOLD,
+  portrait,
+  children,
+}: SvgTextProps) {
   const roundedX = roundToTenth(x);
   const roundedY = roundToTenth(y);
 

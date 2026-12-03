@@ -1,3 +1,4 @@
+import { DOUBLES_DICE_COUNT, NO_PLAYER } from "@/engine/backgammon.constants";
 import type { MoveFrom, Player } from "@/engine/backgammon.types";
 import type { Game, TargetOption, Targets } from "@/engine/game.types";
 import { WHITE } from "@/engine/position.utils";
@@ -5,6 +6,9 @@ import { actor } from "@/engine/turn.utils";
 
 /** A tappable board location: a point 1–24, "bar", "off", or null outside the board. */
 export type BoardLocation = number | "bar" | "off" | null;
+
+/** Tray target when no tray is outlined. */
+export const NO_TRAY_TARGET = NO_PLAYER;
 
 /** What a tap on the board does. */
 export type TapAction =
@@ -43,7 +47,7 @@ export function decideTap(
 export function targetLabel(dice: readonly number[], used: readonly number[]): string {
   if (used.length === 1) return String(used[0]);
 
-  return dice.length === 4 ? `${used.length}×${used[0]}` : used.join("+");
+  return dice.length === DOUBLES_DICE_COUNT ? `${used.length}×${used[0]}` : used.join("+");
 }
 
 /** What the board highlights besides the checkers. */
@@ -53,7 +57,7 @@ export interface BoardHighlights {
   /** Points outlined as reachable targets. */
   outlined: ReadonlySet<string>;
   /** Player whose tray is outlined as a bear-off target, or -1. */
-  trayTarget: Player | -1;
+  trayTarget: Player | typeof NO_TRAY_TARGET;
 }
 
 /** Empty key set, shared so memoised layers see an unchanged value. */
@@ -71,9 +75,9 @@ export function boardHighlights(
 ): BoardHighlights {
   const perspective = game.phase === "opening" || game.phase === "over" ? WHITE : actor(game);
 
-  if (!showMarks) return { perspective, outlined: NO_KEYS, trayTarget: -1 };
+  if (!showMarks) return { perspective, outlined: NO_KEYS, trayTarget: NO_TRAY_TARGET };
 
   const outlined = new Set(Object.keys(targets).filter((key) => key !== "off"));
 
-  return { perspective, outlined, trayTarget: targets.off ? game.turn : -1 };
+  return { perspective, outlined, trayTarget: targets.off ? game.turn : NO_TRAY_TARGET };
 }

@@ -23,6 +23,12 @@ const TILTS = [-24, 18, -12, 22, -6, 0];
 /** Hop offsets per frame. */
 const HOPS = [-6, 4, -3, 5, -2, 0];
 
+/** Frames between the tilts of neighbouring dice, so they never tilt alike. */
+const TILT_STEP_PER_DIE = 2;
+
+/** Frames between a die's horizontal and vertical hop, so it moves diagonally. */
+const VERTICAL_HOP_SHIFT = 3;
+
 /**
  * Builds frame `frameIndex` of the roll animation: per rolling player
  * `counts[n]` dice, ending on `finals[n]`. The last frame shows the final
@@ -42,9 +48,9 @@ export function rollFrame(
         ? { value: finals[playerIndex]?.[i] ?? 1, rotation: 0, offsetX: 0, offsetY: 0 }
         : {
             value: randomFace(),
-            rotation: TILTS[(frameIndex + i * 2) % TILTS.length] ?? 0,
-            offsetX: HOPS[(frameIndex + i) % 6] ?? 0,
-            offsetY: HOPS[(frameIndex + i + 3) % 6] ?? 0,
+            rotation: TILTS[(frameIndex + i * TILT_STEP_PER_DIE) % TILTS.length] ?? 0,
+            offsetX: HOPS[(frameIndex + i) % HOPS.length] ?? 0,
+            offsetY: HOPS[(frameIndex + i + VERTICAL_HOP_SHIFT) % HOPS.length] ?? 0,
           },
     ),
   );

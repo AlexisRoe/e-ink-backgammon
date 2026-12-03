@@ -1,10 +1,15 @@
+import {
+  DOUBLES_DICE_COUNT,
+  INITIAL_CUBE_VALUE,
+  MAX_CUBE,
+  NO_PLAYER,
+  RESULT_DROPPED,
+  RESULT_SINGLE,
+} from "./backgammon.constants";
 import type { Move, Player, ResultLevel } from "./backgammon.types";
 import type { Cube, Game, TargetOption, Targets } from "./game.types";
 import { sameMove } from "./moves.utils";
 import { opponent } from "./position.utils";
-
-/** Highest value the doubling cube can reach. */
-export const MAX_CUBE = 64;
 
 /** Sequences that start with the moves already played this turn. */
 export function matchingSequences(sequences: readonly Move[][], played: readonly Move[]): Move[][] {
@@ -135,7 +140,7 @@ export function canDouble(
     game.phase === "preroll" &&
     game.turn === player &&
     game.cube.value < MAX_CUBE &&
-    (game.cube.owner === -1 || game.cube.owner === player)
+    (game.cube.owner === NO_PLAYER || game.cube.owner === player)
   );
 }
 
@@ -149,21 +154,25 @@ export function scoreResult(
   cube: Cube,
   jacoby: boolean,
 ): { level: ResultLevel; points: number } {
-  if (level === 0) return { level, points: cube.value };
+  if (level === RESULT_DROPPED) return { level, points: cube.value };
 
-  if (level > 1 && jacoby && cube.owner === -1 && cube.value === 1) return { level: 1, points: 1 };
+  const neverDoubled = cube.owner === NO_PLAYER && cube.value === INITIAL_CUBE_VALUE;
+
+  if (level > RESULT_SINGLE && jacoby && neverDoubled) {
+    return { level: RESULT_SINGLE, points: RESULT_SINGLE * INITIAL_CUBE_VALUE };
+  }
 
   return { level, points: level * cube.value };
 }
 
 /** Text of the current roll, e.g. "6-4" or "3-3". */
 export function rollText(dice: readonly number[]): string {
-  return dice.length === 4 ? `${dice[0]}-${dice[0]}` : dice.join("-");
+  return dice.length === DOUBLES_DICE_COUNT ? `${dice[0]}-${dice[0]}` : dice.join("-");
 }
 
 /** Dice of a regular roll: doubles count four times, otherwise higher die first. */
 export function diceFromRoll(firstDie: number, secondDie: number): number[] {
-  if (firstDie === secondDie) return [firstDie, firstDie, firstDie, firstDie];
+  if (firstDie === secondDie) return new Array<number>(DOUBLES_DICE_COUNT).fill(firstDie);
 
   return [Math.max(firstDie, secondDie), Math.min(firstDie, secondDie)];
 }

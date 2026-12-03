@@ -1,3 +1,4 @@
+import { CUBE_FACTOR, TURNS_PER_ROUND } from "@/engine/backgammon.constants";
 import type { Player } from "@/engine/backgammon.types";
 import type { Game } from "@/engine/game.types";
 import { actor, canDouble, isUntouched } from "@/engine/turn.utils";
@@ -61,11 +62,15 @@ function prerollContent(game: Game, player: Player, cubeEnabled: boolean): Panel
 
   if (player !== game.turn) return { message: isUntouched(game) ? note : null, buttons: [] };
 
-  const round = Math.floor(game.turns / 2) + 1;
+  const round = Math.floor(game.turns / TURNS_PER_ROUND) + 1;
   const buttons: PanelButton[] = [{ action: "roll", label: "Roll", primary: true }];
 
   if (canDouble(game, player, cubeEnabled)) {
-    buttons.push({ action: "double", label: `Double ×${game.cube.value * 2}`, primary: false });
+    buttons.push({
+      action: "double",
+      label: `Double ×${game.cube.value * CUBE_FACTOR}`,
+      primary: false,
+    });
   }
 
   return { message: `${note ? `${note} · ` : ""}Round ${round}`, buttons };
@@ -76,7 +81,7 @@ function offerContent(game: Game, player: Player): PanelContent {
   if (player !== actor(game)) return { message: null, buttons: [] };
 
   return {
-    message: `${game.names[game.turn]} doubles to ${game.cube.value * 2}`,
+    message: `${game.names[game.turn]} doubles to ${game.cube.value * CUBE_FACTOR}`,
     buttons: [
       { action: "take", label: "Take", primary: true },
       { action: "drop", label: "Drop", primary: false },

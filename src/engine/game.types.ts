@@ -1,3 +1,4 @@
+import type { NO_PLAYER } from "./backgammon.constants";
 import type { Move, Player, Position, ResultLevel } from "./backgammon.types";
 
 /** Re-exported so game code needs only this module. */
@@ -9,12 +10,12 @@ export type Phase = "opening" | "preroll" | "offer" | "moving" | "over";
 /** How a game ended. */
 export type FinishHow = "borne off" | "resigned" | "double declined";
 
-/** Doubling cube: value and owner (-1 = centred, nobody owns it). */
+/** Doubling cube: value and owner ({@link NO_PLAYER} = centred, nobody owns it). */
 export interface Cube {
   /** Current stake multiplier (1–64). */
   value: number;
-  /** Player who may redouble, or -1 while centred. */
-  owner: Player | -1;
+  /** Player who may redouble, or {@link NO_PLAYER} while centred. */
+  owner: Player | typeof NO_PLAYER;
 }
 
 /** Final result of a game. */
@@ -53,8 +54,8 @@ export interface Game {
   turns: number;
   /** Doubling cube. */
   cube: Cube;
-  /** Winner once the game is over, otherwise -1. */
-  winner: Player | -1;
+  /** Winner once the game is over, otherwise {@link NO_PLAYER}. */
+  winner: Player | typeof NO_PLAYER;
   /** Final result once the game is over. */
   result: GameResult | null;
   /** True once the game has been written to the history. */

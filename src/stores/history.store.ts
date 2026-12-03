@@ -1,6 +1,18 @@
 import { create } from "zustand";
+import { MAX_GAME_POINTS, NO_PLAYER } from "@/engine/backgammon.constants";
+import type { Player } from "@/engine/backgammon.types";
 import type { FinishHow, ResultLevel } from "@/engine/game.types";
-import { isInt, isNum, isObject, isPair, isStr } from "@/storage/guards.utils";
+import {
+  isCubeValue,
+  isInt,
+  isLevel,
+  isName,
+  isNum,
+  isObject,
+  isPair,
+  isPlayerOrNone,
+  isTurnCount,
+} from "@/storage/guards.utils";
 import { readJson, writeJson } from "@/storage/local-storage.utils";
 import { HISTORY_STORAGE_KEY } from "@/storage/storage.constants";
 
@@ -16,8 +28,8 @@ export interface HistoryEntry {
   names: [string, string];
   /** False for an abandoned game. */
   finished: boolean;
-  /** Winning colour, or -1 when abandoned. */
-  winner: 0 | 1 | -1;
+  /** Winning colour, or {@link NO_PLAYER} when abandoned. */
+  winner: Player | typeof NO_PLAYER;
   /** Winner's name at the end of the game ("" when abandoned). */
   winnerName: string;
   /** Result level (0 when abandoned or the double was dropped). */
@@ -41,19 +53,19 @@ export function isHistoryEntry(value: unknown): value is HistoryEntry {
     isInt(value.n, 1, Number.MAX_SAFE_INTEGER) &&
     isNum(value.start) &&
     isNum(value.end) &&
-    isPair(value.names, (name): name is string => isStr(name, 50)) &&
+    isPair(value.names, isName) &&
     typeof value.finished === "boolean" &&
-    (value.winner === -1 || value.winner === 0 || value.winner === 1) &&
-    isStr(value.winnerName, 50) &&
-    isInt(value.level, 0, 3) &&
+    isPlayerOrNone(value.winner) &&
+    isName(value.winnerName) &&
+    isLevel(value.level) &&
     (value.how === "" ||
       value.how === "borne off" ||
       value.how === "resigned" ||
       value.how === "double declined") &&
-    isInt(value.points, 0, 192) &&
-    isInt(value.cube, 1, 64) &&
-    isInt(value.turns, 0, 100000) &&
-    isInt(value.rounds, 0, 100000)
+    isInt(value.points, 0, MAX_GAME_POINTS) &&
+    isCubeValue(value.cube) &&
+    isTurnCount(value.turns) &&
+    isTurnCount(value.rounds)
   );
 }
 
@@ -121,7 +133,7 @@ export function winStats(entries: readonly HistoryEntry[]): WinStats {
 
     stats.completed++;
 
-    if (entry.winner !== -1) stats.wins[entry.winner]++;
+    if (entry.winner !== NO_PLAYER) stats.wins[entry.winner]++;
   }
 
   return stats;

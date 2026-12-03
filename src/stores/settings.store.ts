@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { NAME_MAX_LENGTH } from "@/config/app.config";
+import { BLACK, WHITE } from "@/engine/position.utils";
 import { isObject, isPair, isStr } from "@/storage/guards.utils";
 import { readJson, writeJson } from "@/storage/local-storage.utils";
 import { SETTINGS_STORAGE_KEY } from "@/storage/storage.constants";
@@ -59,7 +60,7 @@ export function sanitizeSettings(value: unknown): SettingsData {
     : DEFAULT_SETTINGS.names;
 
   return {
-    names: [names[0] || DEFAULT_NAMES[0], names[1] || DEFAULT_NAMES[1]],
+    names: [names[WHITE] || DEFAULT_NAMES[WHITE], names[BLACK] || DEFAULT_NAMES[BLACK]],
     anim: flag("anim"),
     cube: flag("cube"),
     jacoby: flag("jacoby"),

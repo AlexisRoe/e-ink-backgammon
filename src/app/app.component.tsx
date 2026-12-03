@@ -1,3 +1,4 @@
+import { OPENING_DICE_COUNT } from "@/engine/backgammon.constants";
 import type { Player } from "@/engine/backgammon.types";
 import { BLACK, WHITE } from "@/engine/position.utils";
 import { isUntouched } from "@/engine/turn.utils";
@@ -44,7 +45,7 @@ export function App() {
         name={game.names[player]}
         view={panelView(game, player, settings.cube)}
         dice={dice}
-        dieCount={isUntouched(game) ? 1 : dice.length}
+        dieCount={isUntouched(game) ? OPENING_DICE_COUNT : dice.length}
         flip={settings.flip && player === BLACK}
         portrait={portrait}
         animating={animation.animating}

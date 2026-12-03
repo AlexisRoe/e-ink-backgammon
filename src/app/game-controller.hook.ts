@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
+import { BAR_PIP, OPENING_DICE_COUNT, ROLL_DICE_COUNT } from "@/engine/backgammon.constants";
 import type { MoveFrom, Player } from "@/engine/backgammon.types";
 import type { Game, TargetOption, Targets } from "@/engine/game.types";
 import { WHITE } from "@/engine/position.utils";
@@ -27,7 +28,7 @@ const NO_TARGETS: Targets = {};
 function viewPoint(location: number | "off", player: Player): string {
   if (location === "off") return "off";
 
-  return String(player === WHITE ? location : 25 - location);
+  return String(player === WHITE ? location : BAR_PIP - location);
 }
 
 /** Route choices for the dialog, with the stops and hits numbered from `player`'s view. */
@@ -134,7 +135,7 @@ export function useGameController(animation: RollAnimation): GameController {
     switch (action) {
       case "open": {
         const die = rollDie();
-        animation.play([player], [1], [[die]], () =>
+        animation.play([player], [OPENING_DICE_COUNT], [[die]], () =>
           useGameStore.getState().applyOpeningDie(player, die),
         );
         break;
@@ -142,7 +143,7 @@ export function useGameController(animation: RollAnimation): GameController {
       case "roll": {
         const firstDie = rollDie();
         const secondDie = rollDie();
-        animation.play([game.turn], [2], [[firstDie, secondDie]], () =>
+        animation.play([game.turn], [ROLL_DICE_COUNT], [[firstDie, secondDie]], () =>
           useGameStore.getState().applyRoll(firstDie, secondDie),
         );
         break;

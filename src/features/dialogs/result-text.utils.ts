@@ -1,13 +1,20 @@
+import {
+  NO_PLAYER,
+  RESULT_BACKGAMMON,
+  RESULT_DROPPED,
+  RESULT_GAMMON,
+  RESULT_SINGLE,
+} from "@/engine/backgammon.constants";
 import type { Game, ResultLevel } from "@/engine/game.types";
 import { opponent } from "@/engine/position.utils";
 import type { HistoryEntry } from "@/stores/history.store";
 
 /** Display name per result level. */
 export const LEVEL_NAMES: Readonly<Record<ResultLevel, string>> = {
-  0: "",
-  1: "Single game",
-  2: "Gammon",
-  3: "Backgammon",
+  [RESULT_DROPPED]: "",
+  [RESULT_SINGLE]: "Single game",
+  [RESULT_GAMMON]: "Gammon",
+  [RESULT_BACKGAMMON]: "Backgammon",
 };
 
 /** Display name of a result level. */
@@ -47,7 +54,7 @@ export function historyResultText(entry: HistoryEntry): string {
 export function gameEndText(game: Game): string {
   const { result } = game;
 
-  if (!result || game.winner === -1) return "";
+  if (!result || game.winner === NO_PLAYER) return "";
 
   const level = levelName(result.level).toLowerCase();
 

@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { NAME_MAX_LENGTH } from "@/config/app.config";
 import { BUILD_INFO, type BuildInfo } from "@/config/build-info.config";
+import type { Player } from "@/engine/backgammon.types";
+import { BLACK, WHITE } from "@/engine/position.utils";
 import { Chip } from "@/features/panel/icons.component";
 import { DEFAULT_NAMES, type SettingsData } from "@/stores/settings.store";
-import { formatBuildTime, isSha } from "./build-info.utils";
+import { formatBuildTime, isSha, SHORT_SHA_LENGTH } from "./build-info.utils";
 import { Modal } from "./modal.component";
 
 /** Settings fields that are on/off switches. */
@@ -42,7 +44,7 @@ export function AboutInfo({ info }: { info: BuildInfo }) {
             rel="noopener noreferrer"
             title={info.commit}
           >
-            {info.commit.slice(0, 7)}
+            {info.commit.slice(0, SHORT_SHA_LENGTH)}
           </a>
         ) : (
           info.commit
@@ -98,9 +100,9 @@ export function SettingsDialog({
   const edit = (patch: Partial<SettingsData>) => setForm((current) => ({ ...current, ...patch }));
 
   /** Changes one player's name. */
-  const editName = (player: 0 | 1, name: string) =>
+  const editName = (player: Player, name: string) =>
     setForm((current) => {
-      const names: [string, string] = [current.names[0], current.names[1]];
+      const names: [string, string] = [current.names[WHITE], current.names[BLACK]];
       names[player] = name;
 
       return { ...current, names };
@@ -119,7 +121,10 @@ export function SettingsDialog({
   const save = () =>
     onSave({
       ...form,
-      names: [form.names[0].trim() || DEFAULT_NAMES[0], form.names[1].trim() || DEFAULT_NAMES[1]],
+      names: [
+        form.names[WHITE].trim() || DEFAULT_NAMES[WHITE],
+        form.names[BLACK].trim() || DEFAULT_NAMES[BLACK],
+      ],
     });
 
   return (
@@ -128,22 +133,22 @@ export function SettingsDialog({
         <section aria-labelledby="set-players">
           <h3 id="set-players">Players</h3>
           <label>
-            <Chip player={0} />
+            <Chip player={WHITE} />
             <input
               type="text"
               maxLength={NAME_MAX_LENGTH}
-              value={form.names[0]}
-              onChange={(event) => editName(0, event.target.value)}
+              value={form.names[WHITE]}
+              onChange={(event) => editName(WHITE, event.target.value)}
               aria-label="White player name"
             />
           </label>
           <label>
-            <Chip player={1} />
+            <Chip player={BLACK} />
             <input
               type="text"
               maxLength={NAME_MAX_LENGTH}
-              value={form.names[1]}
-              onChange={(event) => editName(1, event.target.value)}
+              value={form.names[BLACK]}
+              onChange={(event) => editName(BLACK, event.target.value)}
               aria-label="Black player name"
             />
           </label>

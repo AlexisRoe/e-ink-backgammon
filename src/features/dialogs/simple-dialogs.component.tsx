@@ -1,5 +1,7 @@
+import { NO_PLAYER, TURNS_PER_ROUND } from "@/engine/backgammon.constants";
 import type { Player } from "@/engine/backgammon.types";
 import type { Game } from "@/engine/game.types";
+import { BLACK, WHITE } from "@/engine/position.utils";
 import { isUntouched } from "@/engine/turn.utils";
 import type { RouteChoice } from "./dialog.types";
 import { Modal } from "./modal.component";
@@ -54,11 +56,11 @@ export function MenuDialog({
       </div>
       {running && (
         <div className="row">
-          <button type="button" onClick={() => onResign(0)}>
-            {game.names[0]} resigns
+          <button type="button" onClick={() => onResign(WHITE)}>
+            {game.names[WHITE]} resigns
           </button>
-          <button type="button" onClick={() => onResign(1)}>
-            {game.names[1]} resigns
+          <button type="button" onClick={() => onResign(BLACK)}>
+            {game.names[BLACK]} resigns
           </button>
         </div>
       )}
@@ -104,9 +106,9 @@ interface GameOverDialogProps {
 export function GameOverDialog({ game, onNew, onHistory, onClose }: GameOverDialogProps) {
   const { result } = game;
 
-  if (!result || game.winner === -1) return null;
+  if (!result || game.winner === NO_PLAYER) return null;
 
-  const rounds = Math.ceil(game.turns / 2);
+  const rounds = Math.ceil(game.turns / TURNS_PER_ROUND);
 
   return (
     <Modal title={`${game.names[game.winner]} wins`} onClose={onClose}>

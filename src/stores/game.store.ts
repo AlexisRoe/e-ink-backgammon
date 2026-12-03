@@ -1,8 +1,17 @@
 import { create } from "zustand";
+import {
+  CHECKERS_PER_PLAYER,
+  CUBE_FACTOR,
+  INITIAL_CUBE_VALUE,
+  NO_PLAYER,
+  NOT_ROLLED,
+  RESULT_DROPPED,
+  TURNS_PER_ROUND,
+} from "@/engine/backgammon.constants";
 import type { Move, MoveFrom, Player } from "@/engine/backgammon.types";
 import type { FinishHow, Game, ResultLevel } from "@/engine/game.types";
 import { allSequences, applyMove, resultLevel } from "@/engine/moves.utils";
-import { clonePosition, newPosition, opponent, WHITE } from "@/engine/position.utils";
+import { BLACK, clonePosition, newPosition, opponent, WHITE } from "@/engine/position.utils";
 import {
   diceFromRoll,
   isComplete,
@@ -66,17 +75,17 @@ export function createGame(names: [string, string], now = Date.now(), exactBearO
   return {
     id: now,
     started: now,
-    names: [names[0], names[1]],
+    names: [names[WHITE], names[BLACK]],
     pos: newPosition(),
     phase: "opening",
     turn: WHITE,
     dice: [],
-    openDice: [0, 0],
+    openDice: [NOT_ROLLED, NOT_ROLLED],
     played: [],
     turnStart: null,
     turns: 0,
-    cube: { value: 1, owner: -1 },
-    winner: -1,
+    cube: { value: INITIAL_CUBE_VALUE, owner: NO_PLAYER },
+    winner: NO_PLAYER,
     result: null,
     recorded: false,
     last: [],
@@ -155,16 +164,16 @@ function recordInHistory(game: Game, finished: boolean): void {
   useHistoryStore.getState().add({
     start: game.started,
     end: Date.now(),
-    names: [game.names[0], game.names[1]],
+    names: [game.names[WHITE], game.names[BLACK]],
     finished,
-    winner: finished ? game.winner : -1,
-    winnerName: finished && game.winner !== -1 ? game.names[game.winner] : "",
-    level: result ? result.level : 0,
+    winner: finished ? game.winner : NO_PLAYER,
+    winnerName: finished && game.winner !== NO_PLAYER ? game.names[game.winner] : "",
+    level: result ? result.level : RESULT_DROPPED,
     how: result ? result.how : "",
     points: result ? result.points : 0,
     cube: game.cube.value,
     turns: game.turns,
-    rounds: Math.ceil(game.turns / 2),
+    rounds: Math.ceil(game.turns / TURNS_PER_ROUND),
   });
   game.recorded = true;
 }
@@ -204,7 +213,7 @@ function startMoving(draft: Draft): void {
  * the start; a tie asks both to roll again.
  */
 function applyOpeningDieTo(game: Game, player: Player, value: number): void {
-  if (game.openDice[0] && game.openDice[1]) game.openDice = [0, 0];
+  if (game.openDice[WHITE] && game.openDice[BLACK]) game.openDice = [NOT_ROLLED, NOT_ROLLED];
   else if (game.openDice[player]) return;
 
   game.openDice[player] = value;
@@ -219,7 +228,7 @@ function applyOpeningDieTo(game: Game, player: Player, value: number): void {
     return;
   }
 
-  const starter: Player = whiteDie > blackDie ? 0 : 1;
+  const starter: Player = whiteDie > blackDie ? WHITE : BLACK;
   const higherDie = Math.max(whiteDie, blackDie);
   const lowerDie = Math.min(whiteDie, blackDie);
   game.turn = starter;
@@ -240,7 +249,7 @@ function playMoves(draft: Draft, moves: readonly Move[]): void {
 
   draft.selected = null;
 
-  if (game.pos.off[game.turn] === 15) {
+  if (game.pos.off[game.turn] === CHECKERS_PER_PLAYER) {
     game.turns++;
     finish(draft, game.turn, resultLevel(game.pos, game.turn), "borne off");
 
@@ -324,7 +333,7 @@ export const useGameStore = create<GameState>()((set, get) => {
         if (draft.game.phase !== "preroll") return;
 
         draft.game.dice = diceFromRoll(firstDie, secondDie);
-        draft.game.openDice = [0, 0];
+        draft.game.openDice = [NOT_ROLLED, NOT_ROLLED];
         draft.game.notes = ["", ""];
         startMoving(draft);
       }),
@@ -348,7 +357,7 @@ export const useGameStore = create<GameState>()((set, get) => {
       update(({ game }) => {
         if (game.phase !== "offer") return;
 
-        game.cube = { value: game.cube.value * 2, owner: opponent(game.turn) };
+        game.cube = { value: game.cube.value * CUBE_FACTOR, owner: opponent(game.turn) };
         game.phase = "preroll";
         game.notes = ["", ""];
         game.notes[game.turn] = "Double taken — roll";
@@ -356,7 +365,8 @@ export const useGameStore = create<GameState>()((set, get) => {
 
     drop: () =>
       update((draft) => {
-        if (draft.game.phase === "offer") finish(draft, draft.game.turn, 0, "double declined");
+        if (draft.game.phase === "offer")
+          finish(draft, draft.game.turn, RESULT_DROPPED, "double declined");
       }),
 
     resign: (player) =>
@@ -380,7 +390,7 @@ export const useGameStore = create<GameState>()((set, get) => {
 
     renamePlayers: (names) =>
       update(({ game }) => {
-        if (game.phase !== "over") game.names = [names[0], names[1]];
+        if (game.phase !== "over") game.names = [names[WHITE], names[BLACK]];
       }),
   };
 });

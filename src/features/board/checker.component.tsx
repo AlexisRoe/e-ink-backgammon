@@ -1,7 +1,23 @@
 import type { Player } from "@/engine/backgammon.types";
 import { WHITE } from "@/engine/position.utils";
+import { BLACK_CHECKER, INK, WHITE_CHECKER } from "@/styles/theme.constants";
 import { roundToTenth } from "./board-geometry.utils";
 import { SvgText } from "./svg-text.component";
+
+/** Line width of the checker's outer edge; half of it lies inside the radius. */
+const CHECKER_EDGE_STROKE = 3;
+
+/** Radius of the inner ring, as a share of the checker radius. */
+const INNER_RING_SHARE = 0.62;
+
+/** Line width of the inner ring. */
+const INNER_RING_STROKE = 1.6;
+
+/** Font size of a one-digit stack count, as a share of the checker radius. */
+const SINGLE_DIGIT_LABEL_SIZE = 1.1;
+
+/** Font size of a two-digit stack count, as a share of the checker radius. */
+const DOUBLE_DIGIT_LABEL_SIZE = 0.95;
 
 /** Props of {@link Checker}. */
 interface CheckerProps {
@@ -22,9 +38,9 @@ interface CheckerProps {
 /** A checker. Colours are fixed (never theme-swapped): White is always white, Black always black. */
 export function Checker({ x, y, player, radius, label, portrait }: CheckerProps) {
   const white = player === WHITE;
-  const fill = white ? "#fff" : "#000";
-  const line = white ? "#000" : "#fff";
-  const edge = white ? "#000" : "var(--ink)";
+  const fill = white ? WHITE_CHECKER : BLACK_CHECKER;
+  const line = white ? BLACK_CHECKER : WHITE_CHECKER;
+  const edge = white ? BLACK_CHECKER : INK;
   const text = String(label ?? "");
   const centreX = roundToTenth(x);
   const centreY = roundToTenth(y);
@@ -34,24 +50,24 @@ export function Checker({ x, y, player, radius, label, portrait }: CheckerProps)
       <circle
         cx={centreX}
         cy={centreY}
-        r={roundToTenth(radius - 1.5)}
+        r={roundToTenth(radius - CHECKER_EDGE_STROKE / 2)}
         fill={fill}
         stroke={edge}
-        strokeWidth={3}
+        strokeWidth={CHECKER_EDGE_STROKE}
       />
       <circle
         cx={centreX}
         cy={centreY}
-        r={roundToTenth(radius * 0.62)}
+        r={roundToTenth(radius * INNER_RING_SHARE)}
         fill="none"
         stroke={line}
-        strokeWidth={1.6}
+        strokeWidth={INNER_RING_STROKE}
       />
       {label !== undefined && (
         <SvgText
           x={x}
           y={y}
-          size={radius * (text.length > 1 ? 0.95 : 1.1)}
+          size={radius * (text.length > 1 ? DOUBLE_DIGIT_LABEL_SIZE : SINGLE_DIGIT_LABEL_SIZE)}
           fill={line}
           portrait={portrait}
         >

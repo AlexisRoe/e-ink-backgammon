@@ -1,3 +1,12 @@
+import {
+  BAR_PIP,
+  HOME_BOARD_POINTS,
+  POINT_COUNT,
+  RESULT_BACKGAMMON,
+  RESULT_GAMMON,
+  RESULT_SINGLE,
+  ROLL_DICE_COUNT,
+} from "./backgammon.constants";
 import type { Move, Player, Position, ResultLevel } from "./backgammon.types";
 import {
   allHome,
@@ -11,7 +20,7 @@ import {
 
 /** True when `player` has a checker in the home board farther away than `pip`. */
 function hasCheckerAbove(position: Position, player: Player, pip: number): boolean {
-  for (let higherPip = pip + 1; higherPip <= 6; higherPip++) {
+  for (let higherPip = pip + 1; higherPip <= HOME_BOARD_POINTS; higherPip++) {
     if (checkersOf(position, player, pointAtPip(player, higherPip))) return true;
   }
 
@@ -20,7 +29,7 @@ function hasCheckerAbove(position: Position, player: Player, pip: number): boole
 
 /** The bar entry `player` can make with `die`, if the entry point is open. */
 function barEntryMoves(position: Position, player: Player, die: number): Move[] {
-  const entryPoint = pointAtPip(player, 25 - die);
+  const entryPoint = pointAtPip(player, BAR_PIP - die);
 
   if (checkersOf(position, opponent(player), entryPoint) > 1) return [];
 
@@ -43,7 +52,7 @@ export function singleMoves(
   const opponentPlayer = opponent(player);
   const home = allHome(position, player);
 
-  for (let i = 1; i <= 24; i++) {
+  for (let i = 1; i <= POINT_COUNT; i++) {
     if (!checkersOf(position, player, i)) continue;
 
     const sourcePip = pipDistance(player, i);
@@ -171,7 +180,7 @@ export function allSequences(
   collectSequences(position, dice, []);
   const [firstDie, secondDie] = dice;
 
-  if (maxLen === 1 && dice.length === 2 && firstDie !== secondDie) {
+  if (maxLen === 1 && dice.length === ROLL_DICE_COUNT && firstDie !== secondDie) {
     const higherDie = Math.max(firstDie as number, secondDie as number);
     /** True when the sequence plays the higher die. */
     const usesHigher = (sequence: Move[]) => sequence[0]?.die === higherDie;
@@ -191,13 +200,15 @@ export function sameMove(first: Move, second: Move): boolean {
 export function resultLevel(position: Position, winner: Player): Exclude<ResultLevel, 0> {
   const loser = opponent(winner);
 
-  if (position.off[loser] > 0) return 1;
+  if (position.off[loser] > 0) return RESULT_SINGLE;
 
-  if (position.bar[loser] > 0) return 3;
+  if (position.bar[loser] > 0) return RESULT_BACKGAMMON;
 
-  for (let i = 1; i <= 24; i++) {
-    if (checkersOf(position, loser, i) && pipDistance(winner, i) <= 6) return 3;
+  for (let i = 1; i <= POINT_COUNT; i++) {
+    if (checkersOf(position, loser, i) && pipDistance(winner, i) <= HOME_BOARD_POINTS) {
+      return RESULT_BACKGAMMON;
+    }
   }
 
-  return 2;
+  return RESULT_GAMMON;
 }
