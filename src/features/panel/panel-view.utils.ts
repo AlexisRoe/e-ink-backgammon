@@ -1,3 +1,4 @@
+import { CUBE_FACTOR, TURNS_PER_ROUND } from "@/engine/backgammon.constants";
 import type { Player } from "@/engine/backgammon.types";
 import type { Game } from "@/engine/game.types";
 import { actor, canDouble, isUntouched } from "@/engine/turn.utils";
@@ -7,8 +8,11 @@ export type PanelAction = "open" | "roll" | "double" | "take" | "drop" | "new";
 
 /** Button shown in a panel. */
 export interface PanelButton {
+  /** What the button does. */
   action: PanelAction;
+  /** Button text. */
   label: string;
+  /** Drawn as the main action. */
   primary: boolean;
 }
 
@@ -18,104 +22,168 @@ export interface PanelView {
   active: boolean;
   /** Message text, or null to show the hourglass. */
   message: string | null;
+  /** Buttons of the current phase. */
   buttons: PanelButton[];
 }
 
 /** Dice shown in a panel and whether each one is used. */
 export interface PanelDie {
+  /** Face value 1–6. */
   value: number;
+  /** Already played this turn (or the lost opening die). */
   used: boolean;
 }
 
-/** Message, buttons and state of player `p`'s panel. */
-export function panelView(game: Game, p: Player, cubeEnabled: boolean): PanelView {
-  const [w, b] = game.openDice;
-  const mayOpen = !game.openDice[p] || (w > 0 && b > 0);
-  const active = game.phase === "opening" ? mayOpen : game.phase !== "over" && actor(game) === p;
-  const round = Math.floor(game.turns / 2) + 1;
-  const note = game.notes[p];
-  const buttons: PanelButton[] = [];
-  let message: string | null = note;
+/** Message and buttons of a panel, without the active flag. */
+type PanelContent = Omit<PanelView, "active">;
+
+/** True when `player` may roll an opening die now (not rolled yet, or after a tie). */
+function mayRollOpening(game: Game, player: Player): boolean {
+  const [whiteDie, blackDie] = game.openDice;
+
+  return !game.openDice[player] || (whiteDie > 0 && blackDie > 0);
+}
+
+/** Opening: roll your die, or wait for the other player. */
+function openingContent(game: Game, player: Player): PanelContent {
+  if (!mayRollOpening(game, player)) {
+    return { message: `Rolled ${game.openDice[player]} — waiting`, buttons: [] };
+  }
+
+  return {
+    message: game.notes[player] || "Roll your die — highest starts",
+    buttons: [{ action: "open", label: "Roll", primary: true }],
+  };
+}
+
+/** Before the roll: the player on turn rolls or doubles; the other waits. */
+function prerollContent(game: Game, player: Player, cubeEnabled: boolean): PanelContent {
+  const note = game.notes[player];
+
+  if (player !== game.turn) return { message: isUntouched(game) ? note : null, buttons: [] };
+
+  const round = Math.floor(game.turns / TURNS_PER_ROUND) + 1;
+  const buttons: PanelButton[] = [{ action: "roll", label: "Roll", primary: true }];
+
+  if (canDouble(game, player, cubeEnabled)) {
+    buttons.push({
+      action: "double",
+      label: `Double ×${game.cube.value * CUBE_FACTOR}`,
+      primary: false,
+    });
+  }
+
+  return { message: `${note ? `${note} · ` : ""}Round ${round}`, buttons };
+}
+
+/** Double offered: the opponent takes or drops. */
+function offerContent(game: Game, player: Player): PanelContent {
+  if (player !== actor(game)) return { message: null, buttons: [] };
+
+  return {
+    message: `${game.names[game.turn]} doubles to ${game.cube.value * CUBE_FACTOR}`,
+    buttons: [
+      { action: "take", label: "Take", primary: true },
+      { action: "drop", label: "Drop", primary: false },
+    ],
+  };
+}
+
+/** Moving: a hint for the player on turn; the note stays until the first move. */
+function movingContent(game: Game, player: Player): PanelContent {
+  if (player !== game.turn) return { message: null, buttons: [] };
+
+  const note = game.notes[player];
+
+  if (note && !game.played.length) return { message: note, buttons: [] };
+
+  return { message: game.pos.bar[player] ? "Enter from the bar" : "Tap a checker", buttons: [] };
+}
+
+/** Game over: result per player and a "New game" button. */
+function overContent(game: Game, player: Player): PanelContent {
+  const points = game.result?.points ?? 0;
+
+  return {
+    message: player === game.winner ? `Winner — ${points} pt${points > 1 ? "s" : ""}` : "Lost",
+    buttons: [{ action: "new", label: "New game", primary: true }],
+  };
+}
+
+/** Message, buttons and state of `player`'s panel. */
+export function panelView(game: Game, player: Player, cubeEnabled: boolean): PanelView {
   switch (game.phase) {
     case "opening":
-      if (mayOpen) {
-        if (!message) message = "Roll your die — highest starts";
-        buttons.push({ action: "open", label: "Roll", primary: true });
-      } else message = `Rolled ${game.openDice[p]} — waiting`;
-      break;
+      return { active: mayRollOpening(game, player), ...openingContent(game, player) };
     case "preroll":
-      if (p === game.turn) {
-        message = `${message ? `${message} · ` : ""}Round ${round}`;
-        buttons.push({ action: "roll", label: "Roll", primary: true });
-        if (canDouble(game, p, cubeEnabled)) {
-          buttons.push({
-            action: "double",
-            label: `Double ×${game.cube.value * 2}`,
-            primary: false,
-          });
-        }
-      } else if (!isUntouched(game)) message = null;
-      break;
+      return {
+        active: actor(game) === player,
+        ...prerollContent(game, player, cubeEnabled),
+      };
     case "offer":
-      if (p === actor(game)) {
-        message = `${game.names[game.turn]} doubles to ${game.cube.value * 2}`;
-        buttons.push({ action: "take", label: "Take", primary: true });
-        buttons.push({ action: "drop", label: "Drop", primary: false });
-      } else message = null;
-      break;
+      return { active: actor(game) === player, ...offerContent(game, player) };
     case "moving":
-      if (p === game.turn) {
-        if (!message || game.played.length) {
-          message = game.pos.bar[p] ? "Enter from the bar" : "Tap a checker";
-        }
-      } else message = null;
-      break;
-    case "over": {
-      const pts = game.result?.points ?? 0;
-      message = p === game.winner ? `Winner — ${pts} pt${pts > 1 ? "s" : ""}` : "Lost";
-      buttons.push({ action: "new", label: "New game", primary: true });
-      break;
-    }
+      return { active: actor(game) === player, ...movingContent(game, player) };
+    case "over":
+      return { active: false, ...overContent(game, player) };
   }
-  return { active, message, buttons };
 }
 
 /**
- * Dice of player `p`: the opening die (the loser's marked used once the start is
+ * Dice of `player`: the opening die (the loser's marked used once the start is
  * decided), or the current roll with played dice marked used.
  */
-export function panelDice(game: Game, p: Player): PanelDie[] {
+export function panelDice(game: Game, player: Player): PanelDie[] {
   if (isUntouched(game)) {
-    const v = game.openDice[p];
-    const lost = game.phase === "preroll" && game.turn !== p;
-    return v ? [{ value: v, used: lost }] : [];
+    const openingDie = game.openDice[player];
+    const lostStart = game.phase === "preroll" && game.turn !== player;
+
+    return openingDie ? [{ value: openingDie, used: lostStart }] : [];
   }
-  if (game.turn !== p || !game.dice.length) return [];
-  const usedCount = new Map<number, number>();
-  for (const m of game.played) usedCount.set(m.die, (usedCount.get(m.die) ?? 0) + 1);
-  return game.dice.map((d) => {
-    const left = usedCount.get(d) ?? 0;
-    if (left > 0) usedCount.set(d, left - 1);
-    return { value: d, used: left > 0 };
+
+  if (game.turn !== player || !game.dice.length) return [];
+
+  const unmarkedUses = new Map<number, number>();
+
+  for (const move of game.played) {
+    unmarkedUses.set(move.die, (unmarkedUses.get(move.die) ?? 0) + 1);
+  }
+
+  return game.dice.map((die) => {
+    const uses = unmarkedUses.get(die) ?? 0;
+
+    if (uses > 0) unmarkedUses.set(die, uses - 1);
+
+    return { value: die, used: uses > 0 };
   });
+}
+
+/** True when both buttons look and act the same. */
+function sameButton(first: PanelButton, second: PanelButton | undefined): boolean {
+  return (
+    second !== undefined &&
+    first.action === second.action &&
+    first.label === second.label &&
+    first.primary === second.primary
+  );
 }
 
 /** True when both panel views show the same state, message and buttons. */
-export function samePanelView(a: PanelView, b: PanelView): boolean {
-  if (a === b) return true;
-  if (a.active !== b.active || a.message !== b.message) return false;
-  if (a.buttons.length !== b.buttons.length) return false;
-  return a.buttons.every((x, i) => {
-    const y = b.buttons[i];
-    return (
-      y !== undefined && x.action === y.action && x.label === y.label && x.primary === y.primary
-    );
-  });
+export function samePanelView(first: PanelView, second: PanelView): boolean {
+  if (first === second) return true;
+
+  if (first.active !== second.active || first.message !== second.message) return false;
+
+  if (first.buttons.length !== second.buttons.length) return false;
+
+  return first.buttons.every((button, i) => sameButton(button, second.buttons[i]));
 }
 
 /** True when both lists show the same dice. */
-export function samePanelDice(a: readonly PanelDie[], b: readonly PanelDie[]): boolean {
-  if (a === b) return true;
-  if (a.length !== b.length) return false;
-  return a.every((d, i) => d.value === b[i]?.value && d.used === b[i]?.used);
+export function samePanelDice(first: readonly PanelDie[], second: readonly PanelDie[]): boolean {
+  if (first === second) return true;
+
+  if (first.length !== second.length) return false;
+
+  return first.every((die, i) => die.value === second[i]?.value && die.used === second[i]?.used);
 }

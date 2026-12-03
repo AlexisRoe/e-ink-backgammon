@@ -1,119 +1,343 @@
-import type { Player } from "@/engine/backgammon.types";
-import { WHITE } from "@/engine/position.utils";
+import { HOME_BOARD_POINTS, NO_PLAYER, POINT_COUNT } from "@/engine/backgammon.constants";
+import type { MoveFrom, Player, Position } from "@/engine/backgammon.types";
+import type { Cube } from "@/engine/game.types";
+import { SIGN, WHITE } from "@/engine/position.utils";
 
 /** Board geometry in viewBox units (the board is always laid out landscape). */
 export interface Geometry {
-  W: number;
-  H: number;
+  /** ViewBox width. */
+  width: number;
+  /** ViewBox height. */
+  height: number;
   /** Top/bottom margin holding the point numbers. */
-  m: number;
+  margin: number;
   /** Width of one point. */
-  pw: number;
+  pointWidth: number;
   /** Left edge of the left half. */
-  x0: number;
+  leftX: number;
   /** Left edge of the bar. */
-  xb: number;
+  barX: number;
   /** Bar width. */
-  bw: number;
+  barWidth: number;
   /** Left edge of the right half. */
-  xr: number;
+  rightX: number;
   /** Left edge of the bear-off trays. */
-  xt: number;
+  trayX: number;
   /** Tray width. */
-  tw: number;
-  halfH: number;
+  trayWidth: number;
+  /** Height of one board half (top or bottom row of points). */
+  halfHeight: number;
   /** Checker diameter. */
-  cd: number;
+  checkerDiameter: number;
   /** Checker radius. */
-  r: number;
+  checkerRadius: number;
   /** Point (triangle) length. */
-  pl: number;
+  pointLength: number;
+}
+
+/** A point in board coordinates. */
+export interface BoardPoint {
+  /** Horizontal coordinate. */
+  x: number;
+  /** Vertical coordinate. */
+  y: number;
 }
 
 /** Fixed width of the board's viewBox. */
 export const BOARD_WIDTH = 1200;
 
+/** Most checkers drawn per point; a number on the top checker shows the rest. */
+export const MAX_POINT_STACK = 5;
+
+/** Most checkers drawn per player on the bar. */
+export const MAX_BAR_STACK = 3;
+
+/** All points of the board, 1 to {@link POINT_COUNT}. */
+export const BOARD_POINTS = Array.from({ length: POINT_COUNT }, (_, i) => i + 1);
+
+/** Points in one quarter of the board (one side of the bar, top or bottom row). */
+export const POINTS_PER_QUARTER = HOME_BOARD_POINTS;
+
+/** Lowest point of the top row (points 13–24 run along the top). */
+const FIRST_TOP_POINT = 13;
+
+/** Lowest point of the top-right quarter (19–24). */
+const FIRST_TOP_RIGHT_POINT = 19;
+
+/** Highest point of the bottom-left quarter (7–12). */
+const LAST_BOTTOM_LEFT_POINT = 12;
+
+/** Highest point of the bottom-right quarter (1–6). */
+const LAST_BOTTOM_RIGHT_POINT = 6;
+
+/** Lowest point of the bottom-left quarter (7–12). */
+const FIRST_BOTTOM_LEFT_POINT = 7;
+
+/** Offset from a column's left edge to its centre, in point widths. */
+const COLUMN_CENTRE = 0.5;
+
+/** Factor for rounding to one decimal. */
+const TENTHS = 10;
+
+/** Container width assumed before the board has been measured, in CSS pixels. */
+const FALLBACK_CONTAINER_WIDTH = 800;
+
+/** Container height assumed before the board has been measured, in CSS pixels. */
+const FALLBACK_CONTAINER_HEIGHT = 600;
+
+/** Smallest viewBox height, so the board never gets too flat. */
+const MIN_BOARD_HEIGHT = 560;
+
+/** Largest viewBox height, so the board never gets too tall. */
+const MAX_BOARD_HEIGHT = 1100;
+
+/** Top and bottom margin that holds the point numbers. */
+const NUMBER_MARGIN = 30;
+
+/** Left margin between the frame and the first board half. */
+const SIDE_MARGIN = 10;
+
+/** Width of the bear-off trays, as a share of the board width. */
+const TRAY_WIDTH_SHARE = 0.075;
+
+/** Width of the bar, as a share of the board width. */
+const BAR_WIDTH_SHARE = 0.062;
+
+/** Gap between the right board half and the trays. */
+const TRAY_GAP = 8;
+
+/** Checker diameter as a share of the point width. */
+const CHECKER_SHARE_OF_POINT = 0.94;
+
+/** Vertical room in a board half not available to a checker stack. */
+const STACK_PADDING = 14;
+
+/** Height of a full stack in checker diameters ({@link MAX_POINT_STACK} plus a little air). */
+const STACK_HEIGHT_IN_CHECKERS = 5.15;
+
+/** Smallest gap between a point's tip and the middle of the board. */
+const POINT_TIP_GAP = 16;
+
+/** Longest point, as a share of the board half height. */
+const MAX_POINT_SHARE = 0.9;
+
+/** Shortest point, in checker diameters. */
+const MIN_POINT_LENGTH_IN_CHECKERS = 4;
+
+/** Gap between the board edge and the outermost checker of a stack. */
+const STACK_EDGE_GAP = 3;
+
+/** Distance from the board's middle to the first bar checker, in checker diameters. */
+const FIRST_BAR_SLOT_OFFSET = 1.08;
+
+/** Room kept free for an owned cube next to a tray, in checker diameters. */
+const TRAY_CUBE_ROOM = 0.62;
+
+/** Extra gap between an owned cube and the tray. */
+const TRAY_CUBE_GAP = 6;
+
+/** Distance from the board's middle to an owned cube's centre, in cube sizes. */
+const OWNED_CUBE_OFFSET = 0.62;
+
+/** Extra tap area left of the trays. */
+const TRAY_TAP_SLACK_LEFT = 4;
+
+/** Extra tap area right of the trays. */
+const TRAY_TAP_SLACK_RIGHT = 6;
+
 /** Rounds to one decimal for compact SVG attributes. */
-export function f1(n: number): number {
-  return Math.round(n * 10) / 10;
+export function roundToTenth(value: number): number {
+  return Math.round(value * TENTHS) / TENTHS;
 }
 
 /**
- * Height of the board viewBox for a container of `cw`×`ch` pixels. In portrait
- * the board is turned by 90°, so the aspect ratio is inverted.
+ * Height of the board viewBox for a container of the given pixel size. In
+ * portrait the board is turned by 90°, so the aspect ratio is inverted.
  */
-export function boardHeight(cw: number, ch: number, portrait: boolean): number {
-  const w = cw || 800;
-  const h = ch || 600;
-  const hd = portrait ? (BOARD_WIDTH * w) / h : (BOARD_WIDTH * h) / w;
-  return Math.max(560, Math.min(1100, hd));
+export function boardHeight(
+  containerWidth: number,
+  containerHeight: number,
+  portrait: boolean,
+): number {
+  const width = containerWidth || FALLBACK_CONTAINER_WIDTH;
+  const height = containerHeight || FALLBACK_CONTAINER_HEIGHT;
+  const rawHeight = portrait ? (BOARD_WIDTH * width) / height : (BOARD_WIDTH * height) / width;
+
+  return Math.max(MIN_BOARD_HEIGHT, Math.min(MAX_BOARD_HEIGHT, rawHeight));
 }
 
-/** Computes the layout of all board parts. */
-export function geometry(Wd: number, Hd: number): Geometry {
-  const m = 30;
-  const ms = 10;
-  const tw = Wd * 0.075;
-  const bw = Wd * 0.062;
-  const gap = 8;
-  const pw = (Wd - 2 * ms - tw - bw - gap) / 12;
-  const x0 = ms;
-  const xb = x0 + 6 * pw;
-  const xr = xb + bw;
-  const xt = xr + 6 * pw + gap;
-  const halfH = (Hd - 2 * m) / 2;
-  const cd = Math.min(pw * 0.94, (halfH - 14) / 5.15);
-  const pl = Math.max(Math.min(halfH - 16, halfH * 0.9), cd * 4);
-  return { W: Wd, H: Hd, m, pw, x0, xb, bw, xr, xt, tw, halfH, cd, r: cd / 2, pl };
+/** Computes the layout of all board parts for a viewBox of `width`×`height`. */
+export function geometry(width: number, height: number): Geometry {
+  const margin = NUMBER_MARGIN;
+  const trayWidth = width * TRAY_WIDTH_SHARE;
+  const barWidth = width * BAR_WIDTH_SHARE;
+  const pointsPerRow = 2 * POINTS_PER_QUARTER;
+  const pointWidth = (width - 2 * SIDE_MARGIN - trayWidth - barWidth - TRAY_GAP) / pointsPerRow;
+  const leftX = SIDE_MARGIN;
+  const barX = leftX + POINTS_PER_QUARTER * pointWidth;
+  const rightX = barX + barWidth;
+  const trayX = rightX + POINTS_PER_QUARTER * pointWidth + TRAY_GAP;
+  const halfHeight = (height - 2 * margin) / 2;
+
+  const checkerDiameter = Math.min(
+    pointWidth * CHECKER_SHARE_OF_POINT,
+    (halfHeight - STACK_PADDING) / STACK_HEIGHT_IN_CHECKERS,
+  );
+
+  const pointLength = Math.max(
+    Math.min(halfHeight - POINT_TIP_GAP, halfHeight * MAX_POINT_SHARE),
+    checkerDiameter * MIN_POINT_LENGTH_IN_CHECKERS,
+  );
+
+  return {
+    width,
+    height,
+    margin,
+    pointWidth,
+    leftX,
+    barX,
+    barWidth,
+    rightX,
+    trayX,
+    trayWidth,
+    halfHeight,
+    checkerDiameter,
+    checkerRadius: checkerDiameter / 2,
+    pointLength,
+  };
 }
 
-/** Horizontal centre of point `i`. */
-export function pointX(g: Geometry, i: number): number {
-  if (i >= 13) return i <= 18 ? g.x0 + (i - 13 + 0.5) * g.pw : g.xr + (i - 19 + 0.5) * g.pw;
-  return i >= 7 ? g.x0 + (12 - i + 0.5) * g.pw : g.xr + (6 - i + 0.5) * g.pw;
+/** Horizontal centre of point `point`. */
+export function pointX(geo: Geometry, point: number): number {
+  if (point >= FIRST_TOP_RIGHT_POINT) {
+    return geo.rightX + (point - FIRST_TOP_RIGHT_POINT + COLUMN_CENTRE) * geo.pointWidth;
+  }
+
+  if (point >= FIRST_TOP_POINT) {
+    return geo.leftX + (point - FIRST_TOP_POINT + COLUMN_CENTRE) * geo.pointWidth;
+  }
+
+  if (point >= FIRST_BOTTOM_LEFT_POINT) {
+    return geo.leftX + (LAST_BOTTOM_LEFT_POINT - point + COLUMN_CENTRE) * geo.pointWidth;
+  }
+
+  return geo.rightX + (LAST_BOTTOM_RIGHT_POINT - point + COLUMN_CENTRE) * geo.pointWidth;
 }
 
-/** Vertical centre of the `k`-th checker on point `i`. */
-export function slotY(g: Geometry, i: number, k: number): number {
-  return i >= 13 ? g.m + 3 + g.r + k * g.cd : g.H - g.m - 3 - g.r - k * g.cd;
+/** Vertical centre of the `slot`-th checker (0 = outermost) on point `point`. */
+export function slotY(geo: Geometry, point: number, slot: number): number {
+  const fromEdge = geo.margin + STACK_EDGE_GAP + geo.checkerRadius + slot * geo.checkerDiameter;
+
+  return point >= FIRST_TOP_POINT ? fromEdge : geo.height - fromEdge;
 }
 
-/** Centre of the `k`-th checker of player `p` on the bar. */
-export function barSlot(g: Geometry, p: Player, k: number): { x: number; y: number } {
-  const c = g.H / 2;
-  const off = g.cd * 1.08 + k * g.cd;
-  return { x: g.xb + g.bw / 2, y: p === WHITE ? c + off : c - off };
+/** Centre of the `slot`-th checker of `player` on the bar. */
+export function barSlot(geo: Geometry, player: Player, slot: number): BoardPoint {
+  const centreY = geo.height / 2;
+  const offset = geo.checkerDiameter * FIRST_BAR_SLOT_OFFSET + slot * geo.checkerDiameter;
+
+  return {
+    x: geo.barX + geo.barWidth / 2,
+    y: player === WHITE ? centreY + offset : centreY - offset,
+  };
 }
 
-/** Vertical extent of player `p`'s bear-off tray. */
-export function trayY(g: Geometry, p: Player): { y0: number; y1: number } {
-  const cs = g.cd * 0.62 + 6;
-  return p === WHITE ? { y0: g.H / 2 + cs, y1: g.H - g.m } : { y0: g.m, y1: g.H / 2 - cs };
+/** Vertical extent of `player`'s bear-off tray. */
+export function trayY(geo: Geometry, player: Player): { y0: number; y1: number } {
+  const cubeSpace = geo.checkerDiameter * TRAY_CUBE_ROOM + TRAY_CUBE_GAP;
+
+  return player === WHITE
+    ? { y0: geo.height / 2 + cubeSpace, y1: geo.height - geo.margin }
+    : { y0: geo.margin, y1: geo.height / 2 - cubeSpace };
+}
+
+/** Centre of the topmost drawn checker at `location` (a point or the bar of `player`). */
+export function topCheckerCentre(
+  geo: Geometry,
+  position: Position,
+  player: Player,
+  location: MoveFrom,
+): BoardPoint {
+  if (location === "bar") {
+    return barSlot(geo, player, Math.min(position.bar[player], MAX_BAR_STACK) - 1);
+  }
+
+  const count = Math.abs(position.pts[location] ?? 0);
+
+  return {
+    x: pointX(geo, location),
+    y: slotY(geo, location, Math.min(count, MAX_POINT_STACK) - 1),
+  };
+}
+
+/**
+ * Centre of the target marker at `key` for `player`: the middle of the tray for
+ * "off", otherwise the next free slot on own points or the outermost slot.
+ */
+export function targetCentre(
+  geo: Geometry,
+  position: Position,
+  player: Player,
+  key: string,
+): BoardPoint {
+  if (key === "off") {
+    const tray = trayY(geo, player);
+
+    return { x: geo.trayX + geo.trayWidth / 2, y: (tray.y0 + tray.y1) / 2 };
+  }
+
+  const point = Number(key);
+  const signedCount = position.pts[point] ?? 0;
+  const ownPoint = signedCount * SIGN[player] > 0;
+  const slot = ownPoint ? Math.min(Math.abs(signedCount), MAX_POINT_STACK - 1) : 0;
+
+  return { x: pointX(geo, point), y: slotY(geo, point, slot) };
+}
+
+/** Centre of the doubling cube: on the bar while centred, else beside the owner's tray. */
+export function cubeCentre(geo: Geometry, owner: Cube["owner"], cubeSize: number): BoardPoint {
+  if (owner === NO_PLAYER) return { x: geo.barX + geo.barWidth / 2, y: geo.height / 2 };
+
+  return {
+    x: geo.trayX + geo.trayWidth / 2,
+    y: geo.height / 2 + SIGN[owner] * cubeSize * OWNED_CUBE_OFFSET,
+  };
 }
 
 /** Board location at board coordinates (x, y): a point 1–24, "bar", "off" or null. */
-export function hitTest(g: Geometry, x: number, y: number): number | "bar" | "off" | null {
-  if (x >= g.xt - 4 && x <= g.xt + g.tw + 6) return "off";
-  if (x >= g.xb && x < g.xb + g.bw) return "bar";
-  let col: number;
-  let left: boolean;
-  if (x >= g.x0 && x < g.xb) {
-    col = Math.floor((x - g.x0) / g.pw);
-    left = true;
-  } else if (x >= g.xr && x < g.xr + 6 * g.pw) {
-    col = Math.floor((x - g.xr) / g.pw);
-    left = false;
-  } else return null;
-  col = Math.max(0, Math.min(5, col));
-  if (y < g.H / 2) return left ? 13 + col : 19 + col;
-  return left ? 12 - col : 6 - col;
+export function hitTest(geo: Geometry, x: number, y: number): number | "bar" | "off" | null {
+  if (x >= geo.trayX - TRAY_TAP_SLACK_LEFT && x <= geo.trayX + geo.trayWidth + TRAY_TAP_SLACK_RIGHT)
+    return "off";
+
+  if (x >= geo.barX && x < geo.barX + geo.barWidth) return "bar";
+
+  const inLeftHalf = x >= geo.leftX && x < geo.barX;
+  const inRightHalf = x >= geo.rightX && x < geo.rightX + POINTS_PER_QUARTER * geo.pointWidth;
+
+  if (!inLeftHalf && !inRightHalf) return null;
+
+  const halfX = inLeftHalf ? geo.leftX : geo.rightX;
+  const column = Math.max(
+    0,
+    Math.min(POINTS_PER_QUARTER - 1, Math.floor((x - halfX) / geo.pointWidth)),
+  );
+
+  if (y < geo.height / 2) {
+    return inLeftHalf ? FIRST_TOP_POINT + column : FIRST_TOP_RIGHT_POINT + column;
+  }
+
+  return inLeftHalf ? LAST_BOTTOM_LEFT_POINT - column : LAST_BOTTOM_RIGHT_POINT - column;
 }
 
 /** Screen rectangle of the SVG element. */
 export interface Rect {
+  /** Left edge in CSS pixels. */
   left: number;
+  /** Top edge in CSS pixels. */
   top: number;
+  /** Width in CSS pixels. */
   width: number;
+  /** Height in CSS pixels. */
   height: number;
 }
 
@@ -126,15 +350,16 @@ export function clientToBoard(
   rect: Rect,
   clientX: number,
   clientY: number,
-  g: Pick<Geometry, "W" | "H">,
+  geo: Pick<Geometry, "width" | "height">,
   portrait: boolean,
-): { x: number; y: number } {
-  const vbW = portrait ? g.H : g.W;
-  const vbH = portrait ? g.W : g.H;
-  const scale = Math.min(rect.width / vbW, rect.height / vbH) || 1;
-  const ox = rect.left + (rect.width - vbW * scale) / 2;
-  const oy = rect.top + (rect.height - vbH * scale) / 2;
-  const X = (clientX - ox) / scale;
-  const Y = (clientY - oy) / scale;
-  return portrait ? { x: Y, y: g.H - X } : { x: X, y: Y };
+): BoardPoint {
+  const viewBoxWidth = portrait ? geo.height : geo.width;
+  const viewBoxHeight = portrait ? geo.width : geo.height;
+  const scale = Math.min(rect.width / viewBoxWidth, rect.height / viewBoxHeight) || 1;
+  const originX = rect.left + (rect.width - viewBoxWidth * scale) / 2;
+  const originY = rect.top + (rect.height - viewBoxHeight * scale) / 2;
+  const viewBoxX = (clientX - originX) / scale;
+  const viewBoxY = (clientY - originY) / scale;
+
+  return portrait ? { x: viewBoxY, y: geo.height - viewBoxX } : { x: viewBoxX, y: viewBoxY };
 }

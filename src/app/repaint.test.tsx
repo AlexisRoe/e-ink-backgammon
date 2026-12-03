@@ -8,7 +8,7 @@ import { App } from "./app.component";
 // Each action must only touch the DOM nodes that change: on e-ink every
 // changed node becomes a refreshed (flashing) screen region.
 
-const G = geometry(1200, 900);
+const GEO = geometry(1200, 900);
 
 beforeEach(() => {
   vi.spyOn(SVGElement.prototype, "getBoundingClientRect").mockReturnValue({
@@ -31,26 +31,34 @@ const board = () => screen.getByRole("img", { name: "Backgammon board" });
 const panel = (name: RegExp) => screen.getByRole("region", { name });
 
 function tapPoint(i: number, k = 0) {
-  fireEvent.click(board(), { clientX: pointX(G, i), clientY: slotY(G, i, k) });
+  fireEvent.click(board(), { clientX: pointX(GEO, i), clientY: slotY(GEO, i, k) });
 }
 
 /** Starts recording every DOM change below `el`. */
-function watch(el: Element) {
-  const obs = new MutationObserver(() => {});
-  obs.observe(el, { subtree: true, childList: true, attributes: true, characterData: true });
+function watch(element: Element) {
+  const observer = new MutationObserver(() => {});
+  observer.observe(element, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    characterData: true,
+  });
   return {
     /** Changed nodes (elements, or the parent element of changed text). */
     nodes(): Element[] {
-      const out = obs
+      const out = observer
         .takeRecords()
-        .map((r) => (r.target instanceof Element ? r.target : r.target.parentElement));
-      obs.disconnect();
-      return out.filter((n): n is Element => n !== null);
+        .map((record) =>
+          record.target instanceof Element ? record.target : record.target.parentElement,
+        );
+      observer.disconnect();
+      return out.filter((node): node is Element => node !== null);
     },
   };
 }
 
-const layerOf = (n: Element) => n.closest("[data-layer]")?.getAttribute("data-layer") ?? "svg";
+const layerOf = (node: Element) =>
+  node.closest("[data-layer]")?.getAttribute("data-layer") ?? "svg";
 
 function startMoving() {
   const pos = makePosition({ 13: 5, 8: 3, 6: 5, 24: 2, 1: -2, 12: -5, 17: -3, 19: -5 });
@@ -62,9 +70,9 @@ describe("minimal repaint", () => {
     useSettingsStore.setState({ hints: false });
     startMoving();
     render(<App />);
-    const rec = watch(board());
+    const recorder = watch(board());
     tapPoint(13, 4);
-    const nodes = rec.nodes();
+    const nodes = recorder.nodes();
     expect(nodes.length).toBeGreaterThan(0);
     expect(new Set(nodes.map(layerOf))).toEqual(new Set(["selection"]));
   });
@@ -72,11 +80,11 @@ describe("minimal repaint", () => {
   it("selecting a checker with hints only adds markers and outlines target points", () => {
     startMoving();
     render(<App />);
-    const rec = watch(board());
+    const recorder = watch(board());
     tapPoint(13, 4);
-    for (const n of rec.nodes()) {
-      const layer = layerOf(n);
-      expect(layer === "selection" || (layer === "base" && n.tagName === "path")).toBe(true);
+    for (const node of recorder.nodes()) {
+      const layer = layerOf(node);
+      expect(layer === "selection" || (layer === "base" && node.tagName === "path")).toBe(true);
     }
   });
 
@@ -94,13 +102,13 @@ describe("minimal repaint", () => {
     startMoving();
     render(<App />);
     tapPoint(13, 4);
-    const rec = watch(board());
+    const recorder = watch(board());
     tapPoint(7);
     expect(game().played).toHaveLength(1);
-    const nodes = rec.nodes();
-    expect(nodes.some((n) => layerOf(n) === "checkers")).toBe(true);
-    expect(nodes.some((n) => layerOf(n) === "last")).toBe(false);
-    expect(nodes.some((n) => n.closest("[data-testid='cube']"))).toBe(false);
+    const nodes = recorder.nodes();
+    expect(nodes.some((node) => layerOf(node) === "checkers")).toBe(true);
+    expect(nodes.some((node) => layerOf(node) === "last")).toBe(false);
+    expect(nodes.some((node) => node.closest("[data-testid='cube']"))).toBe(false);
   });
 
   it("a dice roll animation touches neither the board nor the other player's rail", () => {

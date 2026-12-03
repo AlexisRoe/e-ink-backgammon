@@ -1,50 +1,45 @@
+import { BLACK, WHITE } from "@/engine/position.utils";
 import { Chip } from "@/features/panel/icons.component";
 import { type HistoryEntry, totalsByWinner, winStats } from "@/stores/history.store";
 import { Modal } from "./modal.component";
-import { formatEnded, levelName, plural } from "./result-text.utils";
+import { formatEnded, historyResultText, plural } from "./result-text.utils";
 
+/** Props of {@link HistoryDialog}. */
 interface HistoryDialogProps {
+  /** Recorded games, oldest first. */
   entries: readonly HistoryEntry[];
   /** Current player names, used to label the wins per colour. */
   names: readonly [string, string];
+  /** Asks to confirm clearing the history. */
   onAskClear: () => void;
+  /** Closes the dialog. */
   onClose: () => void;
-}
-
-function resultText(e: HistoryEntry): string {
-  if (!e.finished) return "Not finished";
-  const how =
-    e.how === "borne off"
-      ? levelName(e.level)
-      : e.how === "resigned"
-        ? `resigned, ${levelName(e.level).toLowerCase()}`
-        : "double declined";
-  return `${e.winnerName} won — ${how}`;
 }
 
 /** All recorded games, newest first, with wins and points per player. */
 export function HistoryDialog({ entries, names, onAskClear, onClose }: HistoryDialogProps) {
-  const list = entries.slice().reverse();
-  const totals = totalsByWinner(list);
+  const newestFirst = entries.slice().reverse();
+  const totals = totalsByWinner(newestFirst);
   const stats = winStats(entries);
+
   return (
     <Modal title="Game history" onClose={onClose}>
       <p className="stats" data-testid="stats">
-        Completed games: <b>{stats.completed}</b> · <Chip player={0} /> {names[0]}:{" "}
-        <b>{plural(stats.wins[0], "win")}</b> · <Chip player={1} /> {names[1]}:{" "}
-        <b>{plural(stats.wins[1], "win")}</b>
+        Completed games: <b>{stats.completed}</b> · <Chip player={WHITE} /> {names[WHITE]}:{" "}
+        <b>{plural(stats.wins[WHITE], "win")}</b> · <Chip player={BLACK} /> {names[BLACK]}:{" "}
+        <b>{plural(stats.wins[BLACK], "win")}</b>
       </p>
       {totals.length > 0 && (
         <p data-testid="totals">
-          {totals.map((t, i) => (
-            <span key={t.name}>
+          {totals.map((total, i) => (
+            <span key={total.name}>
               {i > 0 && " · "}
-              <b>{t.name}</b>: {plural(t.wins, "win")}, {t.points} pts
+              <b>{total.name}</b>: {plural(total.wins, "win")}, {total.points} pts
             </span>
           ))}
         </p>
       )}
-      {list.length ? (
+      {newestFirst.length ? (
         <div className="scroll">
           <table>
             <thead>
@@ -58,16 +53,16 @@ export function HistoryDialog({ entries, names, onAskClear, onClose }: HistoryDi
               </tr>
             </thead>
             <tbody>
-              {list.map((e) => (
-                <tr key={e.n}>
-                  <td className="n">{e.n}</td>
-                  <td>{formatEnded(e.end)}</td>
+              {newestFirst.map((entry) => (
+                <tr key={entry.n}>
+                  <td className="n">{entry.n}</td>
+                  <td>{formatEnded(entry.end)}</td>
                   <td>
-                    {e.names[0]} vs {e.names[1]}
+                    {entry.names[WHITE]} vs {entry.names[BLACK]}
                   </td>
-                  <td>{resultText(e)}</td>
-                  <td className="n">{e.rounds}</td>
-                  <td className="n">{e.finished ? e.points : "—"}</td>
+                  <td>{historyResultText(entry)}</td>
+                  <td className="n">{entry.rounds}</td>
+                  <td className="n">{entry.finished ? entry.points : "—"}</td>
                 </tr>
               ))}
             </tbody>
@@ -80,7 +75,7 @@ export function HistoryDialog({ entries, names, onAskClear, onClose }: HistoryDi
         <button type="button" className="pri" onClick={onClose}>
           Close
         </button>
-        {list.length > 0 && (
+        {newestFirst.length > 0 && (
           <button type="button" className="sm" onClick={onAskClear}>
             Clear history
           </button>

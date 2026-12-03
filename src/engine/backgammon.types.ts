@@ -3,8 +3,11 @@ export type Player = 0 | 1;
 
 /** Board state. `pts[1..24]` holds signed counts: positive = White, negative = Black. */
 export interface Position {
+  /** Signed checker count per point; indices 0 and 25 stay 0. */
   pts: number[];
+  /** Checkers on the bar per player. */
   bar: [number, number];
+  /** Checkers borne off per player. */
   off: [number, number];
 }
 
@@ -16,8 +19,11 @@ export type MoveTo = number | "off";
 
 /** One checker moved by one die. */
 export interface Move {
+  /** Where the checker starts. */
   from: MoveFrom;
+  /** Where the checker lands. */
   to: MoveTo;
+  /** Die value used. */
   die: number;
   /** Set by `allSequences`: the move hits an opposing blot. */
   hit?: boolean;

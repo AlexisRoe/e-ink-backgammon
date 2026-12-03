@@ -18,6 +18,8 @@ Use `npm ci` to install. Node version: `.nvmrc` (`nvm use`).
 - React + TypeScript (strict) + Vite + vite-plugin-pwa + zustand (ADR 0001).
 - `src/engine/` pure rules (ADR 0008); `src/stores/` game, history, settings with validated localStorage persistence (`src/storage/`, ADR 0005); `src/features/` board, panel, dice, dialogs; `src/app/` composition.
 - Tunables in `src/config/*.config.ts`, fixed value sets in `*.constants.ts`.
+- No magic numbers or strings: name them as constants with JSDoc, at the top of the file or in a `*.constants.ts` when shared (game rules in `src/engine/backgammon.constants.ts`, theme colours in `src/styles/theme.constants.ts`). SVG path data, `viewBox` and similar attributes, and UI text, stay inline.
+- Components only render (plus local UI state); behaviour lives in hooks, calculations in pure `*.utils.ts` (ADR 0016). Descriptive names only; `i/j/k` and `x/y` excepted; persisted field names never change without a migration.
 - Updates install automatically without a prompt (ADR 0003); keep every game state change persisted so a reload loses nothing.
 
 ## UI rules
@@ -31,6 +33,7 @@ Suffix states the purpose: `*.component.tsx`, `*.hook.ts`, `*.store.ts`, `*.util
 
 ## Documentation
 - JSDoc on every exported symbol (purpose, not internals). Comments only when necessary.
+- Blank line before and after every control structure (`if`, `for`, `while`, `switch`, `try`) and before `return`, unless it is the first or last statement of its block. Returned JSX is exempt.
 - Every architectural or tooling decision gets an ADR in `docs/decisions/NNNN-title.md`.
 - User-visible changes go into `CHANGELOG.md` (Keep a Changelog, SemVer); bump `package.json` version on release, write `docs/releases/vX.Y.Z.md` (used as GitHub release notes) and tag `vX.Y.Z`.
 

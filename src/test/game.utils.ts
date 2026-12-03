@@ -4,8 +4,8 @@ import { createGame, useGameStore } from "@/stores/game.store";
 
 /** Stores `patch` on top of a fresh game and loads it like an app start. */
 export function loadGame(patch: Partial<Game>): void {
-  const g = { ...createGame(["White", "Black"], 1000), ...patch };
-  localStorage.setItem(GAME_STORAGE_KEY, JSON.stringify(g));
+  const stored = { ...createGame(["White", "Black"], 1000), ...patch };
+  localStorage.setItem(GAME_STORAGE_KEY, JSON.stringify(stored));
   useGameStore.getState().load();
 }
 

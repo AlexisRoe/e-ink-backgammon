@@ -9,9 +9,9 @@ import {
   slotY,
   trayY,
 } from "./board-geometry.utils";
-import { decideTap, targetLabel } from "./board-tap.utils";
+import { boardHighlights, decideTap, targetLabel } from "./board-tap.utils";
 
-const g = geometry(1200, 800);
+const geo = geometry(1200, 800);
 
 describe("board geometry", () => {
   it("clamps the board height and inverts it for portrait", () => {
@@ -23,34 +23,34 @@ describe("board geometry", () => {
 
   it("hits every point at its own centre", () => {
     for (let i = 1; i <= 24; i++) {
-      expect(hitTest(g, pointX(g, i), slotY(g, i, 0))).toBe(i);
+      expect(hitTest(geo, pointX(geo, i), slotY(geo, i, 0))).toBe(i);
     }
   });
 
   it("hits the bar, the trays and nothing outside", () => {
-    expect(hitTest(g, barSlot(g, WHITE, 0).x, barSlot(g, WHITE, 0).y)).toBe("bar");
-    const t = trayY(g, BLACK);
-    expect(hitTest(g, g.xt + g.tw / 2, (t.y0 + t.y1) / 2)).toBe("off");
-    expect(hitTest(g, 2, 400)).toBeNull();
+    expect(hitTest(geo, barSlot(geo, WHITE, 0).x, barSlot(geo, WHITE, 0).y)).toBe("bar");
+    const tray = trayY(geo, BLACK);
+    expect(hitTest(geo, geo.trayX + geo.trayWidth / 2, (tray.y0 + tray.y1) / 2)).toBe("off");
+    expect(hitTest(geo, 2, 400)).toBeNull();
   });
 
   it("puts White's bar checkers below and Black's above the centre", () => {
-    expect(barSlot(g, WHITE, 0).y).toBeGreaterThan(g.H / 2);
-    expect(barSlot(g, BLACK, 0).y).toBeLessThan(g.H / 2);
+    expect(barSlot(geo, WHITE, 0).y).toBeGreaterThan(geo.height / 2);
+    expect(barSlot(geo, BLACK, 0).y).toBeLessThan(geo.height / 2);
   });
 
   it("converts screen to board coordinates in landscape and portrait", () => {
     const rect = { left: 0, top: 0, width: 600, height: 400 };
-    expect(clientToBoard(rect, 300, 200, g, false)).toEqual({ x: 600, y: 400 });
-    const prect = { left: 0, top: 0, width: 400, height: 600 };
+    expect(clientToBoard(rect, 300, 200, geo, false)).toEqual({ x: 600, y: 400 });
+    const portraitRect = { left: 0, top: 0, width: 400, height: 600 };
     // Portrait: viewBox is H×W (800×1200), turned by 90°.
-    const p = clientToBoard(prect, 0, 0, g, true);
-    expect(p).toEqual({ x: 0, y: 800 });
+    const boardPoint = clientToBoard(portraitRect, 0, 0, geo, true);
+    expect(boardPoint).toEqual({ x: 0, y: 800 });
   });
 });
 
 describe("decideTap", () => {
-  const targets = { "7": [{ sig: "7:6", moves: [{ from: 13, to: 7, die: 6 }] }] };
+  const targets = { "7": [{ signature: "7:6", moves: [{ from: 13, to: 7, die: 6 }] }] };
   const srcs = new Set(["13", "8"]);
 
   it("moves to a marked target", () => {
@@ -73,5 +73,27 @@ describe("decideTap", () => {
     expect(targetLabel([6, 4], [6])).toBe("6");
     expect(targetLabel([6, 4], [6, 4])).toBe("6+4");
     expect(targetLabel([3, 3, 3, 3], [3, 3, 3])).toBe("3×3");
+  });
+});
+
+describe("boardHighlights", () => {
+  const targets = {
+    "7": [{ signature: "7:6", moves: [{ from: 13, to: 7, die: 6 }] }],
+    off: [{ signature: "off:6", moves: [{ from: 6, to: "off" as const, die: 6 }] }],
+  };
+
+  it("numbers from the acting player's side and White outside a game", () => {
+    expect(boardHighlights({ phase: "moving", turn: BLACK }, {}, false).perspective).toBe(BLACK);
+    expect(boardHighlights({ phase: "offer", turn: WHITE }, {}, false).perspective).toBe(BLACK);
+    expect(boardHighlights({ phase: "over", turn: BLACK }, {}, false).perspective).toBe(WHITE);
+  });
+
+  it("outlines targets and the tray only while marks are shown", () => {
+    const shown = boardHighlights({ phase: "moving", turn: BLACK }, targets, true);
+    expect([...shown.outlined]).toEqual(["7"]);
+    expect(shown.trayTarget).toBe(BLACK);
+    const hidden = boardHighlights({ phase: "moving", turn: BLACK }, targets, false);
+    expect(hidden.outlined.size).toBe(0);
+    expect(hidden.trayTarget).toBe(-1);
   });
 });

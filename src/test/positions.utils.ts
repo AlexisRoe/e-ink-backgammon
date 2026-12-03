@@ -9,12 +9,12 @@ export function makePosition(
   bar: [number, number] = [0, 0],
 ): Position {
   const pts = new Array<number>(26).fill(0);
-  let w = bar[0];
-  let b = bar[1];
-  for (const [k, v] of Object.entries(points)) {
-    pts[Number(k)] = v;
-    if (v > 0) w += v;
-    else b -= v;
+  let whiteCheckers = bar[0];
+  let blackCheckers = bar[1];
+  for (const [point, count] of Object.entries(points)) {
+    pts[Number(point)] = count;
+    if (count > 0) whiteCheckers += count;
+    else blackCheckers -= count;
   }
-  return { pts, bar, off: [15 - w, 15 - b] };
+  return { pts, bar, off: [15 - whiteCheckers, 15 - blackCheckers] };
 }
