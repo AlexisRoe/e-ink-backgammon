@@ -2,6 +2,12 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Detailed release documents are in [docs/releases](docs/releases) and published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
 
+## [Unreleased]
+
+### Changed
+- **Opening roll per player:** each player rolls their own die from their own panel, with its own roll animation. Both results stay visible, the losing die is crossed out, and the winner rolls both dice again for the first move. Ties re-roll. Doubling is possible from the second turn on.
+- **Fairer dice:** all rolls use the browser's cryptographic random generator without modulo bias instead of `Math.random` (ADR 0014).
+
 ## [1.1.2] – 2026-12-03
 
 Removes the forced landscape setting. Release document: [docs/releases/v1.1.2.md](docs/releases/v1.1.2.md).

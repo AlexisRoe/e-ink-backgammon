@@ -1,5 +1,6 @@
 import type { Player } from "@/engine/backgammon.types";
 import type { Game } from "@/engine/game.types";
+import { isUntouched } from "@/engine/turn.utils";
 import { Die, dieSize } from "@/features/dice/die.component";
 import type { FrameDie } from "@/features/dice/roll-animation.hook";
 import { Chip, Hourglass, MenuIcon } from "./icons.component";
@@ -15,7 +16,7 @@ interface PlayerPanelProps {
   animating: boolean;
   /** Dice of the running roll animation for this player, if any. */
   frame: FrameDie[] | undefined;
-  onAction: (action: PanelAction) => void;
+  onAction: (action: PanelAction, player: Player) => void;
   onMenu: () => void;
 }
 
@@ -65,7 +66,7 @@ export function PlayerPanel({
                   // biome-ignore lint/suspicious/noArrayIndexKey: dice positions are fixed
                   key={i}
                   value={d.value}
-                  size={dieSize(game.phase === "opening" ? 1 : dice.length, portrait)}
+                  size={dieSize(isUntouched(game) ? 1 : dice.length, portrait)}
                   used={d.used}
                 />
               ))}
@@ -89,7 +90,7 @@ export function PlayerPanel({
               type="button"
               className={b.primary ? "pri" : undefined}
               disabled={animating}
-              onClick={() => onAction(b.action)}
+              onClick={() => onAction(b.action, player)}
             >
               {b.label}
             </button>

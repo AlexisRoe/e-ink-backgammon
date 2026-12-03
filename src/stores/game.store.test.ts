@@ -8,29 +8,63 @@ import { useSettingsStore } from "./settings.store";
 
 const store = () => useGameStore.getState();
 
+/** Both opening dice, then the starter's first roll. */
+function start(white: number, black: number, a = white, b = black) {
+  store().applyOpeningDie(0, white);
+  store().applyOpeningDie(1, black);
+  store().applyRoll(a, b);
+}
+
 describe("game store", () => {
   it("starts with a fresh opening and persists it", () => {
     expect(game().phase).toBe("opening");
     expect(localStorage.getItem(GAME_STORAGE_KEY)).not.toBeNull();
   });
 
-  it("asks for a re-roll on an opening tie", () => {
-    store().applyOpeningRoll(4, 4);
+  it("takes one opening die per player and ignores a second roll", () => {
+    store().applyOpeningDie(1, 4);
+    expect(game().openDice).toEqual([0, 4]);
+    store().applyOpeningDie(1, 6);
+    expect(game().openDice).toEqual([0, 4]);
     expect(game().phase).toBe("opening");
-    expect(game().notes).toEqual(["Tie — roll again", "Tie — roll again"]);
   });
 
-  it("lets the higher opening die start with both numbers", () => {
-    store().applyOpeningRoll(3, 5);
+  it("asks for a re-roll on an opening tie and clears both dice on the next roll", () => {
+    store().applyOpeningDie(0, 4);
+    store().applyOpeningDie(1, 4);
+    expect(game().phase).toBe("opening");
+    expect(game().openDice).toEqual([4, 4]);
+    expect(game().notes).toEqual(["Tie — roll again", "Tie — roll again"]);
+    store().applyOpeningDie(1, 2);
+    expect(game().openDice).toEqual([0, 2]);
+    expect(game().notes).toEqual(["", ""]);
+  });
+
+  it("lets the higher opening die start and roll again", () => {
+    store().applyOpeningDie(0, 3);
+    store().applyOpeningDie(1, 5);
     const g = game();
-    expect(g.phase).toBe("moving");
+    expect(g.phase).toBe("preroll");
     expect(g.turn).toBe(1);
-    expect(g.dice).toEqual([5, 3]);
-    expect(g.notes[1]).toBe("Black starts with 5 vs 3");
+    expect(g.dice).toEqual([]);
+    expect(g.openDice).toEqual([3, 5]);
+    expect(g.notes).toEqual(["Lost the start with 3 vs 5", "Black starts with 5 vs 3"]);
+    store().applyRoll(2, 1);
+    expect(game().phase).toBe("moving");
+    expect(game().dice).toEqual([2, 1]);
+    expect(game().openDice).toEqual([0, 0]);
+  });
+
+  it("ignores opening dice after the opening", () => {
+    store().applyOpeningDie(0, 6);
+    store().applyOpeningDie(1, 1);
+    store().applyOpeningDie(1, 6);
+    expect(game().openDice).toEqual([6, 1]);
+    expect(game().turn).toBe(0);
   });
 
   it("passes the turn automatically once all dice are used", () => {
-    store().applyOpeningRoll(6, 1);
+    start(6, 1);
     store().doMoves([{ from: 13, to: 7, die: 6 }]);
     expect(game().played).toHaveLength(1);
     store().doMoves([{ from: 8, to: 7, die: 1 }]);
@@ -134,7 +168,7 @@ describe("game store", () => {
   });
 
   it("records an abandoned game when a new one starts", () => {
-    store().applyOpeningRoll(6, 1);
+    start(6, 1);
     store().startNew();
     const h = useHistoryStore.getState().entries;
     expect(h).toHaveLength(1);
@@ -143,6 +177,9 @@ describe("game store", () => {
   });
 
   it("does not record an untouched opening", () => {
+    store().startNew();
+    store().applyOpeningDie(0, 6);
+    store().applyOpeningDie(1, 1);
     store().startNew();
     expect(useHistoryStore.getState().entries).toHaveLength(0);
   });

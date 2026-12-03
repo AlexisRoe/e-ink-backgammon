@@ -8,6 +8,7 @@ import {
   canDouble,
   diceFromRoll,
   isComplete,
+  isUntouched,
   matching,
   rollText,
   routeGroups,
@@ -81,12 +82,25 @@ describe("turn helpers", () => {
   });
 
   it("allows doubling before the roll with a centred or own cube", () => {
-    const g = { phase: "preroll" as const, turn: WHITE, cube: { value: 1, owner: -1 as const } };
+    const g = {
+      phase: "preroll" as const,
+      turn: WHITE,
+      turns: 1,
+      cube: { value: 1, owner: -1 as const },
+    };
     expect(canDouble(g, WHITE, true)).toBe(true);
     expect(canDouble(g, WHITE, false)).toBe(false);
     expect(canDouble(g, BLACK, true)).toBe(false);
     expect(canDouble({ ...g, cube: { value: 2, owner: BLACK } }, WHITE, true)).toBe(false);
     expect(canDouble({ ...g, cube: { value: 64, owner: WHITE } }, WHITE, true)).toBe(false);
+    expect(canDouble({ ...g, turns: 0 }, WHITE, true)).toBe(false);
+  });
+
+  it("treats a game as untouched until the starter has rolled", () => {
+    expect(isUntouched({ phase: "opening", turns: 0 })).toBe(true);
+    expect(isUntouched({ phase: "preroll", turns: 0 })).toBe(true);
+    expect(isUntouched({ phase: "moving", turns: 0 })).toBe(false);
+    expect(isUntouched({ phase: "preroll", turns: 1 })).toBe(false);
   });
 
   it("scores results with cube and Jacoby", () => {

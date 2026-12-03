@@ -1,6 +1,6 @@
 import type { Player } from "@/engine/backgammon.types";
 import type { Game } from "@/engine/game.types";
-import { actor, canDouble } from "@/engine/turn.utils";
+import { actor, canDouble, isUntouched } from "@/engine/turn.utils";
 
 /** A button in a player panel. */
 export type PanelAction = "open" | "roll" | "double" | "take" | "drop" | "new";
@@ -29,15 +29,19 @@ export interface PanelDie {
 
 /** Message, buttons and state of player `p`'s panel. */
 export function panelView(game: Game, p: Player, cubeEnabled: boolean): PanelView {
-  const active = game.phase !== "opening" && game.phase !== "over" && actor(game) === p;
+  const [w, b] = game.openDice;
+  const mayOpen = !game.openDice[p] || (w > 0 && b > 0);
+  const active = game.phase === "opening" ? mayOpen : game.phase !== "over" && actor(game) === p;
   const round = Math.floor(game.turns / 2) + 1;
   const note = game.notes[p];
   const buttons: PanelButton[] = [];
   let message: string | null = note;
   switch (game.phase) {
     case "opening":
-      if (!message) message = "Highest die starts";
-      buttons.push({ action: "open", label: "Roll", primary: true });
+      if (mayOpen) {
+        if (!message) message = "Roll your die — highest starts";
+        buttons.push({ action: "open", label: "Roll", primary: true });
+      } else message = `Rolled ${game.openDice[p]} — waiting`;
       break;
     case "preroll":
       if (p === game.turn) {
@@ -50,7 +54,7 @@ export function panelView(game: Game, p: Player, cubeEnabled: boolean): PanelVie
             primary: false,
           });
         }
-      } else message = null;
+      } else if (!isUntouched(game)) message = null;
       break;
     case "offer":
       if (p === actor(game)) {
@@ -76,11 +80,15 @@ export function panelView(game: Game, p: Player, cubeEnabled: boolean): PanelVie
   return { active, message, buttons };
 }
 
-/** Dice of player `p`: the opening die, or the current roll with played dice marked used. */
+/**
+ * Dice of player `p`: the opening die (the loser's marked used once the start is
+ * decided), or the current roll with played dice marked used.
+ */
 export function panelDice(game: Game, p: Player): PanelDie[] {
-  if (game.phase === "opening") {
+  if (isUntouched(game)) {
     const v = game.openDice[p];
-    return v ? [{ value: v, used: false }] : [];
+    const lost = game.phase === "preroll" && game.turn !== p;
+    return v ? [{ value: v, used: lost }] : [];
   }
   if (game.turn !== p || !game.dice.length) return [];
   const usedCount = new Map<number, number>();

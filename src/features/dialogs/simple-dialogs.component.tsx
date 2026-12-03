@@ -1,5 +1,6 @@
 import type { Game } from "@/engine/game.types";
 import { opponent } from "@/engine/position.utils";
+import { isUntouched } from "@/engine/turn.utils";
 import type { RouteChoice } from "./dialog.types";
 import { Modal } from "./modal.component";
 import { levelName, plural } from "./result-text.utils";
@@ -24,7 +25,7 @@ export function MenuDialog({
   onResign,
   onClose,
 }: MenuDialogProps) {
-  const live = game.phase !== "over" && game.phase !== "opening";
+  const live = game.phase !== "over" && !isUntouched(game);
   return (
     <Modal title="Menu" onClose={onClose}>
       <div className="row">
@@ -178,8 +179,8 @@ export function RulesDialog({ onClose }: { onClose: () => void }) {
     <Modal title="Rules in brief" onClose={onClose}>
       <ul>
         <li>
-          Each player rolls one die to start; the higher die moves first using both numbers. Ties
-          re-roll.
+          Each player rolls one die to start; the higher die starts, rolls both dice again and moves
+          first. Ties re-roll.
         </li>
         <li>
           White moves from point 24 toward 1, Black the opposite way. Point numbers on the board are

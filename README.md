@@ -40,7 +40,7 @@ Details: [SECURITY.md](SECURITY.md) and the [ADRs](docs/decisions).
 
 | Area                  | What you get                                                                                                                                                                                                                                                                                     |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Rules**             | Full backgammon rules. Opening roll with one die each; ties re-roll. Doubles are played four times. You must use as many dice as possible, and the higher die when only one can be played. Hitting blots, entering from the bar, bearing off with the exact or a higher number (optionally only the exact number, set in the settings and fixed per game).                  |
+| **Rules**             | Full backgammon rules. Opening roll with one die each, rolled by each player; the higher die starts and rolls again; ties re-roll. Dice use the browser's cryptographic random generator. Doubles are played four times. You must use as many dice as possible, and the higher die when only one can be played. Hitting blots, entering from the bar, bearing off with the exact or a higher number (optionally only the exact number, set in the settings and fixed per game).                  |
 | **Moving**            | Tap a checker and every point it can reach is outlined: single steps and every combined stop, labelled with the dice used (`6`, `3+5`, `3×2`) and marked **HIT** where a blot is hit. Points you can move from have their number in a black box. A checker on the bar is selected automatically. The outlines can be turned off in the settings; tapping still moves. |
 | **Route choice**      | If two routes reach the same point but hit different blots, the app asks which route to take.                                                                                                                                                                                                    |
 | **Turn flow**         | Moves are final. The turn passes by itself once every playable die is used, or right away when no move is possible ("rolled 6-5: no move"). Dashed rings show where the opponent's checkers landed last turn.                                                                                    |
@@ -57,7 +57,7 @@ Details: [SECURITY.md](SECURITY.md) and the [ADRs](docs/decisions).
 ## How to play
 
 1. Open the app (locally: `npm run dev`, see [Development](#development)). Optionally choose **Install app** or **Add to Home Screen** in the browser menu.
-2. Both players tap **Roll**. The higher die starts and moves with both numbers.
+2. Each player taps **Roll** in their own panel to roll one die. The higher die starts (the other die is shown crossed out), taps **Roll** again and makes the first move. Ties re-roll.
 3. Tap one of your checkers (its point number is in a black box), then tap one of the outlined targets. Repeat until the turn passes by itself.
 4. Before rolling you can **Double**; your opponent then has to **Take** or **Drop**.
 5. The menu (☰ in each rail) has New game, History, Settings, Rules and Resign.

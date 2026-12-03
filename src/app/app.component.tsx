@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Player } from "@/engine/backgammon.types";
 import type { TargetOption } from "@/engine/game.types";
 import { BLACK, WHITE } from "@/engine/position.utils";
-import { isComplete, routeGroups, sources, targetsFor } from "@/engine/turn.utils";
+import { isComplete, isUntouched, routeGroups, sources, targetsFor } from "@/engine/turn.utils";
 import { Board } from "@/features/board/board.component";
 import { decideTap } from "@/features/board/board-tap.utils";
 import type { DialogState, RouteChoice } from "@/features/dialogs/dialog.types";
@@ -16,7 +16,8 @@ import {
   RouteDialog,
   RulesDialog,
 } from "@/features/dialogs/simple-dialogs.component";
-import { rollDie, useRollAnimation } from "@/features/dice/roll-animation.hook";
+import { rollDie } from "@/features/dice/random-die.utils";
+import { useRollAnimation } from "@/features/dice/roll-animation.hook";
 import type { PanelAction } from "@/features/panel/panel-view.utils";
 import { PlayerPanel } from "@/features/panel/player-panel.component";
 import { usePwaAutoUpdate } from "@/hooks/pwa-update.hook";
@@ -69,18 +70,15 @@ export function App() {
   };
 
   const askNew = () => {
-    if (game.phase === "over" || (game.phase === "opening" && game.turns === 0)) startNew();
+    if (game.phase === "over" || isUntouched(game)) startNew();
     else setDialog({ kind: "askNew" });
   };
 
-  const onPanelAction = (a: PanelAction) => {
+  const onPanelAction = (a: PanelAction, p: Player) => {
     switch (a) {
       case "open": {
-        const w = rollDie();
-        const b = rollDie();
-        anim.play([WHITE, BLACK], [1, 1], [[w], [b]], () =>
-          useGameStore.getState().applyOpeningRoll(w, b),
-        );
+        const v = rollDie();
+        anim.play([p], [1], [[v]], () => useGameStore.getState().applyOpeningDie(p, v));
         break;
       }
       case "roll": {
