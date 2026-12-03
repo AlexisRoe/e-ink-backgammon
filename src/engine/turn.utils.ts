@@ -84,14 +84,20 @@ export function actor(game: Pick<Game, "phase" | "turn">): Player {
   return game.phase === "offer" ? opponent(game.turn) : game.turn;
 }
 
-/** True when player `p` may offer a double now. */
+/** True while nothing has been played: the opening is running or the starter has not rolled yet. */
+export function isUntouched(game: Pick<Game, "phase" | "turns">): boolean {
+  return game.turns === 0 && (game.phase === "opening" || game.phase === "preroll");
+}
+
+/** True when player `p` may offer a double now (never before the first turn is played). */
 export function canDouble(
-  game: Pick<Game, "phase" | "turn" | "cube">,
+  game: Pick<Game, "phase" | "turn" | "cube" | "turns">,
   p: Player,
   cubeEnabled: boolean,
 ): boolean {
   return (
     cubeEnabled &&
+    game.turns > 0 &&
     game.phase === "preroll" &&
     game.turn === p &&
     game.cube.value < MAX_CUBE &&

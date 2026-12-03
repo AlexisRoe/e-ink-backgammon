@@ -173,6 +173,32 @@
         "jacoby": false,
         "flip": false,
         "theme": "light"
+      },
+      "bg_game_v1": {
+        "id": 1764600000000,
+        "started": 1764600000000,
+        "names": ["Anna", "Ben"],
+        "pos": {
+          "pts": [0, -2, 0, 0, 0, 0, 5, 0, 3, 0, 0, 0, -5, 5, 0, 0, 0, -3, 0, -5, 0, 0, 0, 0, 2, 0],
+          "bar": [0, 0],
+          "off": [0, 0]
+        },
+        "phase": "preroll",
+        "turn": 1,
+        "dice": [],
+        "openDice": [2, 5],
+        "played": [],
+        "turnStart": null,
+        "turns": 0,
+        "cube": {
+          "value": 1,
+          "owner": -1
+        },
+        "winner": -1,
+        "result": null,
+        "recorded": false,
+        "last": [],
+        "notes": ["Lost the start with 2 vs 5", "Ben starts with 5 vs 2"]
       }
     }
   },

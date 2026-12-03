@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ROLL_FRAME_MS, ROLL_SETTLE_MS } from "@/config/app.config";
 import type { Player } from "@/engine/backgammon.types";
+import { rollDie } from "./random-die.utils";
 
 /** One die face in an animation frame. */
 export interface FrameDie {
@@ -15,11 +16,6 @@ export type RollFrames = Partial<Record<Player, FrameDie[]>>;
 
 const TILTS = [-24, 18, -12, 22, -6, 0];
 const HOPS = [-6, 4, -3, 5, -2, 0];
-
-/** Random die value 1–6. */
-export function rollDie(): number {
-  return 1 + Math.floor(Math.random() * 6);
-}
 
 /** Builds frame `f` of the roll animation; the last frame shows the final values upright. */
 export function rollFrame(

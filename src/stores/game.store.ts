@@ -3,7 +3,14 @@ import type { Move, MoveFrom, Player } from "@/engine/backgammon.types";
 import type { FinishHow, Game, ResultLevel } from "@/engine/game.types";
 import { allSequences, applyMove, resultLevel } from "@/engine/moves.utils";
 import { clonePos, newPosition, opponent, WHITE } from "@/engine/position.utils";
-import { diceFromRoll, isComplete, rollText, scoreResult, sources } from "@/engine/turn.utils";
+import {
+  diceFromRoll,
+  isComplete,
+  isUntouched,
+  rollText,
+  scoreResult,
+  sources,
+} from "@/engine/turn.utils";
 import { isGame } from "@/storage/guards.utils";
 import { readJson, writeJson } from "@/storage/local-storage.utils";
 import { GAME_STORAGE_KEY } from "@/storage/storage.constants";
@@ -22,8 +29,11 @@ export interface GameData {
 }
 
 interface GameActions {
-  /** Applies the opening roll: one die per player; a tie must be re-rolled. */
-  applyOpeningRoll: (white: number, black: number) => void;
+  /**
+   * Applies player `p`'s opening die. When both have rolled, the higher die
+   * starts and rolls again; a tie must be re-rolled by both.
+   */
+  applyOpeningDie: (p: Player, value: number) => void;
   /** Applies a regular roll of the player on turn. */
   applyRoll: (a: number, b: number) => void;
   /** Selects a checker location, or clears the selection with null. */
@@ -205,27 +215,35 @@ export const useGameStore = create<GameState>()((set, get) => {
       set({ game: d.g, seqs: d.seqs, maxLen: d.maxLen, sel: d.sel });
     },
 
-    applyOpeningRoll: (a, b) =>
+    applyOpeningDie: (p, value) =>
       update((d) => {
         const g = d.g;
         if (g.phase !== "opening") return;
-        g.openDice = [a, b];
+        if (g.openDice[0] && g.openDice[1]) g.openDice = [0, 0];
+        else if (g.openDice[p]) return;
+        g.openDice[p] = value;
+        g.notes = ["", ""];
+        const [a, b] = g.openDice;
+        if (!a || !b) return;
         if (a === b) {
           g.notes = ["Tie — roll again", "Tie — roll again"];
           return;
         }
         const w: Player = a > b ? 0 : 1;
+        const hi = Math.max(a, b);
+        const lo = Math.min(a, b);
         g.turn = w;
-        g.dice = [Math.max(a, b), Math.min(a, b)];
-        g.notes = ["", ""];
-        g.notes[w] = `${g.names[w]} starts with ${Math.max(a, b)} vs ${Math.min(a, b)}`;
-        startMoving(d);
+        g.phase = "preroll";
+        g.dice = [];
+        g.notes[w] = `${g.names[w]} starts with ${hi} vs ${lo}`;
+        g.notes[opponent(w)] = `Lost the start with ${lo} vs ${hi}`;
       }),
 
     applyRoll: (a, b) =>
       update((d) => {
         if (d.g.phase !== "preroll") return;
         d.g.dice = diceFromRoll(a, b);
+        d.g.openDice = [0, 0];
         d.g.notes = ["", ""];
         startMoving(d);
       }),
@@ -286,7 +304,7 @@ export const useGameStore = create<GameState>()((set, get) => {
     startNew: () =>
       update((d) => {
         const g = d.g;
-        if (g.phase !== "over" && !g.recorded && (g.turns > 0 || g.phase !== "opening")) {
+        if (g.phase !== "over" && !g.recorded && !isUntouched(g)) {
           record(g, false);
         }
         d.g = newGameFromSettings();

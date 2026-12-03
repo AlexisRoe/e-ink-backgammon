@@ -34,8 +34,22 @@ function tapPoint(i: number, k = 0) {
 }
 
 function mockRolls(...values: number[]) {
-  const spy = vi.spyOn(Math, "random");
-  for (const v of values) spy.mockReturnValueOnce((v - 1) / 6 + 0.01);
+  const spy = vi.spyOn(crypto, "getRandomValues");
+  for (const v of values) {
+    spy.mockImplementationOnce(<T extends ArrayBufferView | null>(arr: T): T => {
+      if (arr instanceof Uint8Array) arr[0] = v - 1;
+      return arr;
+    });
+  }
+}
+
+/** White rolls `w`, Black rolls `b`, then the starter rolls `x`-`y`. */
+function playOpening(w: number, b: number, x: number, y: number) {
+  mockRolls(w, b, x, y);
+  fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Roll" }));
+  fireEvent.click(within(panel(/Black/)).getByRole("button", { name: "Roll" }));
+  const starter = w > b ? /White/ : /Black/;
+  fireEvent.click(within(panel(starter)).getByRole("button", { name: "Roll" }));
 }
 
 const panel = (name: RegExp) => screen.getByRole("region", { name });
@@ -44,16 +58,34 @@ describe("App", () => {
   it("starts in light mode with both players ready to roll", () => {
     render(<App />);
     expect(document.documentElement.dataset.theme).toBe("light");
-    expect(screen.getAllByText("Highest die starts")).toHaveLength(2);
+    expect(screen.getAllByText("Roll your die — highest starts")).toHaveLength(2);
     expect(within(panel(/White/)).getByRole("button", { name: "Roll" })).toBeEnabled();
   });
 
-  it("plays an opening roll and a move by tapping checker and target", () => {
-    mockRolls(6, 1);
+  it("lets each player roll their own opening die, then the starter rolls again", () => {
+    mockRolls(5, 2, 4, 3);
     render(<App />);
+    fireEvent.click(within(panel(/Black/)).getByRole("button", { name: "Roll" }));
+    expect(within(panel(/Black/)).getByText("Rolled 5 — waiting")).toBeInTheDocument();
+    expect(within(panel(/Black/)).queryByRole("button", { name: "Roll" })).toBeNull();
     fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Roll" }));
+    expect(game().phase).toBe("preroll");
+    expect(
+      within(panel(/Black/)).getByText("Black starts with 5 vs 2 · Round 1"),
+    ).toBeInTheDocument();
+    expect(within(panel(/White/)).getByText("Lost the start with 2 vs 5")).toBeInTheDocument();
+    expect(within(panel(/White/)).getByRole("img", { name: "die 2 used" })).toBeInTheDocument();
+    expect(within(panel(/Black/)).getByRole("img", { name: "die 5" })).toBeInTheDocument();
+    expect(within(panel(/White/)).queryByRole("button", { name: "Roll" })).toBeNull();
+    fireEvent.click(within(panel(/Black/)).getByRole("button", { name: "Roll" }));
     expect(game().phase).toBe("moving");
-    expect(screen.getByText("White starts with 6 vs 1")).toBeInTheDocument();
+    expect(game().dice).toEqual([4, 3]);
+  });
+
+  it("plays an opening roll and a move by tapping checker and target", () => {
+    render(<App />);
+    playOpening(6, 1, 6, 1);
+    expect(game().phase).toBe("moving");
 
     tapPoint(13, 4);
     expect(screen.getByTestId("selection")).toBeInTheDocument();
@@ -71,9 +103,8 @@ describe("App", () => {
 
   it("hides the target outlines when hints are off but still moves on tap", () => {
     useSettingsStore.setState({ hints: false });
-    mockRolls(6, 1);
     render(<App />);
-    fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Roll" }));
+    playOpening(6, 1, 6, 1);
     tapPoint(13, 4);
     expect(screen.getByTestId("selection")).toBeInTheDocument();
     expect(document.querySelector("[data-target]")).toBeNull();
@@ -95,7 +126,7 @@ describe("App", () => {
   });
 
   it("doubles and takes via the panels", () => {
-    loadGame({ phase: "preroll", turn: 0 });
+    loadGame({ phase: "preroll", turn: 0, turns: 2 });
     render(<App />);
     fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Double ×2" }));
     expect(screen.getByText("White doubles to 2")).toBeInTheDocument();
@@ -148,7 +179,7 @@ describe("App", () => {
   });
 
   it("shows the result after a resignation and lists it in the history", () => {
-    loadGame({ phase: "preroll", turn: 0 });
+    loadGame({ phase: "preroll", turn: 0, turns: 2 });
     render(<App />);
     fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Menu" }));
     fireEvent.click(screen.getByRole("button", { name: "White resigns" }));
