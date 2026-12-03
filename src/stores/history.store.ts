@@ -91,13 +91,16 @@ export interface PlayerTotal {
 /** Wins and points per winner name, in order of first appearance. */
 export function totalsByWinner(entries: readonly HistoryEntry[]): PlayerTotal[] {
   const totals = new Map<string, PlayerTotal>();
+
   for (const entry of entries) {
     if (!entry.finished) continue;
+
     const total = totals.get(entry.winnerName) ?? { name: entry.winnerName, wins: 0, points: 0 };
     total.wins++;
     total.points += entry.points;
     totals.set(entry.winnerName, total);
   }
+
   return [...totals.values()];
 }
 
@@ -112,11 +115,15 @@ export interface WinStats {
 /** Counts completed games and wins by colour; abandoned games are ignored. */
 export function winStats(entries: readonly HistoryEntry[]): WinStats {
   const stats: WinStats = { completed: 0, wins: [0, 0] };
+
   for (const entry of entries) {
     if (!entry.finished) continue;
+
     stats.completed++;
+
     if (entry.winner !== -1) stats.wins[entry.winner]++;
   }
+
   return stats;
 }
 

@@ -32,10 +32,12 @@ export function useViewport(): Viewport {
       );
     };
     window.addEventListener("resize", onResize);
+
     return () => {
       clearTimeout(debounceTimer);
       window.removeEventListener("resize", onResize);
     };
   }, []);
+
   return viewport;
 }

@@ -35,6 +35,7 @@ export function rollFrame(
   randomFace: () => number = rollDie,
 ): FrameDie[][] {
   const lastFrame = frameIndex === TILTS.length - 1;
+
   return counts.map((count, playerIndex) =>
     Array.from({ length: count }, (_, i) =>
       lastFrame
@@ -83,10 +84,13 @@ export function useRollAnimation(enabled: boolean): RollAnimation {
   const play = useCallback<RollAnimation["play"]>(
     (who, counts, finals, done) => {
       if (running.current) return;
+
       if (!enabled) {
         done();
+
         return;
       }
+
       running.current = true;
       setAnimating(true);
       let frameIndex = 0;
@@ -99,6 +103,7 @@ export function useRollAnimation(enabled: boolean): RollAnimation {
         });
         setFrames(nextFrames);
         frameIndex++;
+
         if (frameIndex < ROLL_FRAMES) frameTimer.current = setTimeout(showFrame, ROLL_FRAME_MS);
         else {
           frameTimer.current = setTimeout(() => {

@@ -14,13 +14,16 @@ function hasCheckerAbove(position: Position, player: Player, pip: number): boole
   for (let higherPip = pip + 1; higherPip <= 6; higherPip++) {
     if (checkersOf(position, player, pointAtPip(player, higherPip))) return true;
   }
+
   return false;
 }
 
 /** The bar entry `player` can make with `die`, if the entry point is open. */
 function barEntryMoves(position: Position, player: Player, die: number): Move[] {
   const entryPoint = pointAtPip(player, 25 - die);
+
   if (checkersOf(position, opponent(player), entryPoint) > 1) return [];
+
   return [{ from: "bar", to: entryPoint, die }];
 }
 
@@ -35,26 +38,36 @@ export function singleMoves(
   exactBearOff = false,
 ): Move[] {
   if (position.bar[player] > 0) return barEntryMoves(position, player, die);
+
   const moves: Move[] = [];
   const opponentPlayer = opponent(player);
   const home = allHome(position, player);
+
   for (let i = 1; i <= 24; i++) {
     if (!checkersOf(position, player, i)) continue;
+
     const sourcePip = pipDistance(player, i);
     const targetPip = sourcePip - die;
+
     if (targetPip >= 1) {
       const targetPoint = pointAtPip(player, targetPip);
+
       if (checkersOf(position, opponentPlayer, targetPoint) <= 1) {
         moves.push({ from: i, to: targetPoint, die });
       }
+
       continue;
     }
+
     if (!home) continue;
+
     // A higher die bears off only from the highest occupied point.
     const canBearOff =
       targetPip === 0 || (!exactBearOff && !hasCheckerAbove(position, player, sourcePip));
+
     if (canBearOff) moves.push({ from: i, to: "off", die });
   }
+
   return moves;
 }
 
@@ -68,18 +81,24 @@ export function applyMove(
   const sign = SIGN[player];
   const opponentPlayer = opponent(player);
   let hit = false;
+
   if (move.from === "bar") next.bar[player]--;
   else next.pts[move.from] = (next.pts[move.from] ?? 0) - sign;
+
   if (move.to === "off") {
     next.off[player]++;
+
     return { position: next, hit };
   }
+
   if (checkersOf(next, opponentPlayer, move.to) === 1) {
     next.pts[move.to] = 0;
     next.bar[opponentPlayer]++;
     hit = true;
   }
+
   next.pts[move.to] = (next.pts[move.to] ?? 0) + sign;
+
   return { position: next, hit };
 }
 
@@ -108,10 +127,12 @@ export function allSequences(
   /** Keeps `sequence` if it is at least as long as the longest found so far. */
   function keepIfLongest(sequence: Move[]): void {
     if (sequence.length < maxLen) return;
+
     if (sequence.length > maxLen) {
       maxLen = sequence.length;
       sequences = [];
     }
+
     sequences.push(sequence);
   }
 
@@ -119,14 +140,20 @@ export function allSequences(
   function collectSequences(current: Position, remainingDice: readonly number[], sequence: Move[]) {
     let extended = false;
     const triedDice = new Set<number>();
+
     for (let k = 0; k < remainingDice.length; k++) {
       const die = remainingDice[k] as number;
+
       if (triedDice.has(die)) continue;
+
       triedDice.add(die);
       const moves = singleMoves(current, player, die, exactBearOff);
+
       if (!moves.length) continue;
+
       const diceLeft = remainingDice.slice();
       diceLeft.splice(k, 1);
+
       for (const move of moves) {
         extended = true;
         const applied = applyMove(current, player, move);
@@ -137,17 +164,21 @@ export function allSequences(
         );
       }
     }
+
     if (!extended) keepIfLongest(sequence);
   }
 
   collectSequences(position, dice, []);
   const [firstDie, secondDie] = dice;
+
   if (maxLen === 1 && dice.length === 2 && firstDie !== secondDie) {
     const higherDie = Math.max(firstDie as number, secondDie as number);
     /** True when the sequence plays the higher die. */
     const usesHigher = (sequence: Move[]) => sequence[0]?.die === higherDie;
+
     if (sequences.some(usesHigher)) sequences = sequences.filter(usesHigher);
   }
+
   return { sequences, maxLen };
 }
 
@@ -159,10 +190,14 @@ export function sameMove(first: Move, second: Move): boolean {
 /** Result level when `winner` has won in `position`: 1 single, 2 gammon, 3 backgammon. */
 export function resultLevel(position: Position, winner: Player): Exclude<ResultLevel, 0> {
   const loser = opponent(winner);
+
   if (position.off[loser] > 0) return 1;
+
   if (position.bar[loser] > 0) return 3;
+
   for (let i = 1; i <= 24; i++) {
     if (checkersOf(position, loser, i) && pipDistance(winner, i) <= 6) return 3;
   }
+
   return 2;
 }

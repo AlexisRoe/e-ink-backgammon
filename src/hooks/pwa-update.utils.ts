@@ -19,6 +19,7 @@ export function scheduleUpdateChecks(
   /** Looks for an update unless offline or one is already installing. */
   const check = () => {
     if (!targetWindow.navigator.onLine || registration.installing) return;
+
     registration.update().catch(() => {
       // Offline or server unreachable: the cached version keeps working.
     });

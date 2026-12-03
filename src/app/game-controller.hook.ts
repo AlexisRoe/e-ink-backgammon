@@ -26,6 +26,7 @@ const NO_TARGETS: Targets = {};
 /** Point number as seen by `player` ("off" stays "off"). */
 function viewPoint(location: number | "off", player: Player): string {
   if (location === "off") return "off";
+
   return String(player === WHITE ? location : 25 - location);
 }
 
@@ -129,6 +130,7 @@ export function useGameController(animation: RollAnimation): GameController {
 
   const onPanelAction = useStableCallback((action: PanelAction, player: Player) => {
     if (animation.animating) return;
+
     switch (action) {
       case "open": {
         const die = rollDie();
@@ -164,13 +166,16 @@ export function useGameController(animation: RollAnimation): GameController {
   const moveToTarget = (options: TargetOption[]) => {
     const routes = routeChoices(options, game.turn);
     const onlyRoute = routes.length === 1 ? options[0] : undefined;
+
     if (onlyRoute) actions.doMoves(onlyRoute.moves);
     else if (routes.length > 1) setDialog({ kind: "route", routes });
   };
 
   const onBoardTap = useStableCallback((location: BoardLocation) => {
     if (!moving || isComplete(game, maxLen)) return;
+
     const tap = decideTap(location, selected, targets, sources);
+
     if (tap.type === "move") moveToTarget(tap.options);
     else if (tap.type === "select") actions.select(tap.src);
   });

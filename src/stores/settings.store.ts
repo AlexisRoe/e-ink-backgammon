@@ -51,11 +51,13 @@ export function sanitizeSettings(value: unknown): SettingsData {
   /** The stored flag `key` if it is a boolean, else its default. */
   const flag = (key: keyof SettingsData) => {
     const storedFlag = stored[key];
+
     return typeof storedFlag === "boolean" ? storedFlag : (DEFAULT_SETTINGS[key] as boolean);
   };
   const names = isPair(stored.names, (name): name is string => isStr(name, NAME_MAX_LENGTH))
     ? stored.names
     : DEFAULT_SETTINGS.names;
+
   return {
     names: [names[0] || DEFAULT_NAMES[0], names[1] || DEFAULT_NAMES[1]],
     anim: flag("anim"),

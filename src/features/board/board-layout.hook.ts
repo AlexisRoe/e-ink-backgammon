@@ -30,7 +30,9 @@ export function useBoardLayout(portrait: boolean, layoutKey: number): BoardLayou
   // biome-ignore lint/correctness/useExhaustiveDependencies: layoutKey and portrait trigger re-measuring
   useLayoutEffect(() => {
     const element = wrapRef.current;
+
     if (!element) return;
+
     const measured = { width: element.clientWidth, height: element.clientHeight };
     setSize((current) =>
       current.width === measured.width && current.height === measured.height ? current : measured,
@@ -43,6 +45,7 @@ export function useBoardLayout(portrait: boolean, layoutKey: number): BoardLayou
   const locationAt = (event: MouseEvent<SVGSVGElement>): BoardLocation => {
     const rect = event.currentTarget.getBoundingClientRect();
     const point = clientToBoard(rect, event.clientX, event.clientY, geo, portrait);
+
     return hitTest(geo, point.x, point.y);
   };
 

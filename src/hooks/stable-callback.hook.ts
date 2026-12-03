@@ -1,15 +1,16 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
 
 /**
- * Returns a function with a stable identity that always calls the latest `fn`.
+ * Returns a function with a stable identity that always calls the latest `callback`.
  * Lets memoised components keep their props equal across renders.
  */
-export function useStableCallback<A extends unknown[], R>(
-  fn: (...args: A) => R,
-): (...args: A) => R {
-  const ref = useRef(fn);
+export function useStableCallback<Args extends unknown[], Result>(
+  callback: (...args: Args) => Result,
+): (...args: Args) => Result {
+  const latestCallback = useRef(callback);
   useLayoutEffect(() => {
-    ref.current = fn;
+    latestCallback.current = callback;
   });
-  return useCallback((...args: A) => ref.current(...args), []);
+
+  return useCallback((...args: Args) => latestCallback.current(...args), []);
 }

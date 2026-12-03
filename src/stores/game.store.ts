@@ -88,6 +88,7 @@ export function createGame(names: [string, string], now = Date.now(), exactBearO
 /** New game with the names and rule options from the settings. */
 function newGameFromSettings(): Game {
   const settings = useSettingsStore.getState();
+
   return createGame(settings.names, Date.now(), settings.exactBearOff);
 }
 
@@ -109,7 +110,9 @@ function clearMoves(draft: Draft): void {
 /** Computes the legal sequences for the current roll from the turn's start position. */
 function prepareTurn(draft: Draft): void {
   const { game } = draft;
+
   if (!game.turnStart) return;
+
   const sequenceSet = allSequences(
     game.turnStart,
     game.turn,
@@ -123,7 +126,9 @@ function prepareTurn(draft: Draft): void {
 /** Pre-selects the bar when a checker must enter from it; otherwise clears the selection. */
 function autoSelect(draft: Draft): void {
   draft.selected = null;
+
   if (draft.game.phase !== "moving" || isComplete(draft.game, draft.maxLen)) return;
+
   if (movableSources(draft.sequences, draft.game.played).has("bar")) draft.selected = "bar";
 }
 
@@ -138,12 +143,14 @@ function endTurn(draft: Draft, note?: string): void {
   game.played = [];
   clearMoves(draft);
   game.notes = ["", ""];
+
   if (note) game.notes[game.turn] = note;
 }
 
 /** Writes the game to the history once; `finished` false records an abandoned game. */
 function recordInHistory(game: Game, finished: boolean): void {
   if (game.recorded) return;
+
   const result = finished ? game.result : null;
   useHistoryStore.getState().add({
     start: game.started,
@@ -182,10 +189,13 @@ function startMoving(draft: Draft): void {
   game.played = [];
   draft.selected = null;
   prepareTurn(draft);
+
   if (draft.maxLen === 0) {
     endTurn(draft, `${game.names[game.turn]} rolled ${rollText(game.dice)}: no move`);
+
     return;
   }
+
   autoSelect(draft);
 }
 
@@ -196,14 +206,19 @@ function startMoving(draft: Draft): void {
 function applyOpeningDieTo(game: Game, player: Player, value: number): void {
   if (game.openDice[0] && game.openDice[1]) game.openDice = [0, 0];
   else if (game.openDice[player]) return;
+
   game.openDice[player] = value;
   game.notes = ["", ""];
   const [whiteDie, blackDie] = game.openDice;
+
   if (!whiteDie || !blackDie) return;
+
   if (whiteDie === blackDie) {
     game.notes = ["Tie — roll again", "Tie — roll again"];
+
     return;
   }
+
   const starter: Player = whiteDie > blackDie ? 0 : 1;
   const higherDie = Math.max(whiteDie, blackDie);
   const lowerDie = Math.min(whiteDie, blackDie);
@@ -217,39 +232,56 @@ function applyOpeningDieTo(game: Game, player: Player, value: number): void {
 /** Plays `moves` for the player on turn, then finishes the game, ends the turn or re-selects. */
 function playMoves(draft: Draft, moves: readonly Move[]): void {
   const { game } = draft;
+
   for (const move of moves) {
     game.pos = applyMove(game.pos, game.turn, move).position;
     game.played.push({ from: move.from, to: move.to, die: move.die });
   }
+
   draft.selected = null;
+
   if (game.pos.off[game.turn] === 15) {
     game.turns++;
     finish(draft, game.turn, resultLevel(game.pos, game.turn), "borne off");
+
     return;
   }
+
   if (isComplete(game, draft.maxLen)) {
     endTurn(draft, `${game.names[game.turn]} played ${rollText(game.dice)}`);
+
     return;
   }
+
   autoSelect(draft);
 }
 
 /** Restores a persisted game; resumes the move phase and ends a turn that was already complete. */
 export function restoreGame(stored: Game): Draft {
   const draft = idleDraft(structuredClone(stored));
+
   if (draft.game.phase !== "moving") return draft;
+
   prepareTurn(draft);
+
   if (isComplete(draft.game, draft.maxLen)) endTurn(draft);
   else autoSelect(draft);
+
   return draft;
 }
 
+/** Type guard for `readJson`: a valid stored game (null never passes). */
+const isStoredGame = (value: unknown): value is Game | null => isGame(value);
+
 /** Loads the saved game, or creates and saves a new one when none is valid. */
 function loadDraft(): Draft {
-  const stored = readJson<Game | null>(GAME_STORAGE_KEY, (v): v is Game | null => isGame(v), null);
+  const stored = readJson<Game | null>(GAME_STORAGE_KEY, isStoredGame, null);
+
   if (stored) return restoreGame(stored);
+
   const game = newGameFromSettings();
   writeJson(GAME_STORAGE_KEY, game);
+
   return idleDraft(game);
 }
 
@@ -290,6 +322,7 @@ export const useGameStore = create<GameState>()((set, get) => {
     applyRoll: (firstDie, secondDie) =>
       update((draft) => {
         if (draft.game.phase !== "preroll") return;
+
         draft.game.dice = diceFromRoll(firstDie, secondDie);
         draft.game.openDice = [0, 0];
         draft.game.notes = ["", ""];
@@ -306,6 +339,7 @@ export const useGameStore = create<GameState>()((set, get) => {
     offerDouble: () =>
       update(({ game }) => {
         if (game.phase !== "preroll") return;
+
         game.phase = "offer";
         game.notes = ["", ""];
       }),
@@ -313,6 +347,7 @@ export const useGameStore = create<GameState>()((set, get) => {
     take: () =>
       update(({ game }) => {
         if (game.phase !== "offer") return;
+
         game.cube = { value: game.cube.value * 2, owner: opponent(game.turn) };
         game.phase = "preroll";
         game.notes = ["", ""];
@@ -327,6 +362,7 @@ export const useGameStore = create<GameState>()((set, get) => {
     resign: (player) =>
       update((draft) => {
         if (draft.game.phase === "over" || draft.game.phase === "opening") return;
+
         const winner = opponent(player);
         finish(draft, winner, resultLevel(draft.game.pos, winner), "resigned");
       }),
@@ -334,9 +370,11 @@ export const useGameStore = create<GameState>()((set, get) => {
     startNew: () =>
       update((draft) => {
         const { game } = draft;
+
         if (game.phase !== "over" && !game.recorded && !isUntouched(game)) {
           recordInHistory(game, false);
         }
+
         Object.assign(draft, idleDraft(newGameFromSettings()));
       }),
 

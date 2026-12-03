@@ -24,18 +24,25 @@ export function decideTap(
   sources: ReadonlySet<string>,
 ): TapAction {
   if (location === null) return { type: "none" };
+
   const key = String(location);
   const options = targets[key];
+
   if (selected !== null && options) return { type: "move", options };
+
   if (location === "off") return { type: "select", src: null };
+
   if (sources.has(key)) return { type: "select", src: selected === location ? null : location };
+
   if (selected === "bar") return { type: "none" };
+
   return { type: "select", src: null };
 }
 
 /** Label of a target marker: the die, the dice combination or "n×d" for doubles. */
 export function targetLabel(dice: readonly number[], used: readonly number[]): string {
   if (used.length === 1) return String(used[0]);
+
   return dice.length === 4 ? `${used.length}×${used[0]}` : used.join("+");
 }
 
@@ -63,7 +70,10 @@ export function boardHighlights(
   showMarks: boolean,
 ): BoardHighlights {
   const perspective = game.phase === "opening" || game.phase === "over" ? WHITE : actor(game);
+
   if (!showMarks) return { perspective, outlined: NO_KEYS, trayTarget: -1 };
+
   const outlined = new Set(Object.keys(targets).filter((key) => key !== "off"));
+
   return { perspective, outlined, trayTarget: targets.off ? game.turn : -1 };
 }

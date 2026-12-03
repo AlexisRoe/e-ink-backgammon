@@ -39,6 +39,7 @@ type PanelContent = Omit<PanelView, "active">;
 /** True when `player` may roll an opening die now (not rolled yet, or after a tie). */
 function mayRollOpening(game: Game, player: Player): boolean {
   const [whiteDie, blackDie] = game.openDice;
+
   return !game.openDice[player] || (whiteDie > 0 && blackDie > 0);
 }
 
@@ -47,6 +48,7 @@ function openingContent(game: Game, player: Player): PanelContent {
   if (!mayRollOpening(game, player)) {
     return { message: `Rolled ${game.openDice[player]} — waiting`, buttons: [] };
   }
+
   return {
     message: game.notes[player] || "Roll your die — highest starts",
     buttons: [{ action: "open", label: "Roll", primary: true }],
@@ -56,18 +58,23 @@ function openingContent(game: Game, player: Player): PanelContent {
 /** Before the roll: the player on turn rolls or doubles; the other waits. */
 function prerollContent(game: Game, player: Player, cubeEnabled: boolean): PanelContent {
   const note = game.notes[player];
+
   if (player !== game.turn) return { message: isUntouched(game) ? note : null, buttons: [] };
+
   const round = Math.floor(game.turns / 2) + 1;
   const buttons: PanelButton[] = [{ action: "roll", label: "Roll", primary: true }];
+
   if (canDouble(game, player, cubeEnabled)) {
     buttons.push({ action: "double", label: `Double ×${game.cube.value * 2}`, primary: false });
   }
+
   return { message: `${note ? `${note} · ` : ""}Round ${round}`, buttons };
 }
 
 /** Double offered: the opponent takes or drops. */
 function offerContent(game: Game, player: Player): PanelContent {
   if (player !== actor(game)) return { message: null, buttons: [] };
+
   return {
     message: `${game.names[game.turn]} doubles to ${game.cube.value * 2}`,
     buttons: [
@@ -80,14 +87,18 @@ function offerContent(game: Game, player: Player): PanelContent {
 /** Moving: a hint for the player on turn; the note stays until the first move. */
 function movingContent(game: Game, player: Player): PanelContent {
   if (player !== game.turn) return { message: null, buttons: [] };
+
   const note = game.notes[player];
+
   if (note && !game.played.length) return { message: note, buttons: [] };
+
   return { message: game.pos.bar[player] ? "Enter from the bar" : "Tap a checker", buttons: [] };
 }
 
 /** Game over: result per player and a "New game" button. */
 function overContent(game: Game, player: Player): PanelContent {
   const points = game.result?.points ?? 0;
+
   return {
     message: player === game.winner ? `Winner — ${points} pt${points > 1 ? "s" : ""}` : "Lost",
     buttons: [{ action: "new", label: "New game", primary: true }],
@@ -121,16 +132,23 @@ export function panelDice(game: Game, player: Player): PanelDie[] {
   if (isUntouched(game)) {
     const openingDie = game.openDice[player];
     const lostStart = game.phase === "preroll" && game.turn !== player;
+
     return openingDie ? [{ value: openingDie, used: lostStart }] : [];
   }
+
   if (game.turn !== player || !game.dice.length) return [];
+
   const unmarkedUses = new Map<number, number>();
+
   for (const move of game.played) {
     unmarkedUses.set(move.die, (unmarkedUses.get(move.die) ?? 0) + 1);
   }
+
   return game.dice.map((die) => {
     const uses = unmarkedUses.get(die) ?? 0;
+
     if (uses > 0) unmarkedUses.set(die, uses - 1);
+
     return { value: die, used: uses > 0 };
   });
 }
@@ -148,14 +166,19 @@ function sameButton(first: PanelButton, second: PanelButton | undefined): boolea
 /** True when both panel views show the same state, message and buttons. */
 export function samePanelView(first: PanelView, second: PanelView): boolean {
   if (first === second) return true;
+
   if (first.active !== second.active || first.message !== second.message) return false;
+
   if (first.buttons.length !== second.buttons.length) return false;
+
   return first.buttons.every((button, i) => sameButton(button, second.buttons[i]));
 }
 
 /** True when both lists show the same dice. */
 export function samePanelDice(first: readonly PanelDie[], second: readonly PanelDie[]): boolean {
   if (first === second) return true;
+
   if (first.length !== second.length) return false;
+
   return first.every((die, i) => die.value === second[i]?.value && die.used === second[i]?.used);
 }

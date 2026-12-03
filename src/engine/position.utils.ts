@@ -23,6 +23,7 @@ export function newPosition(): Position {
   pts[12] = -5;
   pts[17] = -3;
   pts[19] = -5;
+
   return { pts, bar: [0, 0], off: [0, 0] };
 }
 
@@ -38,6 +39,7 @@ export function clonePosition(position: Position): Position {
 /** Number of checkers `player` has on `point`. */
 export function checkersOf(position: Position, player: Player, point: number): number {
   const signedCount = position.pts[point] ?? 0;
+
   return player === WHITE ? Math.max(signedCount, 0) : Math.max(-signedCount, 0);
 }
 
@@ -54,15 +56,19 @@ export function pointAtPip(player: Player, pip: number): number {
 /** True when all of `player`'s checkers are in the home board (none on the bar). */
 export function allHome(position: Position, player: Player): boolean {
   if (position.bar[player]) return false;
+
   for (let i = 1; i <= 24; i++) {
     if (checkersOf(position, player, i) && pipDistance(player, i) > 6) return false;
   }
+
   return true;
 }
 
 /** Pip count of `player`. */
 export function pipCount(position: Position, player: Player): number {
   let total = position.bar[player] * 25;
+
   for (let i = 1; i <= 24; i++) total += checkersOf(position, player, i) * pipDistance(player, i);
+
   return total;
 }

@@ -102,6 +102,7 @@ export function SettingsDialog({
     setForm((current) => {
       const names: [string, string] = [current.names[0], current.names[1]];
       names[player] = name;
+
       return { ...current, names };
     });
 

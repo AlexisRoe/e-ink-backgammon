@@ -10,6 +10,7 @@ installTrustedTypesPolicy();
 
 /** Mount point from index.html. */
 const root = document.getElementById("root");
+
 if (root) {
   createRoot(root).render(
     <StrictMode>

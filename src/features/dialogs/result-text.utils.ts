@@ -52,6 +52,7 @@ export function gameEndText(game: Game): string {
   const level = levelName(result.level).toLowerCase();
 
   if (result.how === "double declined") return "the double was declined";
+
   if (result.how === "resigned") return `${game.names[opponent(game.winner)]} resigned (${level})`;
 
   return level;

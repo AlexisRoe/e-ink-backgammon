@@ -39,26 +39,34 @@ const isCount = (value: unknown): value is number => isInt(value, 0, 15);
 /** True for a structurally valid position with 15 checkers per side. */
 export function isPosition(value: unknown): value is Position {
   if (!isObject(value)) return false;
+
   const { pts, bar, off } = value;
+
   if (!Array.isArray(pts) || pts.length !== 26 || !pts.every((count) => isInt(count, -15, 15))) {
     return false;
   }
+
   if (!isPair(bar, isCount) || !isPair(off, isCount)) return false;
+
   let whiteCheckers = bar[0] + off[0];
   let blackCheckers = bar[1] + off[1];
+
   for (const signedCount of pts as number[]) {
     if (signedCount > 0) whiteCheckers += signedCount;
     else blackCheckers -= signedCount;
   }
+
   return whiteCheckers === 15 && blackCheckers === 15 && pts[0] === 0 && pts[25] === 0;
 }
 
 /** True for a valid single move. */
 export function isMove(value: unknown): value is Move {
   if (!isObject(value)) return false;
+
   const fromOk = value.from === "bar" || isInt(value.from, 1, 24);
   const toOk = value.to === "off" || isInt(value.to, 1, 24);
   const hitOk = value.hit === undefined || typeof value.hit === "boolean";
+
   return fromOk && toOk && isDie(value.die) && hitOk;
 }
 
@@ -82,8 +90,10 @@ const isMoveList = (value: unknown): boolean =>
 /** True for a structurally valid persisted game. */
 export function isGame(value: unknown): value is Game {
   if (!isObject(value)) return false;
+
   const stored = value;
   const cube = stored.cube;
+
   return (
     isNum(stored.id) &&
     isNum(stored.started) &&

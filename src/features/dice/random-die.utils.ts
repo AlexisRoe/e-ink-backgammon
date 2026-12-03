@@ -7,9 +7,11 @@ const LIMIT = 252;
  */
 export function rollDie(): number {
   const buffer = new Uint8Array(1);
+
   for (;;) {
     crypto.getRandomValues(buffer);
     const randomByte = buffer[0] ?? LIMIT;
+
     if (randomByte < LIMIT) return 1 + (randomByte % 6);
   }
 }

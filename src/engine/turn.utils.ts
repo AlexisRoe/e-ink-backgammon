@@ -11,6 +11,7 @@ export function matchingSequences(sequences: readonly Move[][], played: readonly
   return sequences.filter((sequence) =>
     played.every((playedMove, j) => {
       const candidate = sequence[j];
+
       return candidate !== undefined && sameMove(candidate, playedMove);
     }),
   );
@@ -19,10 +20,13 @@ export function matchingSequences(sequences: readonly Move[][], played: readonly
 /** Locations the next checker can be moved from. */
 export function movableSources(sequences: readonly Move[][], played: readonly Move[]): Set<string> {
   const sourceKeys = new Set<string>();
+
   for (const sequence of matchingSequences(sequences, played)) {
     const nextMove = sequence[played.length];
+
     if (nextMove) sourceKeys.add(String(nextMove.from));
   }
+
   return sourceKeys;
 }
 
@@ -38,18 +42,23 @@ function addRouteStops(
 ): void {
   let location: number | "bar" | "off" = src;
   const path: Move[] = [];
+
   for (let j = firstIndex; j < sequence.length; j++) {
     const move = sequence[j] as Move;
+
     if (move.from !== location) return;
+
     path.push(move);
     location = move.to;
     const key = String(location);
     const signature = path.map((step) => `${step.to}:${step.die}`).join("|");
     const options = targets[key] ?? [];
     targets[key] = options;
+
     if (!options.some((option) => option.signature === signature)) {
       options.push({ signature, moves: path.slice() });
     }
+
     if (location === "off") return;
   }
 }
@@ -64,11 +73,13 @@ export function targetsFor(
   src: number | "bar",
 ): Targets {
   const targets: Targets = {};
+
   for (const sequence of matchingSequences(sequences, played)) {
     if (sequence[played.length]?.from === src) {
       addRouteStops(targets, sequence, played.length, src);
     }
   }
+
   return targets;
 }
 
@@ -86,11 +97,14 @@ export interface RouteGroup {
  */
 export function routeGroups(options: readonly TargetOption[]): RouteGroup[] {
   const groups = new Map<string, RouteGroup>();
+
   for (const option of options) {
     const hits = option.moves.filter((move) => move.hit).map((move) => move.to as number);
     const hitsKey = hits.join(",");
+
     if (!groups.has(hitsKey)) groups.set(hitsKey, { hits, moves: option.moves });
   }
+
   return [...groups.values()];
 }
 
@@ -136,7 +150,9 @@ export function scoreResult(
   jacoby: boolean,
 ): { level: ResultLevel; points: number } {
   if (level === 0) return { level, points: cube.value };
+
   if (level > 1 && jacoby && cube.owner === -1 && cube.value === 1) return { level: 1, points: 1 };
+
   return { level, points: level * cube.value };
 }
 
@@ -148,5 +164,6 @@ export function rollText(dice: readonly number[]): string {
 /** Dice of a regular roll: doubles count four times, otherwise higher die first. */
 export function diceFromRoll(firstDie: number, secondDie: number): number[] {
   if (firstDie === secondDie) return [firstDie, firstDie, firstDie, firstDie];
+
   return [Math.max(firstDie, secondDie), Math.min(firstDie, secondDie)];
 }

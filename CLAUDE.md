@@ -32,6 +32,7 @@ Suffix states the purpose: `*.component.tsx`, `*.hook.ts`, `*.store.ts`, `*.util
 
 ## Documentation
 - JSDoc on every exported symbol (purpose, not internals). Comments only when necessary.
+- Blank line before and after every control structure (`if`, `for`, `while`, `switch`, `try`) and before `return`, unless it is the first or last statement of its block. Returned JSX is exempt.
 - Every architectural or tooling decision gets an ADR in `docs/decisions/NNNN-title.md`.
 - User-visible changes go into `CHANGELOG.md` (Keep a Changelog, SemVer); bump `package.json` version on release, write `docs/releases/vX.Y.Z.md` (used as GitHub release notes) and tag `vX.Y.Z`.
 

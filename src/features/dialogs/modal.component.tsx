@@ -26,6 +26,7 @@ export function Modal({ title, onClose, children, wide = false }: ModalProps) {
       if (event.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
+
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 

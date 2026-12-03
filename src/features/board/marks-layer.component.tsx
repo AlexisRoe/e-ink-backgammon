@@ -29,7 +29,9 @@ interface LastMovesLayerProps {
 /** Dashed ring around the top checker on `point`; nothing when the point is empty. */
 function LastMoveRing({ geo, pos, point }: { geo: Geometry; pos: Position; point: number }) {
   const count = Math.abs(pos.pts[point] ?? 0);
+
   if (!count) return null;
+
   return (
     <circle
       cx={roundToTenth(pointX(geo, point))}
@@ -99,7 +101,9 @@ interface TargetMarkerProps
 /** Round marker on a reachable target, labelled with the dice used and "HIT" when a route hits. */
 function TargetMarker({ geo, pos, turn, dice, portrait, targetKey, options }: TargetMarkerProps) {
   const first = options[0];
+
   if (!first) return null;
+
   const label = targetLabel(
     dice,
     first.moves.map((move) => move.die),
@@ -164,6 +168,7 @@ function SelectionLayerView({
   portrait,
 }: SelectionLayerProps) {
   if (selected === null) return <g data-layer="selection" />;
+
   const centre = topCheckerCentre(geo, pos, turn, selected);
   return (
     <g data-layer="selection">
