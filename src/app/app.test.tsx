@@ -200,13 +200,20 @@ describe("App", () => {
     expect(game().phase).toBe("opening");
   });
 
-  it("animates the roll with hard cuts and disables buttons meanwhile", () => {
+  it("animates the roll with hard cuts and ignores button taps meanwhile", () => {
     vi.useFakeTimers();
     useSettingsStore.setState({ anim: true });
     loadGame({ phase: "preroll", turn: 0 });
     render(<App />);
-    fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Roll" }));
-    expect(within(panel(/White/)).getByRole("button", { name: "Roll" })).toBeDisabled();
+    const roll = () => within(panel(/White/)).getByRole("button", { name: "Roll" });
+    const random = vi.spyOn(crypto, "getRandomValues");
+    fireEvent.click(roll());
+    // Looks unchanged (no extra e-ink refresh) but ignores taps.
+    expect(roll()).toBeEnabled();
+    expect(roll()).toHaveAttribute("aria-disabled", "true");
+    const calls = random.mock.calls.length;
+    fireEvent.click(roll());
+    expect(random.mock.calls.length).toBe(calls);
     act(() => {
       vi.advanceTimersByTime(2000);
     });

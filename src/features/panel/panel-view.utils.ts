@@ -99,3 +99,23 @@ export function panelDice(game: Game, p: Player): PanelDie[] {
     return { value: d, used: left > 0 };
   });
 }
+
+/** True when both panel views show the same state, message and buttons. */
+export function samePanelView(a: PanelView, b: PanelView): boolean {
+  if (a === b) return true;
+  if (a.active !== b.active || a.message !== b.message) return false;
+  if (a.buttons.length !== b.buttons.length) return false;
+  return a.buttons.every((x, i) => {
+    const y = b.buttons[i];
+    return (
+      y !== undefined && x.action === y.action && x.label === y.label && x.primary === y.primary
+    );
+  });
+}
+
+/** True when both lists show the same dice. */
+export function samePanelDice(a: readonly PanelDie[], b: readonly PanelDie[]): boolean {
+  if (a === b) return true;
+  if (a.length !== b.length) return false;
+  return a.every((d, i) => d.value === b[i]?.value && d.used === b[i]?.used);
+}

@@ -2,6 +2,15 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Detailed release documents are in [docs/releases](docs/releases) and published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
 
+## [1.2.1] – 2026-12-03
+
+Fewer screen refreshes on e-ink. Release document: [docs/releases/v1.2.1.md](docs/releases/v1.2.1.md).
+
+### Changed
+- **Fewer e-ink refreshes:** the board and the player rails only redraw the parts that actually change. Selecting a checker, moving or rolling no longer refreshes unrelated areas, and the rail no longer shifts when dice appear (ADR 0015).
+- **Source numbers stay visible while a checker is selected,** instead of disappearing on every tap.
+- **Buttons no longer fade during the dice animation;** taps during the animation are ignored.
+
 ## [1.2.0] – 2026-12-03
 
 A new start of the game: each player rolls their own opening die, and the winner rolls again for the first move. Fairer dice. Release document: [docs/releases/v1.2.0.md](docs/releases/v1.2.0.md).
@@ -67,6 +76,7 @@ First release: the e-ink prototype as an installable, offline-first PWA. Release
 - Self-hosted font instead of Google Fonts; no third-party origins.
 - Hardened development setup: exact dependency pins, `ignore-scripts`, `npm audit` and signature checks, SHA-pinned GitHub Actions, CodeQL, dependency review, gitleaks and Dependabot.
 
+[1.2.1]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.2.1
 [1.2.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.2.0
 [1.1.2]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.1.2
 [1.1.1]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.1.1
