@@ -41,12 +41,13 @@ Details: [SECURITY.md](SECURITY.md) and the [ADRs](docs/decisions).
 | Area                  | What you get                                                                                                                                                                                                                                                                                     |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Rules**             | Full backgammon rules. Opening roll with one die each, rolled by each player; the higher die starts and rolls again; ties re-roll. Dice use the browser's cryptographic random generator. Doubles are played four times. You must use as many dice as possible, and the higher die when only one can be played. Hitting blots, entering from the bar, bearing off with the exact or a higher number (optionally only the exact number, set in the settings and fixed per game).                  |
-| **Moving**            | Tap a checker and every point it can reach is outlined: single steps and every combined stop, labelled with the dice used (`6`, `3+5`, `3×2`) and marked **HIT** where a blot is hit. Points you can move from have their number in a black box. A checker on the bar is selected automatically. The outlines can be turned off in the settings; tapping still moves. |
+| **Moving**            | Tap a checker and every point it can reach is outlined: single steps and every combined stop, labelled with the dice used (`6`, `3+5`, `3×2`) and marked **HIT** where a blot is hit. Points you can move from have their number in a black box; the boxes stay while a checker is selected. A checker on the bar is selected automatically. The outlines can be turned off in the settings; tapping still moves. |
 | **Route choice**      | If two routes reach the same point but hit different blots, the app asks which route to take.                                                                                                                                                                                                    |
 | **Turn flow**         | Moves are final. The turn passes by itself once every playable die is used, or right away when no move is possible ("rolled 6-5: no move"). Dashed rings show where the opponent's checkers landed last turn.                                                                                    |
 | **Doubling cube**     | Double before rolling, then take or drop. The cube moves to its owner's side, up to 64. It can be turned off in the settings.                                                                                                                                                                    |
 | **Scoring**           | Single game, gammon (2×) and backgammon (3×), times the cube. Optional Jacoby rule. Players can resign at any time with the result the board shows.                                                                                                                                              |
 | **Dice animation**    | An e-ink friendly roll of six hard-cut frames, where the dice jump and tilt, then settle. It can be turned off.                                                                                                                                                                                  |
+| **Few refreshes**     | Built for e-ink: every tap only redraws what actually changes. Selecting a checker redraws the selection and its targets, a move the affected stacks, a roll only the rolling player's dice. Rails keep a fixed layout, and buttons do not fade during the roll. |
 | **History**           | Every finished or abandoned game, with date, players, result, rounds and points, plus completed games, wins for White and Black, and wins and points per player. It can be cleared after a confirmation.                                                                                                                                        |
 | **Two-player layout** | The player rails run along the board's long sides: top and bottom in landscape, left and right around the turned board in portrait. Black's rail can be turned upside down for face-to-face play. Point numbers are shown from the side of the player to move.                                                                                             |
 | **Themes**            | Light (default) and dark, chosen in the settings. Checkers keep their colours in both themes.                                                                                                                                                                                                    |
@@ -94,7 +95,7 @@ src/
   stores/       game flow, history and settings (zustand), persisted to localStorage
   storage/      localStorage access and type guards for untrusted data
   features/
-    board/      SVG board, geometry, hit testing, tap handling
+    board/      SVG board in memoised layers, geometry, hit testing, tap handling
     panel/      player rails: name, dice, message, buttons
     dice/       die SVG and the hard-cut roll animation
     dialogs/    menu, settings (+ about), history, rules, game over, route choice
@@ -102,7 +103,7 @@ src/
   app/          composition of rails, board and dialogs
 ```
 
-The rules engine is a typed port of the prototype's engine ([ADR 0008](docs/decisions/0008-pure-rules-engine.md)). The game store receives dice values from the UI, so the whole game flow can be tested deterministically.
+The rules engine is a typed port of the prototype's engine ([ADR 0008](docs/decisions/0008-pure-rules-engine.md)). The board and rails re-render only the parts whose content changes, so the e-ink screen refreshes as little as possible ([ADR 0015](docs/decisions/0015-minimal-repaint-for-e-ink.md)). The game store receives dice values from the UI, so the whole game flow can be tested deterministically.
 
 ## Development
 
