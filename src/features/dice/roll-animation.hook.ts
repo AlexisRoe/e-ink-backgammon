@@ -5,38 +5,48 @@ import { rollDie } from "./random-die.utils";
 
 /** One die face in an animation frame. */
 export interface FrameDie {
+  /** Face shown in this frame. */
   value: number;
-  rot: number;
-  dx: number;
-  dy: number;
+  /** Tilt in degrees. */
+  rotation: number;
+  /** Horizontal hop. */
+  offsetX: number;
+  /** Vertical hop. */
+  offsetY: number;
 }
 
 /** Dice currently shown per animating player. */
 export type RollFrames = Partial<Record<Player, FrameDie[]>>;
 
+/** Tilt per frame in degrees; the frame count follows from its length. */
 const TILTS = [-24, 18, -12, 22, -6, 0];
+/** Hop offsets per frame. */
 const HOPS = [-6, 4, -3, 5, -2, 0];
 
-/** Builds frame `f` of the roll animation; the last frame shows the final values upright. */
+/**
+ * Builds frame `frameIndex` of the roll animation: per rolling player
+ * `counts[n]` dice, ending on `finals[n]`. The last frame shows the final
+ * values upright.
+ */
 export function rollFrame(
-  f: number,
+  frameIndex: number,
   counts: readonly number[],
   finals: readonly (readonly number[])[],
-  rnd: () => number = rollDie,
+  randomFace: () => number = rollDie,
 ): FrameDie[][] {
-  const last = f === TILTS.length - 1;
-  return counts.map((count, wi) => {
-    const dice: FrameDie[] = [];
-    for (let i = 0; i < count; i++) {
-      dice.push({
-        value: last ? (finals[wi]?.[i] ?? 1) : rnd(),
-        rot: last ? 0 : (TILTS[(f + i * 2) % TILTS.length] ?? 0),
-        dx: last ? 0 : (HOPS[(f + i) % 6] ?? 0),
-        dy: last ? 0 : (HOPS[(f + i + 3) % 6] ?? 0),
-      });
-    }
-    return dice;
-  });
+  const lastFrame = frameIndex === TILTS.length - 1;
+  return counts.map((count, playerIndex) =>
+    Array.from({ length: count }, (_, i) =>
+      lastFrame
+        ? { value: finals[playerIndex]?.[i] ?? 1, rotation: 0, offsetX: 0, offsetY: 0 }
+        : {
+            value: randomFace(),
+            rotation: TILTS[(frameIndex + i * 2) % TILTS.length] ?? 0,
+            offsetX: HOPS[(frameIndex + i) % 6] ?? 0,
+            offsetY: HOPS[(frameIndex + i + 3) % 6] ?? 0,
+          },
+    ),
+  );
 }
 
 /** Number of frames of a roll animation. */
@@ -44,7 +54,9 @@ export const ROLL_FRAMES = TILTS.length;
 
 /** State and trigger of the e-ink friendly dice roll animation. */
 export interface RollAnimation {
+  /** An animation is running. */
   animating: boolean;
+  /** Dice of the current frame per animating player. */
   frames: RollFrames;
   /**
    * Plays a handful of hard-cut frames (no fades) for the players in `who`,
@@ -63,10 +75,10 @@ export interface RollAnimation {
 export function useRollAnimation(enabled: boolean): RollAnimation {
   const [animating, setAnimating] = useState(false);
   const [frames, setFrames] = useState<RollFrames>({});
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const frameTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const running = useRef(false);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => () => clearTimeout(frameTimer.current), []);
 
   const play = useCallback<RollAnimation["play"]>(
     (who, counts, finals, done) => {
@@ -77,18 +89,19 @@ export function useRollAnimation(enabled: boolean): RollAnimation {
       }
       running.current = true;
       setAnimating(true);
-      let f = 0;
-      const frame = () => {
-        const dice = rollFrame(f, counts, finals);
-        const next: RollFrames = {};
-        who.forEach((p, wi) => {
-          next[p] = dice[wi] ?? [];
+      let frameIndex = 0;
+      /** Shows the next frame, then schedules the following one or the end. */
+      const showFrame = () => {
+        const dice = rollFrame(frameIndex, counts, finals);
+        const nextFrames: RollFrames = {};
+        who.forEach((player, playerIndex) => {
+          nextFrames[player] = dice[playerIndex] ?? [];
         });
-        setFrames(next);
-        f++;
-        if (f < ROLL_FRAMES) timer.current = setTimeout(frame, ROLL_FRAME_MS);
+        setFrames(nextFrames);
+        frameIndex++;
+        if (frameIndex < ROLL_FRAMES) frameTimer.current = setTimeout(showFrame, ROLL_FRAME_MS);
         else {
-          timer.current = setTimeout(() => {
+          frameTimer.current = setTimeout(() => {
             running.current = false;
             setAnimating(false);
             setFrames({});
@@ -96,7 +109,7 @@ export function useRollAnimation(enabled: boolean): RollAnimation {
           }, ROLL_SETTLE_MS);
         }
       };
-      frame();
+      showFrame();
     },
     [enabled],
   );

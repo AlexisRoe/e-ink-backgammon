@@ -5,12 +5,12 @@ import { readJson, writeJson } from "./local-storage.utils";
 
 describe("guards", () => {
   it("accepts a fresh game and rejects broken ones", () => {
-    const g = createGame(["A", "B"], 1);
-    expect(isGame(g)).toBe(true);
-    expect(isGame({ ...g, phase: "dancing" })).toBe(false);
-    expect(isGame({ ...g, dice: [7] })).toBe(false);
-    expect(isGame({ ...g, phase: "moving" })).toBe(false);
-    expect(isGame({ ...g, phase: "over" })).toBe(false);
+    const game = createGame(["A", "B"], 1);
+    expect(isGame(game)).toBe(true);
+    expect(isGame({ ...game, phase: "dancing" })).toBe(false);
+    expect(isGame({ ...game, dice: [7] })).toBe(false);
+    expect(isGame({ ...game, phase: "moving" })).toBe(false);
+    expect(isGame({ ...game, phase: "over" })).toBe(false);
     expect(isGame(null)).toBe(false);
   });
 
@@ -22,10 +22,12 @@ describe("guards", () => {
   });
 
   it("requires 15 checkers per side", () => {
-    const p = newPosition();
-    expect(isPosition(p)).toBe(true);
-    expect(isPosition({ ...p, pts: p.pts.map((v, i) => (i === 6 ? 4 : v)) })).toBe(false);
-    expect(isPosition({ ...p, bar: [0] })).toBe(false);
+    const position = newPosition();
+    expect(isPosition(position)).toBe(true);
+    expect(
+      isPosition({ ...position, pts: position.pts.map((value, i) => (i === 6 ? 4 : value)) }),
+    ).toBe(false);
+    expect(isPosition({ ...position, bar: [0] })).toBe(false);
   });
 
   it("validates moves", () => {
@@ -36,7 +38,7 @@ describe("guards", () => {
 });
 
 describe("local storage", () => {
-  const isNumber = (v: unknown): v is number => typeof v === "number";
+  const isNumber = (value: unknown): value is number => typeof value === "number";
 
   it("round-trips valid values and falls back otherwise", () => {
     writeJson("k", 5);

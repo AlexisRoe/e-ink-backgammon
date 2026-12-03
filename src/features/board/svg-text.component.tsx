@@ -22,6 +22,7 @@ interface SvgTextProps {
 export function SvgText({ x, y, size, fill, weight = 700, portrait, children }: SvgTextProps) {
   const roundedX = roundToTenth(x);
   const roundedY = roundToTenth(y);
+
   return (
     <text
       x={roundedX}

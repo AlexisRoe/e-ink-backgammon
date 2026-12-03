@@ -18,31 +18,31 @@ import {
 } from "./turn.utils";
 
 describe("sources and targets", () => {
-  const { sequences: seqs } = allSequences(newPosition(), WHITE, [6, 4]);
+  const { sequences } = allSequences(newPosition(), WHITE, [6, 4]);
 
   it("lists the points that can move", () => {
-    expect([...movableSources(seqs, [])].sort()).toEqual(["13", "24", "6", "8"]);
+    expect([...movableSources(sequences, [])].sort()).toEqual(["13", "24", "6", "8"]);
   });
 
   it("offers single steps and the combined stop", () => {
-    const t = targetsFor(seqs, [], 13);
-    expect(Object.keys(t).sort()).toEqual(["3", "7", "9"]);
-    expect(t["3"]?.[0]?.moves.map((m) => m.die).sort()).toEqual([4, 6]);
+    const targets = targetsFor(sequences, [], 13);
+    expect(Object.keys(targets).sort()).toEqual(["3", "7", "9"]);
+    expect(targets["3"]?.[0]?.moves.map((matching) => matching.die).sort()).toEqual([4, 6]);
   });
 
   it("narrows sequences to those matching the moves played", () => {
     const played: Move[] = [{ from: 13, to: 7, die: 6 }];
-    const m = matchingSequences(seqs, played);
-    expect(m.length).toBeGreaterThan(0);
-    expect(m.every((q) => q[1]?.die === 4)).toBe(true);
-    expect(movableSources(seqs, played).has("13")).toBe(true);
+    const matching = matchingSequences(sequences, played);
+    expect(matching.length).toBeGreaterThan(0);
+    expect(matching.every((sequence) => sequence[1]?.die === 4)).toBe(true);
+    expect(movableSources(sequences, played).has("13")).toBe(true);
   });
 
   it("stops a combined path at bear-off", () => {
-    const s = makePosition({ 2: 1, 1: 14, 20: -15 });
-    const r = allSequences(s, WHITE, [1, 1, 1, 1]);
-    const t = targetsFor(r.sequences, [], 2);
-    expect(Object.keys(t).sort()).toEqual(["1", "off"]);
+    const position = makePosition({ 2: 1, 1: 14, 20: -15 });
+    const result = allSequences(position, WHITE, [1, 1, 1, 1]);
+    const targets = targetsFor(result.sequences, [], 2);
+    expect(Object.keys(targets).sort()).toEqual(["1", "off"]);
   });
 });
 
@@ -64,8 +64,8 @@ describe("routeGroups", () => {
         ],
       },
     ];
-    const g = routeGroups(opts);
-    expect(g.map((x) => x.hits)).toEqual([[9], []]);
+    const groups = routeGroups(opts);
+    expect(groups.map((group) => group.hits)).toEqual([[9], []]);
   });
 });
 
@@ -82,18 +82,18 @@ describe("turn helpers", () => {
   });
 
   it("allows doubling before the roll with a centred or own cube", () => {
-    const g = {
+    const game = {
       phase: "preroll" as const,
       turn: WHITE,
       turns: 1,
       cube: { value: 1, owner: -1 as const },
     };
-    expect(canDouble(g, WHITE, true)).toBe(true);
-    expect(canDouble(g, WHITE, false)).toBe(false);
-    expect(canDouble(g, BLACK, true)).toBe(false);
-    expect(canDouble({ ...g, cube: { value: 2, owner: BLACK } }, WHITE, true)).toBe(false);
-    expect(canDouble({ ...g, cube: { value: 64, owner: WHITE } }, WHITE, true)).toBe(false);
-    expect(canDouble({ ...g, turns: 0 }, WHITE, true)).toBe(false);
+    expect(canDouble(game, WHITE, true)).toBe(true);
+    expect(canDouble(game, WHITE, false)).toBe(false);
+    expect(canDouble(game, BLACK, true)).toBe(false);
+    expect(canDouble({ ...game, cube: { value: 2, owner: BLACK } }, WHITE, true)).toBe(false);
+    expect(canDouble({ ...game, cube: { value: 64, owner: WHITE } }, WHITE, true)).toBe(false);
+    expect(canDouble({ ...game, turns: 0 }, WHITE, true)).toBe(false);
   });
 
   it("treats a game as untouched until the starter has rolled", () => {

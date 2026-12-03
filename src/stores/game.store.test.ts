@@ -43,12 +43,12 @@ describe("game store", () => {
   it("lets the higher opening die start and roll again", () => {
     store().applyOpeningDie(0, 3);
     store().applyOpeningDie(1, 5);
-    const g = game();
-    expect(g.phase).toBe("preroll");
-    expect(g.turn).toBe(1);
-    expect(g.dice).toEqual([]);
-    expect(g.openDice).toEqual([3, 5]);
-    expect(g.notes).toEqual(["Lost the start with 3 vs 5", "Black starts with 5 vs 3"]);
+    const current = game();
+    expect(current.phase).toBe("preroll");
+    expect(current.turn).toBe(1);
+    expect(current.dice).toEqual([]);
+    expect(current.openDice).toEqual([3, 5]);
+    expect(current.notes).toEqual(["Lost the start with 3 vs 5", "Black starts with 5 vs 3"]);
     store().applyRoll(2, 1);
     expect(game().phase).toBe("moving");
     expect(game().dice).toEqual([2, 1]);
@@ -68,12 +68,12 @@ describe("game store", () => {
     store().doMoves([{ from: 13, to: 7, die: 6 }]);
     expect(game().played).toHaveLength(1);
     store().doMoves([{ from: 8, to: 7, die: 1 }]);
-    const g = game();
-    expect(g.phase).toBe("preroll");
-    expect(g.turn).toBe(1);
-    expect(g.turns).toBe(1);
-    expect(g.notes[1]).toBe("White played 6-1");
-    expect(g.last).toHaveLength(2);
+    const current = game();
+    expect(current.phase).toBe("preroll");
+    expect(current.turn).toBe(1);
+    expect(current.turns).toBe(1);
+    expect(current.notes[1]).toBe("White played 6-1");
+    expect(current.last).toHaveLength(2);
   });
 
   it("skips a turn without legal moves", () => {
@@ -81,10 +81,10 @@ describe("game store", () => {
     const pos = makePosition({ 1: 14, 19: -2, 20: -2, 21: -2, 22: -2, 23: -2, 24: -2 }, [1, 0]);
     loadGame({ phase: "preroll", turn: 0, pos });
     store().applyRoll(6, 5);
-    const g = game();
-    expect(g.phase).toBe("preroll");
-    expect(g.turn).toBe(1);
-    expect(g.notes[1]).toBe("White rolled 6-5: no move");
+    const current = game();
+    expect(current.phase).toBe("preroll");
+    expect(current.turn).toBe(1);
+    expect(current.notes[1]).toBe("White rolled 6-5: no move");
   });
 
   it("fixes the exact bear-off rule when a game starts", () => {
@@ -127,10 +127,10 @@ describe("game store", () => {
     expect(game().notes[0]).toBe("Double taken — roll");
     store().offerDouble();
     store().drop();
-    const g = game();
-    expect(g.phase).toBe("over");
-    expect(g.winner).toBe(0);
-    expect(g.result).toEqual({ level: 0, how: "double declined", points: 2 });
+    const current = game();
+    expect(current.phase).toBe("over");
+    expect(current.winner).toBe(0);
+    expect(current.result).toEqual({ level: 0, how: "double declined", points: 2 });
     expect(useHistoryStore.getState().entries).toHaveLength(1);
   });
 
@@ -146,11 +146,11 @@ describe("game store", () => {
     const pos = makePosition({ 1: 1, 20: -15 });
     loadGame({ phase: "moving", turn: 0, dice: [2, 1], pos, turnStart: pos });
     store().doMoves([{ from: 1, to: "off", die: 1 }]);
-    const g = game();
-    expect(g.phase).toBe("over");
-    expect(g.result).toEqual({ level: 1, how: "borne off", points: 1 });
-    const h = useHistoryStore.getState().entries[0];
-    expect(h).toMatchObject({ finished: true, winner: 0, winnerName: "White", points: 1 });
+    const current = game();
+    expect(current.phase).toBe("over");
+    expect(current.result).toEqual({ level: 1, how: "borne off", points: 1 });
+    const recorded = useHistoryStore.getState().entries[0];
+    expect(recorded).toMatchObject({ finished: true, winner: 0, winnerName: "White", points: 1 });
   });
 
   it("scores a gammon times the cube", () => {
@@ -170,9 +170,9 @@ describe("game store", () => {
   it("records an abandoned game when a new one starts", () => {
     start(6, 1);
     store().startNew();
-    const h = useHistoryStore.getState().entries;
-    expect(h).toHaveLength(1);
-    expect(h[0]).toMatchObject({ finished: false, winner: -1, points: 0 });
+    const recorded = useHistoryStore.getState().entries;
+    expect(recorded).toHaveLength(1);
+    expect(recorded[0]).toMatchObject({ finished: false, winner: -1, points: 0 });
     expect(game().phase).toBe("opening");
   });
 

@@ -1,17 +1,25 @@
+import type { Player } from "@/engine/backgammon.types";
 import type { Game } from "@/engine/game.types";
-import { opponent } from "@/engine/position.utils";
 import { isUntouched } from "@/engine/turn.utils";
 import type { RouteChoice } from "./dialog.types";
 import { Modal } from "./modal.component";
-import { levelName, plural } from "./result-text.utils";
+import { gameEndText, plural } from "./result-text.utils";
 
+/** Props of {@link MenuDialog}. */
 interface MenuDialogProps {
+  /** The running game (names, whether resigning is possible). */
   game: Game;
+  /** Starts a new game. */
   onNew: () => void;
+  /** Opens the history. */
   onHistory: () => void;
+  /** Opens the settings. */
   onSettings: () => void;
+  /** Opens the rules. */
   onRules: () => void;
-  onResign: (p: 0 | 1) => void;
+  /** The given player resigns. */
+  onResign: (player: Player) => void;
+  /** Closes the menu. */
   onClose: () => void;
 }
 
@@ -25,7 +33,7 @@ export function MenuDialog({
   onResign,
   onClose,
 }: MenuDialogProps) {
-  const live = game.phase !== "over" && !isUntouched(game);
+  const running = game.phase !== "over" && !isUntouched(game);
   return (
     <Modal title="Menu" onClose={onClose}>
       <div className="row">
@@ -44,7 +52,7 @@ export function MenuDialog({
           Rules
         </button>
       </div>
-      {live && (
+      {running && (
         <div className="row">
           <button type="button" onClick={() => onResign(0)}>
             {game.names[0]} resigns
@@ -80,29 +88,30 @@ export function ConfirmNewDialog({ onNew, onClose }: { onNew: () => void; onClos
   );
 }
 
+/** Props of {@link GameOverDialog}. */
 interface GameOverDialogProps {
+  /** The finished game. */
   game: Game;
+  /** Starts a new game. */
   onNew: () => void;
+  /** Opens the history. */
   onHistory: () => void;
+  /** Closes the dialog to look at the board. */
   onClose: () => void;
 }
 
 /** Result of a finished game. */
 export function GameOverDialog({ game, onNew, onHistory, onClose }: GameOverDialogProps) {
-  const r = game.result;
-  if (!r || game.winner === -1) return null;
-  const w = game.names[game.winner];
+  const { result } = game;
+
+  if (!result || game.winner === -1) return null;
+
   const rounds = Math.ceil(game.turns / 2);
-  const what =
-    r.how === "double declined"
-      ? "the double was declined"
-      : r.how === "resigned"
-        ? `${game.names[opponent(game.winner)]} resigned (${levelName(r.level).toLowerCase()})`
-        : levelName(r.level).toLowerCase();
+
   return (
-    <Modal title={`${w} wins`} onClose={onClose}>
+    <Modal title={`${game.names[game.winner]} wins`} onClose={onClose}>
       <p>
-        <b>{plural(r.points, "point")}</b> — {what}, cube at {game.cube.value}.
+        <b>{plural(result.points, "point")}</b> — {gameEndText(game)}, cube at {game.cube.value}.
       </p>
       <p>
         Finished in <b>{plural(rounds, "round")}</b> ({game.turns} turns).
@@ -145,9 +154,13 @@ export function ConfirmClearDialog({
   );
 }
 
+/** Props of {@link RouteDialog}. */
 interface RouteDialogProps {
+  /** Routes that reach the same point but hit differently. */
   routes: RouteChoice[];
+  /** Plays the chosen route. */
   onChoose: (route: RouteChoice) => void;
+  /** Cancels without moving. */
   onClose: () => void;
 }
 
@@ -157,10 +170,10 @@ export function RouteDialog({ routes, onChoose, onClose }: RouteDialogProps) {
     <Modal title="Choose your route" onClose={onClose}>
       <p>Both routes reach the same point but hit differently.</p>
       <div className="row">
-        {routes.map((r) => (
-          <button key={`${r.via}|${r.hits}`} type="button" onClick={() => onChoose(r)}>
-            Via {r.via}
-            {r.hits ? ` — hits on ${r.hits}` : " — no hit"}
+        {routes.map((route) => (
+          <button key={`${route.via}|${route.hits}`} type="button" onClick={() => onChoose(route)}>
+            Via {route.via}
+            {route.hits ? ` — hits on ${route.hits}` : " — no hit"}
           </button>
         ))}
       </div>

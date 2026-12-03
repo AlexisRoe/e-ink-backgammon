@@ -46,21 +46,25 @@ export const DEFAULT_NAMES: readonly [string, string] = ["White", "Black"];
  * Validates stored settings field by field; missing or invalid fields fall back
  * to their defaults so a new field never resets the others.
  */
-export function sanitizeSettings(v: unknown): SettingsData {
-  const s = isObject(v) ? v : {};
-  const bool = (x: unknown, d: boolean) => (typeof x === "boolean" ? x : d);
-  const names = isPair(s.names, (x): x is string => isStr(x, NAME_MAX_LENGTH))
-    ? s.names
+export function sanitizeSettings(value: unknown): SettingsData {
+  const stored = isObject(value) ? value : {};
+  /** The stored flag `key` if it is a boolean, else its default. */
+  const flag = (key: keyof SettingsData) => {
+    const storedFlag = stored[key];
+    return typeof storedFlag === "boolean" ? storedFlag : (DEFAULT_SETTINGS[key] as boolean);
+  };
+  const names = isPair(stored.names, (name): name is string => isStr(name, NAME_MAX_LENGTH))
+    ? stored.names
     : DEFAULT_SETTINGS.names;
   return {
     names: [names[0] || DEFAULT_NAMES[0], names[1] || DEFAULT_NAMES[1]],
-    anim: bool(s.anim, DEFAULT_SETTINGS.anim),
-    cube: bool(s.cube, DEFAULT_SETTINGS.cube),
-    jacoby: bool(s.jacoby, DEFAULT_SETTINGS.jacoby),
-    flip: bool(s.flip, DEFAULT_SETTINGS.flip),
-    theme: s.theme === "dark" ? "dark" : "light",
-    hints: bool(s.hints, DEFAULT_SETTINGS.hints),
-    exactBearOff: bool(s.exactBearOff, DEFAULT_SETTINGS.exactBearOff),
+    anim: flag("anim"),
+    cube: flag("cube"),
+    jacoby: flag("jacoby"),
+    flip: flag("flip"),
+    theme: stored.theme === "dark" ? "dark" : "light",
+    hints: flag("hints"),
+    exactBearOff: flag("exactBearOff"),
   };
 }
 
@@ -70,7 +74,8 @@ export interface SettingsState extends SettingsData {
   save: (data: SettingsData) => void;
 }
 
-const isAnything = (_v: unknown): _v is unknown => true;
+/** Accepts any stored value; `sanitizeSettings` validates it afterwards. */
+const isAnything = (_value: unknown): _value is unknown => true;
 
 /** Loads the settings from localStorage. */
 export function loadSettings(): SettingsData {

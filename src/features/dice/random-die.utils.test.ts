@@ -4,9 +4,9 @@ import { rollDie } from "./random-die.utils";
 /** Makes `getRandomValues` return the given bytes, one per call. */
 function mockBytes(...bytes: number[]) {
   const spy = vi.spyOn(crypto, "getRandomValues");
-  for (const b of bytes) {
+  for (const byte of bytes) {
     spy.mockImplementationOnce(<T extends ArrayBufferView | null>(arr: T): T => {
-      if (arr instanceof Uint8Array) arr[0] = b;
+      if (arr instanceof Uint8Array) arr[0] = byte;
       return arr;
     });
   }
@@ -26,14 +26,14 @@ describe("rollDie", () => {
   });
 
   it("produces every face about equally often", () => {
-    const n = 60000;
+    const rolls = 60000;
     const counts = [0, 0, 0, 0, 0, 0];
-    for (let i = 0; i < n; i++) {
-      const v = rollDie();
-      expect(v).toBeGreaterThanOrEqual(1);
-      expect(v).toBeLessThanOrEqual(6);
-      counts[v - 1] = (counts[v - 1] ?? 0) + 1;
+    for (let i = 0; i < rolls; i++) {
+      const face = rollDie();
+      expect(face).toBeGreaterThanOrEqual(1);
+      expect(face).toBeLessThanOrEqual(6);
+      counts[face - 1] = (counts[face - 1] ?? 0) + 1;
     }
-    for (const c of counts) expect(Math.abs(c - n / 6)).toBeLessThan(600);
+    for (const count of counts) expect(Math.abs(count - rolls / 6)).toBeLessThan(600);
   });
 });

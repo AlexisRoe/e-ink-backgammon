@@ -115,11 +115,13 @@ export function useGameController(animation: RollAnimation): GameController {
   const openDialog = useCallback<GameController["openDialog"]>((kind) => setDialog({ kind }), []);
   const onMenu = useCallback(() => setDialog({ kind: "menu" }), []);
 
+  /** Starts a new game at once and closes the dialog. */
   const startNew = () => {
     actions.startNew();
     setDialog(null);
   };
 
+  /** Starts a new game, asking first while a game is running. */
   const askNew = () => {
     if (game.phase === "over" || isUntouched(game)) startNew();
     else setDialog({ kind: "askNew" });

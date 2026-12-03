@@ -2,7 +2,7 @@
  * Reads JSON from localStorage. Returns `fallback` when the key is missing,
  * unreadable or fails `isValid`; stored data is treated as untrusted.
  */
-export function readJson<T>(key: string, isValid: (v: unknown) => v is T, fallback: T): T {
+export function readJson<T>(key: string, isValid: (value: unknown) => value is T, fallback: T): T {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return fallback;

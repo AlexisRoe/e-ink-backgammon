@@ -6,10 +6,10 @@ const LIMIT = 252;
  * Each face has exactly the same probability (rejection sampling).
  */
 export function rollDie(): number {
-  const buf = new Uint8Array(1);
+  const buffer = new Uint8Array(1);
   for (;;) {
-    crypto.getRandomValues(buf);
-    const b = buf[0] ?? LIMIT;
-    if (b < LIMIT) return 1 + (b % 6);
+    crypto.getRandomValues(buffer);
+    const randomByte = buffer[0] ?? LIMIT;
+    if (randomByte < LIMIT) return 1 + (randomByte % 6);
   }
 }

@@ -21,6 +21,7 @@ interface BoardBaseProps {
 
 /** Props of one point (triangle plus number). */
 interface PointProps {
+  /** Board layout. */
   geo: Geometry;
   /** Point number 1–24 in White's numbering. */
   point: number;
@@ -30,6 +31,7 @@ interface PointProps {
   outlined: boolean;
   /** Box the number as a movable source. */
   source: boolean;
+  /** Counter-rotates the number for the turned portrait board. */
   portrait: boolean;
 }
 

@@ -1,106 +1,114 @@
 import type { Move, Position } from "@/engine/backgammon.types";
 import type { Game, GameResult } from "@/engine/game.types";
 
-type Obj = Record<string, unknown>;
+/** A parsed JSON object whose fields are not checked yet. */
+type JsonObject = Record<string, unknown>;
 
 /** True for a plain object. */
-export function isObject(v: unknown): v is Obj {
-  return typeof v === "object" && v !== null && !Array.isArray(v);
+export function isObject(value: unknown): value is JsonObject {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /** True for an integer in [min, max]. */
-export function isInt(v: unknown, min: number, max: number): v is number {
-  return typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
+export function isInt(value: unknown, min: number, max: number): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
 }
 
 /** True for a finite number. */
-export function isNum(v: unknown): v is number {
-  return typeof v === "number" && Number.isFinite(v);
+export function isNum(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
 }
 
 /** True for a string of at most `max` characters. */
-export function isStr(v: unknown, max = 200): v is string {
-  return typeof v === "string" && v.length <= max;
+export function isStr(value: unknown, max = 200): value is string {
+  return typeof value === "string" && value.length <= max;
 }
 
-/** True for a tuple of two values that pass `item`. */
-export function isPair<T>(v: unknown, item: (x: unknown) => x is T): v is [T, T] {
-  return Array.isArray(v) && v.length === 2 && item(v[0]) && item(v[1]);
+/** True for a tuple of two values that pass `isItem`. */
+export function isPair<T>(value: unknown, isItem: (item: unknown) => item is T): value is [T, T] {
+  return Array.isArray(value) && value.length === 2 && isItem(value[0]) && isItem(value[1]);
 }
 
-const isPlayer = (v: unknown): v is 0 | 1 => v === 0 || v === 1;
-const isDie = (v: unknown): v is number => isInt(v, 1, 6);
-const isCount = (v: unknown): v is number => isInt(v, 0, 15);
+/** True for 0 (White) or 1 (Black). */
+const isPlayer = (value: unknown): value is 0 | 1 => value === 0 || value === 1;
+/** True for a die value 1–6. */
+const isDie = (value: unknown): value is number => isInt(value, 1, 6);
+/** True for a checker count 0–15. */
+const isCount = (value: unknown): value is number => isInt(value, 0, 15);
 
 /** True for a structurally valid position with 15 checkers per side. */
-export function isPosition(v: unknown): v is Position {
-  if (!isObject(v)) return false;
-  const { pts, bar, off } = v;
-  if (!Array.isArray(pts) || pts.length !== 26 || !pts.every((x) => isInt(x, -15, 15))) {
+export function isPosition(value: unknown): value is Position {
+  if (!isObject(value)) return false;
+  const { pts, bar, off } = value;
+  if (!Array.isArray(pts) || pts.length !== 26 || !pts.every((count) => isInt(count, -15, 15))) {
     return false;
   }
   if (!isPair(bar, isCount) || !isPair(off, isCount)) return false;
-  let w = bar[0] + off[0];
-  let b = bar[1] + off[1];
-  for (const x of pts as number[]) {
-    if (x > 0) w += x;
-    else b -= x;
+  let whiteCheckers = bar[0] + off[0];
+  let blackCheckers = bar[1] + off[1];
+  for (const signedCount of pts as number[]) {
+    if (signedCount > 0) whiteCheckers += signedCount;
+    else blackCheckers -= signedCount;
   }
-  return w === 15 && b === 15 && pts[0] === 0 && pts[25] === 0;
+  return whiteCheckers === 15 && blackCheckers === 15 && pts[0] === 0 && pts[25] === 0;
 }
 
 /** True for a valid single move. */
-export function isMove(v: unknown): v is Move {
-  if (!isObject(v)) return false;
-  const fromOk = v.from === "bar" || isInt(v.from, 1, 24);
-  const toOk = v.to === "off" || isInt(v.to, 1, 24);
-  return fromOk && toOk && isDie(v.die) && (v.hit === undefined || typeof v.hit === "boolean");
+export function isMove(value: unknown): value is Move {
+  if (!isObject(value)) return false;
+  const fromOk = value.from === "bar" || isInt(value.from, 1, 24);
+  const toOk = value.to === "off" || isInt(value.to, 1, 24);
+  const hitOk = value.hit === undefined || typeof value.hit === "boolean";
+  return fromOk && toOk && isDie(value.die) && hitOk;
 }
 
-function isResult(v: unknown): v is GameResult {
+/** True for a valid final result. */
+function isResult(value: unknown): value is GameResult {
   return (
-    isObject(v) &&
-    isInt(v.level, 0, 3) &&
-    (v.how === "borne off" || v.how === "resigned" || v.how === "double declined") &&
-    isInt(v.points, 1, 192)
+    isObject(value) &&
+    isInt(value.level, 0, 3) &&
+    (value.how === "borne off" || value.how === "resigned" || value.how === "double declined") &&
+    isInt(value.points, 1, 192)
   );
 }
 
+/** Valid game phases. */
 const PHASES = new Set(["opening", "preroll", "offer", "moving", "over"]);
 
+/** True for a list of at most four valid moves. */
+const isMoveList = (value: unknown): boolean =>
+  Array.isArray(value) && value.length <= 4 && value.every(isMove);
+
 /** True for a structurally valid persisted game. */
-export function isGame(v: unknown): v is Game {
-  if (!isObject(v)) return false;
-  const cube = v.cube;
+export function isGame(value: unknown): value is Game {
+  if (!isObject(value)) return false;
+  const stored = value;
+  const cube = stored.cube;
   return (
-    isNum(v.id) &&
-    isNum(v.started) &&
-    isPair(v.names, (x): x is string => isStr(x, 50)) &&
-    isPosition(v.pos) &&
-    typeof v.phase === "string" &&
-    PHASES.has(v.phase) &&
-    isPlayer(v.turn) &&
-    Array.isArray(v.dice) &&
-    v.dice.length <= 4 &&
-    v.dice.every(isDie) &&
-    isPair(v.openDice, (x): x is number => isInt(x, 0, 6)) &&
-    Array.isArray(v.played) &&
-    v.played.length <= 4 &&
-    v.played.every(isMove) &&
-    (v.turnStart === null || isPosition(v.turnStart)) &&
-    isInt(v.turns, 0, 100000) &&
+    isNum(stored.id) &&
+    isNum(stored.started) &&
+    isPair(stored.names, (name): name is string => isStr(name, 50)) &&
+    isPosition(stored.pos) &&
+    typeof stored.phase === "string" &&
+    PHASES.has(stored.phase) &&
+    isPlayer(stored.turn) &&
+    Array.isArray(stored.dice) &&
+    stored.dice.length <= 4 &&
+    stored.dice.every(isDie) &&
+    isPair(stored.openDice, (die): die is number => isInt(die, 0, 6)) &&
+    isMoveList(stored.played) &&
+    (stored.turnStart === null || isPosition(stored.turnStart)) &&
+    isInt(stored.turns, 0, 100000) &&
     isObject(cube) &&
     isInt(cube.value, 1, 64) &&
     (cube.owner === -1 || isPlayer(cube.owner)) &&
-    (v.winner === -1 || isPlayer(v.winner)) &&
-    (v.result === null || isResult(v.result)) &&
-    typeof v.recorded === "boolean" &&
-    Array.isArray(v.last) &&
-    v.last.length <= 4 &&
-    v.last.every(isMove) &&
-    isPair(v.notes, (x): x is string => isStr(x)) &&
-    (v.exactBearOff === undefined || typeof v.exactBearOff === "boolean") &&
-    (v.phase !== "moving" || (v.turnStart !== null && v.dice.length > 0)) &&
-    (v.phase !== "over" || (v.winner !== -1 && v.result !== null))
+    (stored.winner === -1 || isPlayer(stored.winner)) &&
+    (stored.result === null || isResult(stored.result)) &&
+    typeof stored.recorded === "boolean" &&
+    isMoveList(stored.last) &&
+    isPair(stored.notes, (note): note is string => isStr(note)) &&
+    (stored.exactBearOff === undefined || typeof stored.exactBearOff === "boolean") &&
+    (stored.phase !== "moving" || (stored.turnStart !== null && stored.dice.length > 0)) &&
+    (stored.phase !== "over" || (stored.winner !== -1 && stored.result !== null))
   );
 }

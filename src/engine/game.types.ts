@@ -1,5 +1,6 @@
 import type { Move, Player, Position, ResultLevel } from "./backgammon.types";
 
+/** Re-exported so game code needs only this module. */
 export type { ResultLevel };
 
 /** Phase of a game. */
@@ -73,6 +74,7 @@ export type LocationKey = string;
 export interface TargetOption {
   /** Identifies the route by its stops and dice, e.g. "9:4|3:6". */
   signature: string;
+  /** Moves played on the way, in order. */
   moves: Move[];
 }
 

@@ -14,8 +14,18 @@ describe("settings", () => {
   });
 
   it("keeps valid fields and repairs invalid ones", () => {
-    const s = sanitizeSettings({ names: ["", "Bo"], anim: "yes", theme: "dark", jacoby: true });
-    expect(s).toEqual({ ...DEFAULT_SETTINGS, names: ["White", "Bo"], theme: "dark", jacoby: true });
+    const sanitized = sanitizeSettings({
+      names: ["", "Bo"],
+      anim: "yes",
+      theme: "dark",
+      jacoby: true,
+    });
+    expect(sanitized).toEqual({
+      ...DEFAULT_SETTINGS,
+      names: ["White", "Bo"],
+      theme: "dark",
+      jacoby: true,
+    });
     expect(sanitizeSettings({ theme: "neon" }).theme).toBe("light");
     expect(sanitizeSettings(null)).toEqual(DEFAULT_SETTINGS);
   });
@@ -64,8 +74,8 @@ describe("history", () => {
   it("numbers entries and persists them", () => {
     useHistoryStore.getState().add(entry);
     useHistoryStore.getState().add({ ...entry, winnerName: "B", winner: 1 });
-    const e = useHistoryStore.getState().entries;
-    expect(e.map((x) => x.n)).toEqual([1, 2]);
+    const entries = useHistoryStore.getState().entries;
+    expect(entries.map((storedEntry) => storedEntry.n)).toEqual([1, 2]);
     expect(JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY) ?? "[]")).toHaveLength(2);
     useHistoryStore.getState().clear();
     expect(useHistoryStore.getState().entries).toEqual([]);

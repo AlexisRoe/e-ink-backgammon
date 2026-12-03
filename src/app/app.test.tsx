@@ -9,7 +9,7 @@ import { makePosition } from "@/test/positions.utils";
 import { App } from "./app.component";
 
 // jsdom has no layout: the board falls back to a 1200×900 viewBox, drawn 1:1.
-const G = geometry(1200, 900);
+const GEO = geometry(1200, 900);
 
 beforeEach(() => {
   vi.spyOn(SVGElement.prototype, "getBoundingClientRect").mockReturnValue({
@@ -30,14 +30,14 @@ afterEach(() => vi.restoreAllMocks());
 
 function tapPoint(i: number, k = 0) {
   const svg = screen.getByRole("img", { name: "Backgammon board" });
-  fireEvent.click(svg, { clientX: pointX(G, i), clientY: slotY(G, i, k) });
+  fireEvent.click(svg, { clientX: pointX(GEO, i), clientY: slotY(GEO, i, k) });
 }
 
 function mockRolls(...values: number[]) {
   const spy = vi.spyOn(crypto, "getRandomValues");
-  for (const v of values) {
+  for (const value of values) {
     spy.mockImplementationOnce(<T extends ArrayBufferView | null>(arr: T): T => {
-      if (arr instanceof Uint8Array) arr[0] = v - 1;
+      if (arr instanceof Uint8Array) arr[0] = value - 1;
       return arr;
     });
   }
@@ -133,6 +133,15 @@ describe("App", () => {
     fireEvent.click(within(panel(/Black/)).getByRole("button", { name: "Take" }));
     expect(game().cube).toEqual({ value: 2, owner: 1 });
     expect(screen.getByTestId("cube")).toHaveTextContent("2");
+  });
+
+  it("ends the game when a double is dropped", () => {
+    loadGame({ phase: "preroll", turn: 0, turns: 2 });
+    render(<App />);
+    fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Double ×2" }));
+    fireEvent.click(within(panel(/Black/)).getByRole("button", { name: "Drop" }));
+    const dialog = screen.getByRole("dialog", { name: "White wins" });
+    expect(dialog).toHaveTextContent("1 point — the double was declined, cube at 1.");
   });
 
   it("switches to dark mode in the settings and shows the build info", () => {

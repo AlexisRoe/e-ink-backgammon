@@ -26,29 +26,36 @@ interface LastMovesLayerProps {
   show: boolean;
 }
 
-/** Draws a dashed ring around the top checker of each landing point of the last turn. */
+/** Dashed ring around the top checker on `point`; nothing when the point is empty. */
+function LastMoveRing({ geo, pos, point }: { geo: Geometry; pos: Position; point: number }) {
+  const count = Math.abs(pos.pts[point] ?? 0);
+  if (!count) return null;
+  return (
+    <circle
+      cx={roundToTenth(pointX(geo, point))}
+      cy={roundToTenth(slotY(geo, point, Math.min(count, MAX_POINT_STACK) - 1))}
+      r={roundToTenth(geo.checkerRadius + 5)}
+      fill="none"
+      stroke="var(--ink)"
+      strokeWidth={2}
+      strokeDasharray="3 5"
+    />
+  );
+}
+
+/** Draws a ring on each landing point of the last turn while `show` is set. */
 function LastMovesLayerView({ geo, pos, last, show }: LastMovesLayerProps) {
-  const rings = show
-    ? last.flatMap((move, index) => {
-        if (move.to === "off") return [];
-        const count = Math.abs(pos.pts[move.to] ?? 0);
-        if (!count) return [];
-        return [
-          <circle
+  return (
+    <g data-layer="last">
+      {show &&
+        last.map((move, index) =>
+          move.to === "off" ? null : (
             // biome-ignore lint/suspicious/noArrayIndexKey: moves of one turn have a fixed order
-            key={`last${index}`}
-            cx={roundToTenth(pointX(geo, move.to))}
-            cy={roundToTenth(slotY(geo, move.to, Math.min(count, MAX_POINT_STACK) - 1))}
-            r={roundToTenth(geo.checkerRadius + 5)}
-            fill="none"
-            stroke="var(--ink)"
-            strokeWidth={2}
-            strokeDasharray="3 5"
-          />,
-        ];
-      })
-    : [];
-  return <g data-layer="last">{rings}</g>;
+            <LastMoveRing key={index} geo={geo} pos={pos} point={move.to} />
+          ),
+        )}
+    </g>
+  );
 }
 
 /** Dashed rings where the opponent's checkers landed last turn (drawn beneath the checkers). */
@@ -99,17 +106,21 @@ function TargetMarker({ geo, pos, turn, dice, portrait, targetKey, options }: Ta
   );
   const hits = options.some((option) => option.moves[option.moves.length - 1]?.hit);
   const { x, y } = targetCentre(geo, pos, turn, targetKey);
+
   const radius = Math.min(
     geo.checkerRadius,
     targetKey === "off" ? geo.trayWidth / 2 - 4 : geo.checkerRadius,
   );
+
   const fontSize = radius * (label.length <= 1 ? 0.95 : label.length <= 3 ? 0.62 : 0.5);
+
   /** One centred line of marker text. */
   const line = (lineY: number, text: string, size: number) => (
     <SvgText x={x} y={lineY} size={size} fill="var(--ink)" portrait={portrait}>
       {text}
     </SvgText>
   );
+
   return (
     <g data-target={targetKey}>
       <circle

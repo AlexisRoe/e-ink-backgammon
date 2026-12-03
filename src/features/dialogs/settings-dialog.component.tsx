@@ -2,31 +2,27 @@ import { useState } from "react";
 import { NAME_MAX_LENGTH } from "@/config/app.config";
 import { BUILD_INFO, type BuildInfo } from "@/config/build-info.config";
 import { Chip } from "@/features/panel/icons.component";
-import { DEFAULT_NAMES, type SettingsData, type Theme } from "@/stores/settings.store";
+import { DEFAULT_NAMES, type SettingsData } from "@/stores/settings.store";
+import { formatBuildTime, isSha } from "./build-info.utils";
 import { Modal } from "./modal.component";
 
+/** Settings fields that are on/off switches. */
+type BooleanSetting = "anim" | "cube" | "jacoby" | "flip" | "hints" | "exactBearOff";
+
+/** Props of {@link SettingsDialog}. */
 interface SettingsDialogProps {
+  /** Current settings, the starting values of the form. */
   settings: SettingsData;
+  /** Saves the edited settings. */
   onSave: (data: SettingsData) => void;
+  /** Closes without saving. */
   onClose: () => void;
+  /** Build shown in the about section (injectable for tests). */
   buildInfo?: BuildInfo;
-}
-
-/** Build time in the device locale, or the raw value if it cannot be parsed. */
-export function formatBuildTime(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-}
-
-/** True for a full or short hex git SHA. */
-function isSha(s: string): boolean {
-  return /^[0-9a-f]{7,40}$/.test(s);
 }
 
 /** Application name, version, build time and commit of the running build. */
 export function AboutInfo({ info }: { info: BuildInfo }) {
-  const short = info.commit.slice(0, 7);
   return (
     <dl className="about" aria-label="About">
       <dt>Application</dt>
@@ -46,13 +42,37 @@ export function AboutInfo({ info }: { info: BuildInfo }) {
             rel="noopener noreferrer"
             title={info.commit}
           >
-            {short}
+            {info.commit.slice(0, 7)}
           </a>
         ) : (
           info.commit
         )}
       </dd>
     </dl>
+  );
+}
+
+/** Props of {@link Checkbox}. */
+interface CheckboxProps {
+  /** Text next to the box. */
+  label: string;
+  /** Checked state. */
+  checked: boolean;
+  /** Called with the new state. */
+  onChange: (checked: boolean) => void;
+}
+
+/** A labelled checkbox. */
+function Checkbox({ label, checked, onChange }: CheckboxProps) {
+  return (
+    <label>
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+      />{" "}
+      {label}
+    </label>
   );
 }
 
@@ -63,33 +83,43 @@ export function SettingsDialog({
   onClose,
   buildInfo = BUILD_INFO,
 }: SettingsDialogProps) {
-  const [n0, setN0] = useState(settings.names[0]);
-  const [n1, setN1] = useState(settings.names[1]);
-  const [anim, setAnim] = useState(settings.anim);
-  const [cube, setCube] = useState(settings.cube);
-  const [jacoby, setJacoby] = useState(settings.jacoby);
-  const [flip, setFlip] = useState(settings.flip);
-  const [theme, setTheme] = useState<Theme>(settings.theme);
-  const [hints, setHints] = useState(settings.hints);
-  const [exactBearOff, setExactBearOff] = useState(settings.exactBearOff);
+  const [form, setForm] = useState<SettingsData>({
+    names: settings.names,
+    anim: settings.anim,
+    cube: settings.cube,
+    jacoby: settings.jacoby,
+    flip: settings.flip,
+    theme: settings.theme,
+    hints: settings.hints,
+    exactBearOff: settings.exactBearOff,
+  });
 
-  const save = () =>
-    onSave({
-      names: [n0.trim() || DEFAULT_NAMES[0], n1.trim() || DEFAULT_NAMES[1]],
-      anim,
-      cube,
-      jacoby,
-      flip,
-      theme,
-      hints,
-      exactBearOff,
+  /** Changes some form fields. */
+  const edit = (patch: Partial<SettingsData>) => setForm((current) => ({ ...current, ...patch }));
+
+  /** Changes one player's name. */
+  const editName = (player: 0 | 1, name: string) =>
+    setForm((current) => {
+      const names: [string, string] = [current.names[0], current.names[1]];
+      names[player] = name;
+      return { ...current, names };
     });
 
-  const check = (label: string, value: boolean, set: (v: boolean) => void) => (
-    <label>
-      <input type="checkbox" checked={value} onChange={(e) => set(e.target.checked)} /> {label}
-    </label>
+  /** A checkbox bound to the boolean form field `field`. */
+  const toggle = (field: BooleanSetting, label: string) => (
+    <Checkbox
+      label={label}
+      checked={form[field]}
+      onChange={(checked) => edit({ [field]: checked })}
+    />
   );
+
+  /** Saves the form; empty names fall back to the defaults. */
+  const save = () =>
+    onSave({
+      ...form,
+      names: [form.names[0].trim() || DEFAULT_NAMES[0], form.names[1].trim() || DEFAULT_NAMES[1]],
+    });
 
   return (
     <Modal title="Settings" onClose={onClose} wide>
@@ -101,8 +131,8 @@ export function SettingsDialog({
             <input
               type="text"
               maxLength={NAME_MAX_LENGTH}
-              value={n0}
-              onChange={(e) => setN0(e.target.value)}
+              value={form.names[0]}
+              onChange={(event) => editName(0, event.target.value)}
               aria-label="White player name"
             />
           </label>
@@ -111,18 +141,17 @@ export function SettingsDialog({
             <input
               type="text"
               maxLength={NAME_MAX_LENGTH}
-              value={n1}
-              onChange={(e) => setN1(e.target.value)}
+              value={form.names[1]}
+              onChange={(event) => editName(1, event.target.value)}
               aria-label="Black player name"
             />
           </label>
           <h3>Rules</h3>
-          {check("Use the doubling cube", cube, setCube)}
-          {check("Jacoby rule (gammons only count once the cube is turned)", jacoby, setJacoby)}
-          {check(
+          {toggle("cube", "Use the doubling cube")}
+          {toggle("jacoby", "Jacoby rule (gammons only count once the cube is turned)")}
+          {toggle(
+            "exactBearOff",
             "Bear off only with the exact number (applies from the next game)",
-            exactBearOff,
-            setExactBearOff,
           )}
         </section>
         <section className="stack" aria-labelledby="set-display">
@@ -134,8 +163,8 @@ export function SettingsDialog({
                 type="radio"
                 name="theme"
                 value="light"
-                checked={theme === "light"}
-                onChange={() => setTheme("light")}
+                checked={form.theme === "light"}
+                onChange={() => edit({ theme: "light" })}
               />{" "}
               Light
             </label>
@@ -144,16 +173,16 @@ export function SettingsDialog({
                 type="radio"
                 name="theme"
                 value="dark"
-                checked={theme === "dark"}
-                onChange={() => setTheme("dark")}
+                checked={form.theme === "dark"}
+                onChange={() => edit({ theme: "dark" })}
               />{" "}
               Dark
             </label>
           </fieldset>
           <div className="end">
-            {check("Show possible moves of a selected checker", hints, setHints)}
-            {check("Dice roll animation", anim, setAnim)}
-            {check("Turn Black’s panel upside down (face-to-face play)", flip, setFlip)}
+            {toggle("hints", "Show possible moves of a selected checker")}
+            {toggle("anim", "Dice roll animation")}
+            {toggle("flip", "Turn Black’s panel upside down (face-to-face play)")}
           </div>
         </section>
       </div>

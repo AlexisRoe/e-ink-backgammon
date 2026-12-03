@@ -1,7 +1,9 @@
 /** Script URL the service worker is registered from. */
 export const SERVICE_WORKER_URL = "/sw.js";
 
+/** The part of the browser's `trustedTypes` factory used here. */
 interface TrustedTypesFactory {
+  /** Creates a named policy with the given rules. */
   createPolicy: (name: string, rules: { createScriptURL: (input: string) => string }) => unknown;
 }
 

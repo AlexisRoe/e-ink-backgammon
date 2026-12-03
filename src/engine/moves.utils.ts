@@ -144,6 +144,7 @@ export function allSequences(
   const [firstDie, secondDie] = dice;
   if (maxLen === 1 && dice.length === 2 && firstDie !== secondDie) {
     const higherDie = Math.max(firstDie as number, secondDie as number);
+    /** True when the sequence plays the higher die. */
     const usesHigher = (sequence: Move[]) => sequence[0]?.die === higherDie;
     if (sequences.some(usesHigher)) sequences = sequences.filter(usesHigher);
   }

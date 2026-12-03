@@ -33,20 +33,32 @@ const PIPS: Readonly<Record<number, readonly (readonly [number, number])[]>> = {
   ],
 };
 
+/** Props of {@link Die}. */
 interface DieProps {
+  /** Face value 1–6. */
   value: number;
+  /** Width and height in CSS pixels. */
   size: number;
   /** Already played this turn: dashed outline, grey pips, struck through. */
   used?: boolean;
   /** Tilt in degrees (roll animation). */
-  rot?: number;
-  dx?: number;
-  dy?: number;
+  rotation?: number;
+  /** Horizontal hop in viewBox units (roll animation). */
+  offsetX?: number;
+  /** Vertical hop in viewBox units (roll animation). */
+  offsetY?: number;
 }
 
 /** One die drawn as SVG. */
-export function Die({ value, size, used = false, rot = 0, dx = 0, dy = 0 }: DieProps) {
-  const pip = used ? "var(--mid)" : "var(--ink)";
+export function Die({
+  value,
+  size,
+  used = false,
+  rotation = 0,
+  offsetX = 0,
+  offsetY = 0,
+}: DieProps) {
+  const pipColour = used ? "var(--mid)" : "var(--ink)";
   return (
     <svg
       width={size}
@@ -55,7 +67,7 @@ export function Die({ value, size, used = false, rot = 0, dx = 0, dy = 0 }: DieP
       role="img"
       aria-label={`die ${value}${used ? " used" : ""}`}
     >
-      <g transform={`translate(${dx} ${dy}) rotate(${rot} 30 30)`}>
+      <g transform={`translate(${offsetX} ${offsetY}) rotate(${rotation} 30 30)`}>
         <rect
           x={9}
           y={9}
@@ -68,7 +80,7 @@ export function Die({ value, size, used = false, rot = 0, dx = 0, dy = 0 }: DieP
           strokeDasharray={used ? "5 4" : undefined}
         />
         {(PIPS[value] ?? []).map(([cx, cy]) => (
-          <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={4.6} fill={pip} />
+          <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={4.6} fill={pipColour} />
         ))}
         {used && <line x1={12} y1={48} x2={48} y2={12} stroke="var(--ink)" strokeWidth={3} />}
       </g>

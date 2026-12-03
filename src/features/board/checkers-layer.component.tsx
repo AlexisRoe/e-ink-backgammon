@@ -55,6 +55,7 @@ function PointStack({
   const player: Player = signedCount > 0 ? WHITE : BLACK;
   const count = Math.abs(signedCount);
   const drawn = Math.min(count, MAX_POINT_STACK);
+
   return range(drawn).map((slot) => (
     <Checker
       key={`c${point}-${slot}`}
@@ -77,8 +78,10 @@ function BarCheckers({
 }: Pick<CheckersLayerProps, "geo" | "pos" | "portrait"> & { player: Player }) {
   const count = pos.bar[player];
   const drawn = Math.min(count, MAX_BAR_STACK);
+
   return range(drawn).map((slot) => {
     const centre = barSlot(geo, player, slot);
+
     return (
       <Checker
         key={`bar${player}-${slot}`}
@@ -105,8 +108,11 @@ function BearOffTray({
   const borneOff = pos.off[player];
   const white = player === WHITE;
   const barHeight = Math.min(geo.checkerDiameter * 0.3, (tray.y1 - tray.y0 - 50) / 15);
+
+  /** Top edge of the `slot`-th borne-off checker, stacked from the outer end. */
   const barY = (slot: number) =>
     white ? tray.y1 - 4 - (slot + 1) * barHeight : tray.y0 + 4 + slot * barHeight;
+
   return (
     <>
       <rect
@@ -153,6 +159,7 @@ function DoublingCube({ geo, cube, portrait }: { geo: Geometry; cube: Cube; port
   const size = Math.min(geo.barWidth * 0.78, geo.checkerDiameter * 0.9);
   const centre = cubeCentre(geo, cube.owner, size);
   const shown = cube.owner === -1 && cube.value === 1 ? 64 : cube.value;
+
   return (
     <g data-testid="cube">
       <rect

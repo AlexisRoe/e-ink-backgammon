@@ -26,21 +26,22 @@ export function Checker({ x, y, player, radius, label, portrait }: CheckerProps)
   const line = white ? "#000" : "#fff";
   const edge = white ? "#000" : "var(--ink)";
   const text = String(label ?? "");
-  const cx = roundToTenth(x);
-  const cy = roundToTenth(y);
+  const centreX = roundToTenth(x);
+  const centreY = roundToTenth(y);
+
   return (
     <g>
       <circle
-        cx={cx}
-        cy={cy}
+        cx={centreX}
+        cy={centreY}
         r={roundToTenth(radius - 1.5)}
         fill={fill}
         stroke={edge}
         strokeWidth={3}
       />
       <circle
-        cx={cx}
-        cy={cy}
+        cx={centreX}
+        cy={centreY}
         r={roundToTenth(radius * 0.62)}
         fill="none"
         stroke={line}

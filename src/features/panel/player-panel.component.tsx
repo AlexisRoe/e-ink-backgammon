@@ -11,8 +11,11 @@ import {
   samePanelView,
 } from "./panel-view.utils";
 
+/** Props of {@link PlayerPanel}. */
 interface PlayerPanelProps {
+  /** Owner of the rail. */
   player: Player;
+  /** Player name. */
   name: string;
   /** Message, buttons and state from `panelView`. */
   view: PanelView;
@@ -22,15 +25,19 @@ interface PlayerPanelProps {
   dieCount: number;
   /** Turn the panel upside down (face-to-face play). */
   flip: boolean;
+  /** Portrait layout (smaller dice). */
   portrait: boolean;
   /** A roll animation runs: buttons ignore taps but look unchanged (no extra e-ink refresh). */
   animating: boolean;
   /** Dice of the running roll animation for this player, if any. */
   frame: FrameDie[] | undefined;
+  /** Called when a phase button is tapped. */
   onAction: (action: PanelAction, player: Player) => void;
+  /** Opens the menu. */
   onMenu: () => void;
 }
 
+/** Draws the rail for {@link PlayerPanel}. */
 function PlayerPanelView({
   player,
   name,
@@ -44,10 +51,12 @@ function PlayerPanelView({
   onAction,
   onMenu,
 }: PlayerPanelProps) {
-  const cls = ["panel", view.active ? "on" : "", flip ? "flip" : ""].filter(Boolean).join(" ");
+  const className = ["panel", view.active ? "on" : "", flip ? "flip" : ""]
+    .filter(Boolean)
+    .join(" ");
   return (
     <section
-      className={cls}
+      className={className}
       aria-label={`${name} (${player === 0 ? "White" : "Black"})`}
       data-player={player}
     >
@@ -60,24 +69,24 @@ function PlayerPanelView({
         </div>
         <div className="dice">
           {frame
-            ? frame.map((d, i) => (
+            ? frame.map((die, i) => (
                 <Die
                   // biome-ignore lint/suspicious/noArrayIndexKey: dice positions are fixed
                   key={i}
-                  value={d.value}
+                  value={die.value}
                   size={dieSize(frame.length, portrait)}
-                  rot={d.rot}
-                  dx={d.dx}
-                  dy={d.dy}
+                  rotation={die.rotation}
+                  offsetX={die.offsetX}
+                  offsetY={die.offsetY}
                 />
               ))
-            : dice.map((d, i) => (
+            : dice.map((die, i) => (
                 <Die
                   // biome-ignore lint/suspicious/noArrayIndexKey: dice positions are fixed
                   key={i}
-                  value={d.value}
+                  value={die.value}
                   size={dieSize(dieCount, portrait)}
-                  used={d.used}
+                  used={die.used}
                 />
               ))}
         </div>
@@ -94,15 +103,15 @@ function PlayerPanelView({
           </div>
         )}
         <div className="btns">
-          {view.buttons.map((b) => (
+          {view.buttons.map((button) => (
             <button
-              key={b.action}
+              key={button.action}
               type="button"
-              className={b.primary ? "pri" : undefined}
+              className={button.primary ? "pri" : undefined}
               aria-disabled={animating || undefined}
-              onClick={() => onAction(b.action, player)}
+              onClick={() => onAction(button.action, player)}
             >
-              {b.label}
+              {button.label}
             </button>
           ))}
           <button type="button" className="sm ico" aria-label="Menu" title="Menu" onClick={onMenu}>
@@ -121,16 +130,16 @@ function PlayerPanelView({
  */
 export const PlayerPanel = memo(
   PlayerPanelView,
-  (a, b) =>
-    a.player === b.player &&
-    a.name === b.name &&
-    a.dieCount === b.dieCount &&
-    a.flip === b.flip &&
-    a.portrait === b.portrait &&
-    a.animating === b.animating &&
-    a.frame === b.frame &&
-    a.onAction === b.onAction &&
-    a.onMenu === b.onMenu &&
-    samePanelView(a.view, b.view) &&
-    samePanelDice(a.dice, b.dice),
+  (prev, next) =>
+    prev.player === next.player &&
+    prev.name === next.name &&
+    prev.dieCount === next.dieCount &&
+    prev.flip === next.flip &&
+    prev.portrait === next.portrait &&
+    prev.animating === next.animating &&
+    prev.frame === next.frame &&
+    prev.onAction === next.onAction &&
+    prev.onMenu === next.onMenu &&
+    samePanelView(prev.view, next.view) &&
+    samePanelDice(prev.dice, next.dice),
 );

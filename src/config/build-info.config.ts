@@ -12,6 +12,7 @@ export interface BuildInfo {
   repository: string;
 }
 
+/** Replaced by Vite with the build metadata. */
 declare const __BUILD_INFO__: BuildInfo;
 
 /** Metadata of the running build. */

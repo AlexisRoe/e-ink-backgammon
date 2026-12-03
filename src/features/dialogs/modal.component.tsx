@@ -1,8 +1,12 @@
 import { type ReactNode, useEffect, useRef } from "react";
 
+/** Props of {@link Modal}. */
 interface ModalProps {
+  /** Heading, also the dialog's accessible name. */
   title: string;
+  /** Called on Escape. */
   onClose: () => void;
+  /** Dialog content. */
   children: ReactNode;
   /** Use the wide box, e.g. for two-column content. */
   wide?: boolean;
@@ -11,16 +15,20 @@ interface ModalProps {
 /** Modal dialog shell: veil, framed box, focus on open, Escape closes. */
 export function Modal({ title, onClose, children, wide = false }: ModalProps) {
   const boxRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     boxRef.current?.focus();
   }, []);
+
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+    /** Closes the dialog on Escape. */
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
+
   return (
     <div className="dlg">
       <div

@@ -14,18 +14,22 @@ import {
 
 describe("position", () => {
   it("sets up the standard start with 15 checkers each and 167 pips", () => {
-    const s = newPosition();
-    expect(s.pts.filter((v) => v > 0).reduce((a, v) => a + v, 0)).toBe(15);
-    expect(s.pts.filter((v) => v < 0).reduce((a, v) => a - v, 0)).toBe(15);
-    expect(pipCount(s, WHITE)).toBe(167);
-    expect(pipCount(s, BLACK)).toBe(167);
+    const position = newPosition();
+    expect(
+      position.pts.filter((count) => count > 0).reduce((total, count) => total + count, 0),
+    ).toBe(15);
+    expect(
+      position.pts.filter((count) => count < 0).reduce((total, count) => total - count, 0),
+    ).toBe(15);
+    expect(pipCount(position, WHITE)).toBe(167);
+    expect(pipCount(position, BLACK)).toBe(167);
   });
 
   it("counts own checkers per side", () => {
-    const s = newPosition();
-    expect(checkersOf(s, WHITE, 6)).toBe(5);
-    expect(checkersOf(s, BLACK, 6)).toBe(0);
-    expect(checkersOf(s, BLACK, 19)).toBe(5);
+    const position = newPosition();
+    expect(checkersOf(position, WHITE, 6)).toBe(5);
+    expect(checkersOf(position, BLACK, 6)).toBe(0);
+    expect(checkersOf(position, BLACK, 19)).toBe(5);
   });
 
   it("mirrors pips for Black", () => {
@@ -37,12 +41,12 @@ describe("position", () => {
   });
 
   it("clones deeply", () => {
-    const s = newPosition();
-    const c = clonePosition(s);
-    c.pts[6] = 0;
-    c.bar[0] = 3;
-    expect(s.pts[6]).toBe(5);
-    expect(s.bar[0]).toBe(0);
+    const position = newPosition();
+    const copy = clonePosition(position);
+    copy.pts[6] = 0;
+    copy.bar[0] = 3;
+    expect(position.pts[6]).toBe(5);
+    expect(position.bar[0]).toBe(0);
   });
 
   it("knows when all checkers are home", () => {
