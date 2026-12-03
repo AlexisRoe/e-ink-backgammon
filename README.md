@@ -95,15 +95,15 @@ src/
   stores/       game flow, history and settings (zustand), persisted to localStorage
   storage/      localStorage access and type guards for untrusted data
   features/
-    board/      SVG board in memoised layers, geometry, hit testing, tap handling
+    board/      SVG board in memoised layers, layout hook, geometry, hit testing, tap handling
     panel/      player rails: name, dice, message, buttons
     dice/       die SVG and the hard-cut roll animation
     dialogs/    menu, settings (+ about), history, rules, game over, route choice
   hooks/        PWA auto update, Trusted Types policy, theme, viewport
-  app/          composition of rails, board and dialogs
+  app/          game-screen hook (rolls, taps, dialogs) and the composition of rails, board and dialogs
 ```
 
-The rules engine is a typed port of the prototype's engine ([ADR 0008](docs/decisions/0008-pure-rules-engine.md)). The board and rails re-render only the parts whose content changes, so the e-ink screen refreshes as little as possible ([ADR 0015](docs/decisions/0015-minimal-repaint-for-e-ink.md)). The game store receives dice values from the UI, so the whole game flow can be tested deterministically.
+The rules engine is a typed port of the prototype's engine ([ADR 0008](docs/decisions/0008-pure-rules-engine.md)). The board and rails re-render only the parts whose content changes, so the e-ink screen refreshes as little as possible ([ADR 0015](docs/decisions/0015-minimal-repaint-for-e-ink.md)). The game store receives dice values from the UI, so the whole game flow can be tested deterministically. Components only render; behaviour lives in hooks and calculations in pure, tested utils ([ADR 0016](docs/decisions/0016-logic-in-hooks-and-utils.md)).
 
 ## Development
 

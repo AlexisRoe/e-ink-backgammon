@@ -2,6 +2,14 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Detailed release documents are in [docs/releases](docs/releases) and published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
 
+## [1.2.2] – 2026-12-03
+
+Maintenance release without visible changes to the game. Release document: [docs/releases/v1.2.2.md](docs/releases/v1.2.2.md).
+
+### Changed
+- **Readable code:** descriptive names, documentation on every type and function, and a clearer structure. Components only render; the game-screen logic and the board layout moved into hooks, calculations into tested utils (ADR 0016). Saved games, settings and history load unchanged.
+- **More tests:** snapshot tests guard the board drawing, and new unit tests cover the moved helpers.
+
 ## [1.2.1] – 2026-12-03
 
 Fewer screen refreshes on e-ink. Release document: [docs/releases/v1.2.1.md](docs/releases/v1.2.1.md).
@@ -76,6 +84,7 @@ First release: the e-ink prototype as an installable, offline-first PWA. Release
 - Self-hosted font instead of Google Fonts; no third-party origins.
 - Hardened development setup: exact dependency pins, `ignore-scripts`, `npm audit` and signature checks, SHA-pinned GitHub Actions, CodeQL, dependency review, gitleaks and Dependabot.
 
+[1.2.2]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.2.2
 [1.2.1]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.2.1
 [1.2.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.2.0
 [1.1.2]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.1.2
