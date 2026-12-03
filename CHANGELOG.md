@@ -2,7 +2,9 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Detailed release documents are in [docs/releases](docs/releases) and published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
 
-## [Unreleased]
+## [1.1.2] – 2026-12-03
+
+Removes the forced landscape setting. Release document: [docs/releases/v1.1.2.md](docs/releases/v1.1.2.md).
 
 ### Removed
 - **Setting “Always use the landscape layout”:** it did not work as expected. The layout follows the screen orientation again; use the device's rotation lock to keep landscape. A stored value of the old setting is ignored (ADR 0013).
