@@ -1,14 +1,24 @@
-import { memo, type ReactNode } from "react";
+import { memo } from "react";
 import type { Move, MoveFrom, Player, Position } from "@/engine/backgammon.types";
-import type { Targets } from "@/engine/game.types";
-import { WHITE } from "@/engine/position.utils";
-import { barSlot, f1, type Geometry, pointX, slotY, trayY } from "./board-geometry.utils";
+import type { TargetOption, Targets } from "@/engine/game.types";
+import {
+  type Geometry,
+  MAX_POINT_STACK,
+  pointX,
+  roundToTenth,
+  slotY,
+  targetCentre,
+  topCheckerCentre,
+} from "./board-geometry.utils";
 import { sameMoves, samePosition } from "./board-memo.utils";
 import { targetLabel } from "./board-tap.utils";
 import { SvgText } from "./svg-text.component";
 
+/** Props of {@link LastMovesLayer}. */
 interface LastMovesLayerProps {
-  g: Geometry;
+  /** Board layout. */
+  geo: Geometry;
+  /** Current position. */
   pos: Position;
   /** Moves of the opponent's last turn. */
   last: readonly Move[];
@@ -16,144 +26,161 @@ interface LastMovesLayerProps {
   show: boolean;
 }
 
-function LastMovesLayerView({ g, pos, last, show }: LastMovesLayerProps) {
-  const parts: ReactNode[] = [];
-  if (show) {
-    last.forEach((m, idx) => {
-      if (m.to === "off") return;
-      const n = Math.abs(pos.pts[m.to] ?? 0);
-      if (!n) return;
-      parts.push(
-        <circle
-          // biome-ignore lint/suspicious/noArrayIndexKey: moves of one turn have a fixed order
-          key={`last${idx}`}
-          cx={f1(pointX(g, m.to))}
-          cy={f1(slotY(g, m.to, Math.min(n, 5) - 1))}
-          r={f1(g.r + 5)}
-          fill="none"
-          stroke="var(--ink)"
-          strokeWidth={2}
-          strokeDasharray="3 5"
-        />,
-      );
-    });
-  }
-  return <g data-layer="last">{parts}</g>;
+/** Draws a dashed ring around the top checker of each landing point of the last turn. */
+function LastMovesLayerView({ geo, pos, last, show }: LastMovesLayerProps) {
+  const rings = show
+    ? last.flatMap((move, index) => {
+        if (move.to === "off") return [];
+        const count = Math.abs(pos.pts[move.to] ?? 0);
+        if (!count) return [];
+        return [
+          <circle
+            // biome-ignore lint/suspicious/noArrayIndexKey: moves of one turn have a fixed order
+            key={`last${index}`}
+            cx={roundToTenth(pointX(geo, move.to))}
+            cy={roundToTenth(slotY(geo, move.to, Math.min(count, MAX_POINT_STACK) - 1))}
+            r={roundToTenth(geo.checkerRadius + 5)}
+            fill="none"
+            stroke="var(--ink)"
+            strokeWidth={2}
+            strokeDasharray="3 5"
+          />,
+        ];
+      })
+    : [];
+  return <g data-layer="last">{rings}</g>;
 }
 
 /** Dashed rings where the opponent's checkers landed last turn (drawn beneath the checkers). */
 export const LastMovesLayer = memo(
   LastMovesLayerView,
-  (a, b) =>
-    a.g === b.g &&
-    a.show === b.show &&
-    (!a.show || (sameMoves(a.last, b.last) && samePosition(a.pos, b.pos))),
+  (prev, next) =>
+    prev.geo === next.geo &&
+    prev.show === next.show &&
+    (!prev.show || (sameMoves(prev.last, next.last) && samePosition(prev.pos, next.pos))),
 );
 
+/** Props of {@link SelectionLayer}. */
 interface SelectionLayerProps {
-  g: Geometry;
+  /** Board layout. */
+  geo: Geometry;
+  /** Current position. */
   pos: Position;
   /** Player on turn. */
   turn: Player;
+  /** Dice of the current roll. */
   dice: readonly number[];
   /** Selected checker, or null when nothing is selected or no move is possible. */
-  sel: MoveFrom | null;
+  selected: MoveFrom | null;
+  /** Reachable targets of the selected checker. */
   targets: Targets;
   /** Draw the target markers; taps work either way. */
   showTargets: boolean;
+  /** Counter-rotates labels for the turned portrait board. */
   portrait: boolean;
 }
 
+/** Props of {@link TargetMarker}. */
+interface TargetMarkerProps
+  extends Pick<SelectionLayerProps, "geo" | "pos" | "turn" | "dice" | "portrait"> {
+  /** Target location: a point number as string or "off". */
+  targetKey: string;
+  /** Ways to reach the target; the first sets the label. */
+  options: readonly TargetOption[];
+}
+
+/** Round marker on a reachable target, labelled with the dice used and "HIT" when a route hits. */
+function TargetMarker({ geo, pos, turn, dice, portrait, targetKey, options }: TargetMarkerProps) {
+  const first = options[0];
+  if (!first) return null;
+  const label = targetLabel(
+    dice,
+    first.moves.map((move) => move.die),
+  );
+  const hits = options.some((option) => option.moves[option.moves.length - 1]?.hit);
+  const { x, y } = targetCentre(geo, pos, turn, targetKey);
+  const radius = Math.min(
+    geo.checkerRadius,
+    targetKey === "off" ? geo.trayWidth / 2 - 4 : geo.checkerRadius,
+  );
+  const fontSize = radius * (label.length <= 1 ? 0.95 : label.length <= 3 ? 0.62 : 0.5);
+  /** One centred line of marker text. */
+  const line = (lineY: number, text: string, size: number) => (
+    <SvgText x={x} y={lineY} size={size} fill="var(--ink)" portrait={portrait}>
+      {text}
+    </SvgText>
+  );
+  return (
+    <g data-target={targetKey}>
+      <circle
+        cx={roundToTenth(x)}
+        cy={roundToTenth(y)}
+        r={roundToTenth(radius)}
+        fill="var(--paper)"
+        stroke="var(--ink)"
+        strokeWidth={4}
+      />
+      <circle
+        cx={roundToTenth(x)}
+        cy={roundToTenth(y)}
+        r={roundToTenth(radius - 7)}
+        fill="none"
+        stroke="var(--ink)"
+        strokeWidth={1.5}
+        strokeDasharray="4 4"
+      />
+      {hits ? (
+        <>
+          {line(y - radius * 0.22, label, fontSize * 0.85)}
+          {line(y + radius * 0.42, "HIT", radius * 0.32)}
+        </>
+      ) : (
+        line(y, label, fontSize)
+      )}
+    </g>
+  );
+}
+
+/** Draws the selection ring and, if enabled, a marker on every reachable target. */
 function SelectionLayerView({
-  g,
+  geo,
   pos,
   turn,
   dice,
-  sel,
+  selected,
   targets,
   showTargets,
   portrait,
 }: SelectionLayerProps) {
-  const parts: ReactNode[] = [];
-  if (sel !== null) {
-    let c: { x: number; y: number };
-    if (sel === "bar") c = barSlot(g, turn, Math.min(pos.bar[turn], 3) - 1);
-    else c = { x: pointX(g, sel), y: slotY(g, sel, Math.min(Math.abs(pos.pts[sel] ?? 0), 5) - 1) };
-    parts.push(
+  if (selected === null) return <g data-layer="selection" />;
+  const centre = topCheckerCentre(geo, pos, turn, selected);
+  return (
+    <g data-layer="selection">
       <circle
-        key="sel"
         data-testid="selection"
-        cx={f1(c.x)}
-        cy={f1(c.y)}
-        r={f1(g.r + 7)}
+        cx={roundToTenth(centre.x)}
+        cy={roundToTenth(centre.y)}
+        r={roundToTenth(geo.checkerRadius + 7)}
         fill="none"
         stroke="var(--ink)"
         strokeWidth={5}
         strokeDasharray="9 6"
-      />,
-    );
-    for (const key of showTargets ? Object.keys(targets) : []) {
-      const opts = targets[key] ?? [];
-      const first = opts[0];
-      if (!first) continue;
-      const lbl = targetLabel(
-        dice,
-        first.moves.map((m) => m.die),
-      );
-      const hit = opts.some((o) => o.moves[o.moves.length - 1]?.hit);
-      let x: number;
-      let y: number;
-      if (key === "off") {
-        const t = trayY(g, turn);
-        x = g.xt + g.tw / 2;
-        y = (t.y0 + t.y1) / 2;
-      } else {
-        const i = Number(key);
-        const v = pos.pts[i] ?? 0;
-        const n = Math.abs(v);
-        const mine = v * (turn === WHITE ? 1 : -1) > 0;
-        x = pointX(g, i);
-        y = slotY(g, i, mine ? Math.min(n, 4) : 0);
-      }
-      const rr = Math.min(g.r, key === "off" ? g.tw / 2 - 4 : g.r);
-      const fs = rr * (lbl.length <= 1 ? 0.95 : lbl.length <= 3 ? 0.62 : 0.5);
-      const T = (ty: number, s: string, size: number) => (
-        <SvgText x={x} y={ty} size={size} fill="var(--ink)" portrait={portrait}>
-          {s}
-        </SvgText>
-      );
-      parts.push(
-        <g key={`tg${key}`} data-target={key}>
-          <circle
-            cx={f1(x)}
-            cy={f1(y)}
-            r={f1(rr)}
-            fill="var(--paper)"
-            stroke="var(--ink)"
-            strokeWidth={4}
+      />
+      {showTargets &&
+        Object.entries(targets).map(([targetKey, options]) => (
+          <TargetMarker
+            key={`tg${targetKey}`}
+            geo={geo}
+            pos={pos}
+            turn={turn}
+            dice={dice}
+            portrait={portrait}
+            targetKey={targetKey}
+            options={options}
           />
-          <circle
-            cx={f1(x)}
-            cy={f1(y)}
-            r={f1(rr - 7)}
-            fill="none"
-            stroke="var(--ink)"
-            strokeWidth={1.5}
-            strokeDasharray="4 4"
-          />
-          {hit ? (
-            <>
-              {T(y - rr * 0.22, lbl, fs * 0.85)}
-              {T(y + rr * 0.42, "HIT", rr * 0.32)}
-            </>
-          ) : (
-            T(y, lbl, fs)
-          )}
-        </g>,
-      );
-    }
-  }
-  return <g data-layer="selection">{parts}</g>;
+        ))}
+    </g>
+  );
 }
 
 /** Selection ring and target markers of the selected checker, drawn on top of everything. */

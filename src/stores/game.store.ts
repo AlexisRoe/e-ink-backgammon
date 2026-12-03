@@ -2,14 +2,14 @@ import { create } from "zustand";
 import type { Move, MoveFrom, Player } from "@/engine/backgammon.types";
 import type { FinishHow, Game, ResultLevel } from "@/engine/game.types";
 import { allSequences, applyMove, resultLevel } from "@/engine/moves.utils";
-import { clonePos, newPosition, opponent, WHITE } from "@/engine/position.utils";
+import { clonePosition, newPosition, opponent, WHITE } from "@/engine/position.utils";
 import {
   diceFromRoll,
   isComplete,
   isUntouched,
+  movableSources,
   rollText,
   scoreResult,
-  sources,
 } from "@/engine/turn.utils";
 import { isGame } from "@/storage/guards.utils";
 import { readJson, writeJson } from "@/storage/local-storage.utils";
@@ -19,23 +19,25 @@ import { useSettingsStore } from "./settings.store";
 
 /** Game state, the legal sequences of the current roll and the selected checker. */
 export interface GameData {
+  /** The running game (persisted). */
   game: Game;
   /** All maximal legal sequences of the current roll (empty outside the move phase). */
-  seqs: Move[][];
+  sequences: Move[][];
   /** Number of moves each sequence has. */
   maxLen: number;
   /** Location of the selected checker, or null. Not persisted. */
-  sel: MoveFrom | null;
+  selected: MoveFrom | null;
 }
 
+/** Actions that change the game. */
 interface GameActions {
   /**
-   * Applies player `p`'s opening die. When both have rolled, the higher die
+   * Applies `player`'s opening die. When both have rolled, the higher die
    * starts and rolls again; a tie must be re-rolled by both.
    */
-  applyOpeningDie: (p: Player, value: number) => void;
+  applyOpeningDie: (player: Player, value: number) => void;
   /** Applies a regular roll of the player on turn. */
-  applyRoll: (a: number, b: number) => void;
+  applyRoll: (firstDie: number, secondDie: number) => void;
   /** Selects a checker location, or clears the selection with null. */
   select: (src: MoveFrom | null) => void;
   /** Plays moves for the player on turn; ends the turn when all playable dice are used. */
@@ -46,8 +48,8 @@ interface GameActions {
   take: () => void;
   /** The opponent drops the double and loses the current stake. */
   drop: () => void;
-  /** Player `p` resigns. */
-  resign: (p: Player) => void;
+  /** `player` resigns. */
+  resign: (player: Player) => void;
   /** Starts a new game; an unfinished game is recorded as not finished. */
   startNew: () => void;
   /** Uses new player names in a game that is not over. */
@@ -85,237 +87,262 @@ export function createGame(names: [string, string], now = Date.now(), exactBearO
 
 /** New game with the names and rule options from the settings. */
 function newGameFromSettings(): Game {
-  const st = useSettingsStore.getState();
-  return createGame(st.names, Date.now(), st.exactBearOff);
+  const settings = useSettingsStore.getState();
+  return createGame(settings.names, Date.now(), settings.exactBearOff);
 }
 
-/** Mutable working copy used inside one action. */
-interface Draft {
-  g: Game;
-  seqs: Move[][];
-  maxLen: number;
-  sel: MoveFrom | null;
+/** Mutable working copy of the store state used inside one action. */
+type Draft = GameData;
+
+/** Draft for `game` with no legal sequences and no selection. */
+function idleDraft(game: Game): Draft {
+  return { game, sequences: [], maxLen: 0, selected: null };
 }
 
-function prepareTurn(d: Draft): void {
-  if (!d.g.turnStart) return;
-  const r = allSequences(d.g.turnStart, d.g.turn, d.g.dice, d.g.exactBearOff === true);
-  d.seqs = r.seqs;
-  d.maxLen = r.maxLen;
+/** Clears the sequences and the selection (no moves possible right now). */
+function clearMoves(draft: Draft): void {
+  draft.sequences = [];
+  draft.maxLen = 0;
+  draft.selected = null;
 }
 
-function autoSelect(d: Draft): void {
-  d.sel = null;
-  if (d.g.phase !== "moving" || isComplete(d.g, d.maxLen)) return;
-  if (sources(d.seqs, d.g.played).has("bar")) d.sel = "bar";
+/** Computes the legal sequences for the current roll from the turn's start position. */
+function prepareTurn(draft: Draft): void {
+  const { game } = draft;
+  if (!game.turnStart) return;
+  const sequenceSet = allSequences(
+    game.turnStart,
+    game.turn,
+    game.dice,
+    game.exactBearOff === true,
+  );
+  draft.sequences = sequenceSet.sequences;
+  draft.maxLen = sequenceSet.maxLen;
 }
 
-function endTurn(d: Draft, note?: string): void {
-  const g = d.g;
-  g.last = g.played.slice();
-  g.turns++;
-  g.turn = opponent(g.turn);
-  g.phase = "preroll";
-  g.dice = [];
-  g.played = [];
-  d.sel = null;
-  d.seqs = [];
-  d.maxLen = 0;
-  g.notes = ["", ""];
-  if (note) g.notes[g.turn] = note;
+/** Pre-selects the bar when a checker must enter from it; otherwise clears the selection. */
+function autoSelect(draft: Draft): void {
+  draft.selected = null;
+  if (draft.game.phase !== "moving" || isComplete(draft.game, draft.maxLen)) return;
+  if (movableSources(draft.sequences, draft.game.played).has("bar")) draft.selected = "bar";
 }
 
-function record(g: Game, finished: boolean): void {
-  if (g.recorded) return;
-  const result = finished ? g.result : null;
+/** Passes the turn to the opponent, optionally leaving them a note. */
+function endTurn(draft: Draft, note?: string): void {
+  const { game } = draft;
+  game.last = game.played.slice();
+  game.turns++;
+  game.turn = opponent(game.turn);
+  game.phase = "preroll";
+  game.dice = [];
+  game.played = [];
+  clearMoves(draft);
+  game.notes = ["", ""];
+  if (note) game.notes[game.turn] = note;
+}
+
+/** Writes the game to the history once; `finished` false records an abandoned game. */
+function recordInHistory(game: Game, finished: boolean): void {
+  if (game.recorded) return;
+  const result = finished ? game.result : null;
   useHistoryStore.getState().add({
-    start: g.started,
+    start: game.started,
     end: Date.now(),
-    names: [g.names[0], g.names[1]],
+    names: [game.names[0], game.names[1]],
     finished,
-    winner: finished ? g.winner : -1,
-    winnerName: finished && g.winner !== -1 ? g.names[g.winner] : "",
+    winner: finished ? game.winner : -1,
+    winnerName: finished && game.winner !== -1 ? game.names[game.winner] : "",
     level: result ? result.level : 0,
     how: result ? result.how : "",
     points: result ? result.points : 0,
-    cube: g.cube.value,
-    turns: g.turns,
-    rounds: Math.ceil(g.turns / 2),
+    cube: game.cube.value,
+    turns: game.turns,
+    rounds: Math.ceil(game.turns / 2),
   });
-  g.recorded = true;
+  game.recorded = true;
 }
 
-function finish(d: Draft, winner: Player, level: ResultLevel, how: FinishHow): void {
-  const g = d.g;
-  const score = scoreResult(level, g.cube, useSettingsStore.getState().jacoby);
-  g.phase = "over";
-  g.winner = winner;
-  d.sel = null;
-  d.seqs = [];
-  d.maxLen = 0;
-  g.dice = [];
-  g.result = { level: score.level, how, points: score.points };
-  record(g, true);
+/** Ends the game with `winner`, scores it and records it in the history. */
+function finish(draft: Draft, winner: Player, level: ResultLevel, how: FinishHow): void {
+  const { game } = draft;
+  const score = scoreResult(level, game.cube, useSettingsStore.getState().jacoby);
+  game.phase = "over";
+  game.winner = winner;
+  clearMoves(draft);
+  game.dice = [];
+  game.result = { level: score.level, how, points: score.points };
+  recordInHistory(game, true);
 }
 
-function startMoving(d: Draft): void {
-  const g = d.g;
-  g.phase = "moving";
-  g.turnStart = clonePos(g.pos);
-  g.played = [];
-  d.sel = null;
-  prepareTurn(d);
-  if (d.maxLen === 0) {
-    endTurn(d, `${g.names[g.turn]} rolled ${rollText(g.dice)}: no move`);
+/** Starts the move phase after a roll; ends the turn at once when no move is possible. */
+function startMoving(draft: Draft): void {
+  const { game } = draft;
+  game.phase = "moving";
+  game.turnStart = clonePosition(game.pos);
+  game.played = [];
+  draft.selected = null;
+  prepareTurn(draft);
+  if (draft.maxLen === 0) {
+    endTurn(draft, `${game.names[game.turn]} rolled ${rollText(game.dice)}: no move`);
     return;
   }
-  autoSelect(d);
+  autoSelect(draft);
+}
+
+/**
+ * Records `player`'s opening die. Once both dice are in, the higher one wins
+ * the start; a tie asks both to roll again.
+ */
+function applyOpeningDieTo(game: Game, player: Player, value: number): void {
+  if (game.openDice[0] && game.openDice[1]) game.openDice = [0, 0];
+  else if (game.openDice[player]) return;
+  game.openDice[player] = value;
+  game.notes = ["", ""];
+  const [whiteDie, blackDie] = game.openDice;
+  if (!whiteDie || !blackDie) return;
+  if (whiteDie === blackDie) {
+    game.notes = ["Tie — roll again", "Tie — roll again"];
+    return;
+  }
+  const starter: Player = whiteDie > blackDie ? 0 : 1;
+  const higherDie = Math.max(whiteDie, blackDie);
+  const lowerDie = Math.min(whiteDie, blackDie);
+  game.turn = starter;
+  game.phase = "preroll";
+  game.dice = [];
+  game.notes[starter] = `${game.names[starter]} starts with ${higherDie} vs ${lowerDie}`;
+  game.notes[opponent(starter)] = `Lost the start with ${lowerDie} vs ${higherDie}`;
+}
+
+/** Plays `moves` for the player on turn, then finishes the game, ends the turn or re-selects. */
+function playMoves(draft: Draft, moves: readonly Move[]): void {
+  const { game } = draft;
+  for (const move of moves) {
+    game.pos = applyMove(game.pos, game.turn, move).position;
+    game.played.push({ from: move.from, to: move.to, die: move.die });
+  }
+  draft.selected = null;
+  if (game.pos.off[game.turn] === 15) {
+    game.turns++;
+    finish(draft, game.turn, resultLevel(game.pos, game.turn), "borne off");
+    return;
+  }
+  if (isComplete(game, draft.maxLen)) {
+    endTurn(draft, `${game.names[game.turn]} played ${rollText(game.dice)}`);
+    return;
+  }
+  autoSelect(draft);
 }
 
 /** Restores a persisted game; resumes the move phase and ends a turn that was already complete. */
 export function restoreGame(stored: Game): Draft {
-  const d: Draft = { g: structuredClone(stored), seqs: [], maxLen: 0, sel: null };
-  if (d.g.phase === "moving") {
-    prepareTurn(d);
-    if (isComplete(d.g, d.maxLen)) endTurn(d);
-    else autoSelect(d);
-  }
-  return d;
+  const draft = idleDraft(structuredClone(stored));
+  if (draft.game.phase !== "moving") return draft;
+  prepareTurn(draft);
+  if (isComplete(draft.game, draft.maxLen)) endTurn(draft);
+  else autoSelect(draft);
+  return draft;
 }
 
+/** Loads the saved game, or creates and saves a new one when none is valid. */
 function loadDraft(): Draft {
   const stored = readJson<Game | null>(GAME_STORAGE_KEY, (v): v is Game | null => isGame(v), null);
   if (stored) return restoreGame(stored);
-  const g = newGameFromSettings();
-  writeJson(GAME_STORAGE_KEY, g);
-  return { g, seqs: [], maxLen: 0, sel: null };
+  const game = newGameFromSettings();
+  writeJson(GAME_STORAGE_KEY, game);
+  return idleDraft(game);
+}
+
+/** Store fields of a draft. */
+function dataOf(draft: Draft): GameData {
+  return {
+    game: draft.game,
+    sequences: draft.sequences,
+    maxLen: draft.maxLen,
+    selected: draft.selected,
+  };
 }
 
 /** The running game, persisted locally after every change. */
 export const useGameStore = create<GameState>()((set, get) => {
-  /** Runs `fn` on a copy of the state, then persists and publishes the result. */
-  const update = (fn: (d: Draft) => void, persist = true): void => {
-    const s = get();
-    const d: Draft = { g: structuredClone(s.game), seqs: s.seqs, maxLen: s.maxLen, sel: s.sel };
-    fn(d);
-    if (persist) writeJson(GAME_STORAGE_KEY, d.g);
-    set({ game: d.g, seqs: d.seqs, maxLen: d.maxLen, sel: d.sel });
+  /** Runs `change` on a copy of the state, then persists and publishes the result. */
+  const update = (change: (draft: Draft) => void): void => {
+    const draft: Draft = { ...dataOf(get()), game: structuredClone(get().game) };
+    change(draft);
+    writeJson(GAME_STORAGE_KEY, draft.game);
+    set(dataOf(draft));
   };
-  const initial = loadDraft();
 
   return {
-    game: initial.g,
-    seqs: initial.seqs,
-    maxLen: initial.maxLen,
-    sel: initial.sel,
+    ...dataOf(loadDraft()),
 
     load: () => {
-      const d = loadDraft();
-      writeJson(GAME_STORAGE_KEY, d.g);
-      set({ game: d.g, seqs: d.seqs, maxLen: d.maxLen, sel: d.sel });
+      const draft = loadDraft();
+      writeJson(GAME_STORAGE_KEY, draft.game);
+      set(dataOf(draft));
     },
 
-    applyOpeningDie: (p, value) =>
-      update((d) => {
-        const g = d.g;
-        if (g.phase !== "opening") return;
-        if (g.openDice[0] && g.openDice[1]) g.openDice = [0, 0];
-        else if (g.openDice[p]) return;
-        g.openDice[p] = value;
-        g.notes = ["", ""];
-        const [a, b] = g.openDice;
-        if (!a || !b) return;
-        if (a === b) {
-          g.notes = ["Tie — roll again", "Tie — roll again"];
-          return;
-        }
-        const w: Player = a > b ? 0 : 1;
-        const hi = Math.max(a, b);
-        const lo = Math.min(a, b);
-        g.turn = w;
-        g.phase = "preroll";
-        g.dice = [];
-        g.notes[w] = `${g.names[w]} starts with ${hi} vs ${lo}`;
-        g.notes[opponent(w)] = `Lost the start with ${lo} vs ${hi}`;
+    applyOpeningDie: (player, value) =>
+      update(({ game }) => {
+        if (game.phase === "opening") applyOpeningDieTo(game, player, value);
       }),
 
-    applyRoll: (a, b) =>
-      update((d) => {
-        if (d.g.phase !== "preroll") return;
-        d.g.dice = diceFromRoll(a, b);
-        d.g.openDice = [0, 0];
-        d.g.notes = ["", ""];
-        startMoving(d);
+    applyRoll: (firstDie, secondDie) =>
+      update((draft) => {
+        if (draft.game.phase !== "preroll") return;
+        draft.game.dice = diceFromRoll(firstDie, secondDie);
+        draft.game.openDice = [0, 0];
+        draft.game.notes = ["", ""];
+        startMoving(draft);
       }),
 
-    select: (src) => set({ sel: src }),
+    select: (src) => set({ selected: src }),
 
     doMoves: (moves) =>
-      update((d) => {
-        const g = d.g;
-        if (g.phase !== "moving") return;
-        for (const m of moves) {
-          g.pos = applyMove(g.pos, g.turn, m).s;
-          g.played.push({ from: m.from, to: m.to, die: m.die });
-        }
-        d.sel = null;
-        if (g.pos.off[g.turn] === 15) {
-          g.turns++;
-          finish(d, g.turn, resultLevel(g.pos, g.turn), "borne off");
-          return;
-        }
-        if (isComplete(g, d.maxLen)) {
-          endTurn(d, `${g.names[g.turn]} played ${rollText(g.dice)}`);
-          return;
-        }
-        autoSelect(d);
+      update((draft) => {
+        if (draft.game.phase === "moving") playMoves(draft, moves);
       }),
 
     offerDouble: () =>
-      update((d) => {
-        if (d.g.phase !== "preroll") return;
-        d.g.phase = "offer";
-        d.g.notes = ["", ""];
+      update(({ game }) => {
+        if (game.phase !== "preroll") return;
+        game.phase = "offer";
+        game.notes = ["", ""];
       }),
 
     take: () =>
-      update((d) => {
-        const g = d.g;
-        if (g.phase !== "offer") return;
-        g.cube = { value: g.cube.value * 2, owner: opponent(g.turn) };
-        g.phase = "preroll";
-        g.notes = ["", ""];
-        g.notes[g.turn] = "Double taken — roll";
+      update(({ game }) => {
+        if (game.phase !== "offer") return;
+        game.cube = { value: game.cube.value * 2, owner: opponent(game.turn) };
+        game.phase = "preroll";
+        game.notes = ["", ""];
+        game.notes[game.turn] = "Double taken — roll";
       }),
 
     drop: () =>
-      update((d) => {
-        if (d.g.phase !== "offer") return;
-        finish(d, d.g.turn, 0, "double declined");
+      update((draft) => {
+        if (draft.game.phase === "offer") finish(draft, draft.game.turn, 0, "double declined");
       }),
 
-    resign: (p) =>
-      update((d) => {
-        if (d.g.phase === "over" || d.g.phase === "opening") return;
-        const w = opponent(p);
-        finish(d, w, resultLevel(d.g.pos, w), "resigned");
+    resign: (player) =>
+      update((draft) => {
+        if (draft.game.phase === "over" || draft.game.phase === "opening") return;
+        const winner = opponent(player);
+        finish(draft, winner, resultLevel(draft.game.pos, winner), "resigned");
       }),
 
     startNew: () =>
-      update((d) => {
-        const g = d.g;
-        if (g.phase !== "over" && !g.recorded && !isUntouched(g)) {
-          record(g, false);
+      update((draft) => {
+        const { game } = draft;
+        if (game.phase !== "over" && !game.recorded && !isUntouched(game)) {
+          recordInHistory(game, false);
         }
-        d.g = newGameFromSettings();
-        d.seqs = [];
-        d.maxLen = 0;
-        d.sel = null;
+        Object.assign(draft, idleDraft(newGameFromSettings()));
       }),
 
     renamePlayers: (names) =>
-      update((d) => {
-        if (d.g.phase !== "over") d.g.names = [names[0], names[1]];
+      update(({ game }) => {
+        if (game.phase !== "over") game.names = [names[0], names[1]];
       }),
   };
 });

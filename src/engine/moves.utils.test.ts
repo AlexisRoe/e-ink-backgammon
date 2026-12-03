@@ -69,7 +69,7 @@ describe("allSequences with exact bear-off", () => {
   it("still combines a move and an exact bear-off", () => {
     const r = allSequences(makePosition({ 6: 1 }), WHITE, [6, 5], true);
     expect(r.maxLen).toBe(1);
-    expect(r.seqs.map((q) => q.map(key).join(","))).toEqual(["6>off"]);
+    expect(r.sequences.map((q) => q.map(key).join(","))).toEqual(["6>off"]);
   });
 });
 
@@ -78,17 +78,17 @@ describe("applyMove", () => {
     const s = makePosition({ 10: 1, 7: -1, 24: -14 });
     const r = applyMove(s, WHITE, { from: 10, to: 7, die: 3 });
     expect(r.hit).toBe(true);
-    expect(r.s.pts[7]).toBe(1);
-    expect(r.s.bar[BLACK]).toBe(1);
+    expect(r.position.pts[7]).toBe(1);
+    expect(r.position.bar[BLACK]).toBe(1);
     expect(s.pts[7]).toBe(-1);
   });
 
   it("enters from the bar and bears off", () => {
     const s = makePosition({ 1: 1 }, [1, 0]);
-    const a = applyMove(s, WHITE, { from: "bar", to: 22, die: 3 }).s;
+    const a = applyMove(s, WHITE, { from: "bar", to: 22, die: 3 }).position;
     expect(a.bar[WHITE]).toBe(0);
     expect(a.pts[22]).toBe(1);
-    const b = applyMove(a, WHITE, { from: 1, to: "off", die: 1 }).s;
+    const b = applyMove(a, WHITE, { from: 1, to: "off", die: 1 }).position;
     expect(b.off[WHITE]).toBe(14);
   });
 });
@@ -97,7 +97,7 @@ describe("allSequences", () => {
   it("plays both dice when possible", () => {
     const r = allSequences(newPosition(), WHITE, [6, 1]);
     expect(r.maxLen).toBe(2);
-    expect(r.seqs.length).toBeGreaterThan(5);
+    expect(r.sequences.length).toBeGreaterThan(5);
   });
 
   it("plays doubles four times", () => {
@@ -107,7 +107,7 @@ describe("allSequences", () => {
   it("returns no sequence when no die can be played", () => {
     // 8→2 (6) and 8→4 (4) are both blocked.
     const s = makePosition({ 8: 1, 1: 14, 4: -2, 2: -2, 24: -11 });
-    expect(allSequences(s, WHITE, [6, 4])).toEqual({ seqs: [[]], maxLen: 0 });
+    expect(allSequences(s, WHITE, [6, 4])).toEqual({ sequences: [[]], maxLen: 0 });
   });
 
   it("plays the only playable die", () => {
@@ -115,7 +115,7 @@ describe("allSequences", () => {
     const s = makePosition({ 12: 1, 1: 14, 2: -2, 6: -2, 24: -11 });
     const r = allSequences(s, WHITE, [6, 4]);
     expect(r.maxLen).toBe(1);
-    expect(r.seqs.every((q) => q[0]?.die === 4)).toBe(true);
+    expect(r.sequences.every((q) => q[0]?.die === 4)).toBe(true);
   });
 
   it("keeps the higher die when both singles are possible but not together", () => {
@@ -123,13 +123,13 @@ describe("allSequences", () => {
     const s = makePosition({ 10: 1, 1: 14, 2: -2, 18: -13 });
     const r = allSequences(s, WHITE, [5, 3]);
     expect(r.maxLen).toBe(1);
-    expect(r.seqs.every((q) => q[0]?.die === 5)).toBe(true);
+    expect(r.sequences.every((q) => q[0]?.die === 5)).toBe(true);
   });
 
   it("marks hits on the moves of a sequence", () => {
     const s = makePosition({ 10: 1, 1: 14, 7: -1, 24: -14 });
     const r = allSequences(s, WHITE, [3, 3, 3, 3]);
-    expect(r.seqs.some((q) => q[0]?.hit === true)).toBe(true);
+    expect(r.sequences.some((q) => q[0]?.hit === true)).toBe(true);
   });
 
   it("returns no moves when everything is blocked", () => {

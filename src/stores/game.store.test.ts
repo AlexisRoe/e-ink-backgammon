@@ -109,13 +109,13 @@ describe("game store", () => {
     store().load();
     store().applyRoll(6, 5);
     expect(game().phase).toBe("moving");
-    expect(store().seqs).toEqual([[{ from: 3, to: "off", die: 6, hit: false }]]);
+    expect(store().sequences).toEqual([[{ from: 3, to: "off", die: 6, hit: false }]]);
   });
 
   it("selects the bar automatically when a checker must enter", () => {
     loadGame({ phase: "preroll", turn: 0, pos: makePosition({ 6: 14, 19: -15 }, [1, 0]) });
     store().applyRoll(3, 1);
-    expect(store().sel).toBe("bar");
+    expect(store().selected).toBe("bar");
   });
 
   it("handles double, take and drop", () => {

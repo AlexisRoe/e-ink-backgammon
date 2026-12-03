@@ -18,7 +18,9 @@ const LAST: Move[] = [
   { from: 6, to: 2, die: 4 },
 ];
 
+/** Markup of `children` rendered inside a bare SVG. */
 function svg(children: React.ReactNode): string {
+  // biome-ignore lint/a11y/noSvgWithoutTitle: test wrapper, never shown
   return render(<svg>{children}</svg>).container.innerHTML;
 }
 
@@ -28,8 +30,8 @@ describe("board layers", () => {
       expect(
         svg(
           <BoardBase
-            g={GEO}
-            persp={portrait ? 1 : 0}
+            geo={GEO}
+            perspective={portrait ? 1 : 0}
             sources={new Set(["6", "8"])}
             outlined={new Set(["2"])}
             portrait={portrait}
@@ -43,7 +45,7 @@ describe("board layers", () => {
     expect(
       svg(
         <CheckersLayer
-          g={GEO}
+          geo={GEO}
           pos={newPosition()}
           cube={{ value: 1, owner: -1 }}
           trayTarget={-1}
@@ -54,7 +56,7 @@ describe("board layers", () => {
     expect(
       svg(
         <CheckersLayer
-          g={GEO}
+          geo={GEO}
           pos={BUSY}
           cube={{ value: 4, owner: 1 }}
           trayTarget={0}
@@ -65,25 +67,25 @@ describe("board layers", () => {
   });
 
   it("rings the last moves only when shown", () => {
-    expect(svg(<LastMovesLayer g={GEO} pos={BUSY} last={LAST} show />)).toMatchSnapshot();
-    expect(svg(<LastMovesLayer g={GEO} pos={BUSY} last={LAST} show={false} />)).toBe(
+    expect(svg(<LastMovesLayer geo={GEO} pos={BUSY} last={LAST} show />)).toMatchSnapshot();
+    expect(svg(<LastMovesLayer geo={GEO} pos={BUSY} last={LAST} show={false} />)).toBe(
       '<svg><g data-layer="last"></g></svg>',
     );
   });
 
   it("marks the selected checker and its targets, including hits and bear-off", () => {
     const pos = makePosition({ 6: 3, 5: 2, 3: -1, 20: -14 }, [0, 0]);
-    const { seqs } = allSequences(pos, 0, [3, 1]);
-    const targets = targetsFor(seqs, [], 6);
+    const { sequences } = allSequences(pos, 0, [3, 1]);
+    const targets = targetsFor(sequences, [], 6);
     expect(Object.keys(targets).sort()).toEqual(["2", "3", "5"]);
     expect(
       svg(
         <SelectionLayer
-          g={GEO}
+          geo={GEO}
           pos={pos}
           turn={0}
           dice={[3, 1]}
-          sel={6}
+          selected={6}
           targets={targets}
           showTargets
           portrait={false}
@@ -91,15 +93,15 @@ describe("board layers", () => {
       ),
     ).toMatchSnapshot();
     const home = makePosition({ 2: 1, 1: 1, 20: -2 });
-    const offTargets = targetsFor(allSequences(home, 0, [6, 6, 6, 6]).seqs, [], 2);
+    const offTargets = targetsFor(allSequences(home, 0, [6, 6, 6, 6]).sequences, [], 2);
     expect(
       svg(
         <SelectionLayer
-          g={GEO}
+          geo={GEO}
           pos={home}
           turn={0}
           dice={[6, 6, 6, 6]}
-          sel={2}
+          selected={2}
           targets={offTargets}
           showTargets
           portrait
@@ -109,11 +111,11 @@ describe("board layers", () => {
     expect(
       svg(
         <SelectionLayer
-          g={GEO}
+          geo={GEO}
           pos={BUSY}
           turn={0}
           dice={[3, 1]}
-          sel="bar"
+          selected="bar"
           targets={{}}
           showTargets={false}
           portrait={false}

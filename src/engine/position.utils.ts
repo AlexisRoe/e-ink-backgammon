@@ -8,8 +8,8 @@ export const BLACK: Player = 1;
 export const SIGN: Readonly<Record<Player, number>> = { 0: 1, 1: -1 };
 
 /** Returns the other player. */
-export function opponent(p: Player): Player {
-  return p === WHITE ? BLACK : WHITE;
+export function opponent(player: Player): Player {
+  return player === WHITE ? BLACK : WHITE;
 }
 
 /** Standard starting position. */
@@ -27,36 +27,42 @@ export function newPosition(): Position {
 }
 
 /** Deep copy of a position. */
-export function clonePos(s: Position): Position {
-  return { pts: s.pts.slice(), bar: [s.bar[0], s.bar[1]], off: [s.off[0], s.off[1]] };
+export function clonePosition(position: Position): Position {
+  return {
+    pts: position.pts.slice(),
+    bar: [position.bar[0], position.bar[1]],
+    off: [position.off[0], position.off[1]],
+  };
 }
 
-/** Number of checkers player `p` has on point `i`. */
-export function own(s: Position, p: Player, i: number): number {
-  const v = s.pts[i] ?? 0;
-  return p === WHITE ? Math.max(v, 0) : Math.max(-v, 0);
+/** Number of checkers `player` has on `point`. */
+export function checkersOf(position: Position, player: Player, point: number): number {
+  const signedCount = position.pts[point] ?? 0;
+  return player === WHITE ? Math.max(signedCount, 0) : Math.max(-signedCount, 0);
 }
 
-/** Distance of point `i` from bearing off, seen from player `p`. */
-export function pipOf(p: Player, i: number): number {
-  return p === WHITE ? i : 25 - i;
+/** Distance of `point` from bearing off, seen from `player`. */
+export function pipDistance(player: Player, point: number): number {
+  return player === WHITE ? point : 25 - point;
 }
 
-/** Point number at distance `d` from bearing off, seen from player `p`. */
-export function ptFromPip(p: Player, d: number): number {
-  return p === WHITE ? d : 25 - d;
+/** Point number at distance `pip` from bearing off, seen from `player`. */
+export function pointAtPip(player: Player, pip: number): number {
+  return player === WHITE ? pip : 25 - pip;
 }
 
-/** True when all of `p`'s checkers are in the home board (none on the bar). */
-export function allHome(s: Position, p: Player): boolean {
-  if (s.bar[p]) return false;
-  for (let i = 1; i <= 24; i++) if (own(s, p, i) && pipOf(p, i) > 6) return false;
+/** True when all of `player`'s checkers are in the home board (none on the bar). */
+export function allHome(position: Position, player: Player): boolean {
+  if (position.bar[player]) return false;
+  for (let i = 1; i <= 24; i++) {
+    if (checkersOf(position, player, i) && pipDistance(player, i) > 6) return false;
+  }
   return true;
 }
 
-/** Pip count of player `p`. */
-export function pipCount(s: Position, p: Player): number {
-  let t = s.bar[p] * 25;
-  for (let i = 1; i <= 24; i++) t += own(s, p, i) * pipOf(p, i);
-  return t;
+/** Pip count of `player`. */
+export function pipCount(position: Position, player: Player): number {
+  let total = position.bar[player] * 25;
+  for (let i = 1; i <= 24; i++) total += checkersOf(position, player, i) * pipDistance(player, i);
+  return total;
 }

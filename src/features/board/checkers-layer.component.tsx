@@ -1,153 +1,209 @@
-import { memo, type ReactNode } from "react";
+import { memo } from "react";
 import type { Player, Position } from "@/engine/backgammon.types";
 import type { Cube } from "@/engine/game.types";
 import { BLACK, WHITE } from "@/engine/position.utils";
-import { barSlot, f1, type Geometry, pointX, slotY, trayY } from "./board-geometry.utils";
+import {
+  barSlot,
+  cubeCentre,
+  type Geometry,
+  MAX_BAR_STACK,
+  MAX_POINT_STACK,
+  pointX,
+  roundToTenth,
+  slotY,
+  trayY,
+} from "./board-geometry.utils";
 import { samePosition } from "./board-memo.utils";
 import { Checker } from "./checker.component";
 import { SvgText } from "./svg-text.component";
 
+/** Props of {@link CheckersLayer}. */
 interface CheckersLayerProps {
-  g: Geometry;
+  /** Board layout. */
+  geo: Geometry;
+  /** Position to draw. */
   pos: Position;
   /** Doubling cube, or null when playing without it. */
   cube: Cube | null;
   /** Player whose tray is outlined as a bear-off target, or -1. */
   trayTarget: Player | -1;
+  /** Counter-rotates labels for the turned portrait board. */
   portrait: boolean;
 }
 
+/** Both players, White first. */
 const ALL_PLAYERS: readonly Player[] = [WHITE, BLACK];
 
-function stack(g: Geometry, pos: Position, i: number, portrait: boolean): ReactNode[] {
-  const v = pos.pts[i] ?? 0;
-  if (!v) return [];
-  const p: Player = v > 0 ? WHITE : BLACK;
-  const n = Math.abs(v);
-  const show = Math.min(n, 5);
-  const out: ReactNode[] = [];
-  for (let k = 0; k < show; k++) {
-    out.push(
-      <Checker
-        key={`c${i}-${k}`}
-        x={pointX(g, i)}
-        y={slotY(g, i, k)}
-        player={p}
-        r={g.r}
-        label={n > 5 && k === show - 1 ? n : undefined}
-        portrait={portrait}
-      />,
-    );
-  }
-  return out;
+/** All 24 points of the board. */
+const POINTS = Array.from({ length: 24 }, (_, i) => i + 1);
+
+/** Indices 0…count-1, for drawing stacks. */
+const range = (count: number) => Array.from({ length: count }, (_, i) => i);
+
+/** Label for the top checker of a capped stack: the full count when some are hidden. */
+const stackLabel = (count: number, drawn: number, slot: number, cap: number) =>
+  count > cap && slot === drawn - 1 ? count : undefined;
+
+/** Checkers on one point, capped at {@link MAX_POINT_STACK} with a count on top. */
+function PointStack({
+  geo,
+  pos,
+  point,
+  portrait,
+}: Pick<CheckersLayerProps, "geo" | "pos" | "portrait"> & { point: number }) {
+  const signedCount = pos.pts[point] ?? 0;
+  const player: Player = signedCount > 0 ? WHITE : BLACK;
+  const count = Math.abs(signedCount);
+  const drawn = Math.min(count, MAX_POINT_STACK);
+  return range(drawn).map((slot) => (
+    <Checker
+      key={`c${point}-${slot}`}
+      x={pointX(geo, point)}
+      y={slotY(geo, point, slot)}
+      player={player}
+      radius={geo.checkerRadius}
+      label={stackLabel(count, drawn, slot, MAX_POINT_STACK)}
+      portrait={portrait}
+    />
+  ));
 }
 
-function CheckersLayerView({ g, pos, cube, trayTarget, portrait }: CheckersLayerProps) {
-  const parts: ReactNode[] = [];
-  for (let i = 1; i <= 24; i++) parts.push(...stack(g, pos, i, portrait));
+/** `player`'s checkers on the bar, capped at {@link MAX_BAR_STACK} with a count on top. */
+function BarCheckers({
+  geo,
+  pos,
+  player,
+  portrait,
+}: Pick<CheckersLayerProps, "geo" | "pos" | "portrait"> & { player: Player }) {
+  const count = pos.bar[player];
+  const drawn = Math.min(count, MAX_BAR_STACK);
+  return range(drawn).map((slot) => {
+    const centre = barSlot(geo, player, slot);
+    return (
+      <Checker
+        key={`bar${player}-${slot}`}
+        x={centre.x}
+        y={centre.y}
+        player={player}
+        radius={Math.min(geo.checkerRadius, geo.barWidth / 2 - 3)}
+        label={stackLabel(count, drawn, slot, MAX_BAR_STACK)}
+        portrait={portrait}
+      />
+    );
+  });
+}
 
-  // Checkers on the bar.
-  for (const p of ALL_PLAYERS) {
-    const n = pos.bar[p];
-    const show = Math.min(n, 3);
-    for (let k = 0; k < show; k++) {
-      const c = barSlot(g, p, k);
-      parts.push(
-        <Checker
-          key={`bar${p}-${k}`}
-          x={c.x}
-          y={c.y}
-          player={p}
-          r={Math.min(g.r, g.bw / 2 - 3)}
-          label={n > 3 && k === show - 1 ? n : undefined}
-          portrait={portrait}
-        />,
-      );
-    }
-  }
-
-  // Bear-off trays.
-  for (const p of ALL_PLAYERS) {
-    const t = trayY(g, p);
-    const n = pos.off[p];
-    const tg = trayTarget === p;
-    parts.push(
+/** `player`'s bear-off tray with one bar per borne-off checker and an "n/15" count. */
+function BearOffTray({
+  geo,
+  pos,
+  player,
+  outlined,
+  portrait,
+}: Pick<CheckersLayerProps, "geo" | "pos" | "portrait"> & { player: Player; outlined: boolean }) {
+  const tray = trayY(geo, player);
+  const borneOff = pos.off[player];
+  const white = player === WHITE;
+  const barHeight = Math.min(geo.checkerDiameter * 0.3, (tray.y1 - tray.y0 - 50) / 15);
+  const barY = (slot: number) =>
+    white ? tray.y1 - 4 - (slot + 1) * barHeight : tray.y0 + 4 + slot * barHeight;
+  return (
+    <>
       <rect
-        key={`tray${p}`}
-        x={f1(g.xt)}
-        y={f1(t.y0)}
-        width={f1(g.tw)}
-        height={f1(t.y1 - t.y0)}
+        x={roundToTenth(geo.trayX)}
+        y={roundToTenth(tray.y0)}
+        width={roundToTenth(geo.trayWidth)}
+        height={roundToTenth(tray.y1 - tray.y0)}
         rx={4}
         fill="var(--soft)"
         stroke="var(--ink)"
-        strokeWidth={tg ? 6 : 2.5}
-        strokeDasharray={tg ? "14 7" : undefined}
-      />,
-    );
-    const sh = Math.min(g.cd * 0.3, (t.y1 - t.y0 - 50) / 15);
-    for (let k = 0; k < n; k++) {
-      const y = p === WHITE ? t.y1 - 4 - (k + 1) * sh : t.y0 + 4 + k * sh;
-      parts.push(
+        strokeWidth={outlined ? 6 : 2.5}
+        strokeDasharray={outlined ? "14 7" : undefined}
+      />
+      {range(borneOff).map((slot) => (
         <rect
-          key={`off${p}-${k}`}
-          x={f1(g.xt + 6)}
-          y={f1(y)}
-          width={f1(g.tw - 12)}
-          height={f1(sh - 1.5)}
+          key={`off${player}-${slot}`}
+          x={roundToTenth(geo.trayX + 6)}
+          y={roundToTenth(barY(slot))}
+          width={roundToTenth(geo.trayWidth - 12)}
+          height={roundToTenth(barHeight - 1.5)}
           rx={2}
-          fill={p === WHITE ? "#fff" : "#000"}
-          stroke={p === WHITE ? "#000" : "var(--ink)"}
+          fill={white ? "#fff" : "#000"}
+          stroke={white ? "#000" : "var(--ink)"}
           strokeWidth={1.5}
-        />,
-      );
-    }
-    const ly = p === WHITE ? t.y0 + 20 : t.y1 - 20;
-    if (n)
-      parts.push(
+        />
+      ))}
+      {borneOff > 0 && (
         <SvgText
-          key={`offn${p}`}
-          x={g.xt + g.tw / 2}
-          y={ly}
+          x={geo.trayX + geo.trayWidth / 2}
+          y={white ? tray.y0 + 20 : tray.y1 - 20}
           size={17}
           fill="var(--ink)"
           portrait={portrait}
         >
-          {`${n}/15`}
-        </SvgText>,
-      );
-  }
-
-  // Doubling cube: centred on the bar, or at the owner's tray.
-  if (cube) {
-    const sz = Math.min(g.bw * 0.78, g.cd * 0.9);
-    const owner = cube.owner;
-    const x = owner === -1 ? g.xb + g.bw / 2 : g.xt + g.tw / 2;
-    const y = owner === -1 ? g.H / 2 : g.H / 2 + (owner === WHITE ? 1 : -1) * (sz * 0.62);
-    const val = owner === -1 && cube.value === 1 ? 64 : cube.value;
-    parts.push(
-      <g key="cube" data-testid="cube">
-        <rect
-          x={f1(x - sz / 2)}
-          y={f1(y - sz / 2)}
-          width={f1(sz)}
-          height={f1(sz)}
-          rx={6}
-          fill="var(--paper)"
-          stroke="var(--ink)"
-          strokeWidth={3}
-        />
-        <SvgText x={x} y={y} size={sz * 0.48} fill="var(--ink)" portrait={portrait}>
-          {val}
+          {`${borneOff}/15`}
         </SvgText>
-      </g>,
-    );
-  }
-  return <g data-layer="checkers">{parts}</g>;
+      )}
+    </>
+  );
 }
 
-const sameCube = (a: Cube | null, b: Cube | null) =>
-  a === b || (a !== null && b !== null && a.value === b.value && a.owner === b.owner);
+/** Doubling cube: centred on the bar showing 64, or at the owner's tray showing its value. */
+function DoublingCube({ geo, cube, portrait }: { geo: Geometry; cube: Cube; portrait: boolean }) {
+  const size = Math.min(geo.barWidth * 0.78, geo.checkerDiameter * 0.9);
+  const centre = cubeCentre(geo, cube.owner, size);
+  const shown = cube.owner === -1 && cube.value === 1 ? 64 : cube.value;
+  return (
+    <g data-testid="cube">
+      <rect
+        x={roundToTenth(centre.x - size / 2)}
+        y={roundToTenth(centre.y - size / 2)}
+        width={roundToTenth(size)}
+        height={roundToTenth(size)}
+        rx={6}
+        fill="var(--paper)"
+        stroke="var(--ink)"
+        strokeWidth={3}
+      />
+      <SvgText x={centre.x} y={centre.y} size={size * 0.48} fill="var(--ink)" portrait={portrait}>
+        {shown}
+      </SvgText>
+    </g>
+  );
+}
+
+/** Draws every checker, the trays and the cube for {@link CheckersLayer}. */
+function CheckersLayerView({ geo, pos, cube, trayTarget, portrait }: CheckersLayerProps) {
+  return (
+    <g data-layer="checkers">
+      {POINTS.map((point) => (
+        <PointStack key={`pt${point}`} geo={geo} pos={pos} point={point} portrait={portrait} />
+      ))}
+      {ALL_PLAYERS.map((player) => (
+        <BarCheckers key={`bar${player}`} geo={geo} pos={pos} player={player} portrait={portrait} />
+      ))}
+      {ALL_PLAYERS.map((player) => (
+        <BearOffTray
+          key={`tray${player}`}
+          geo={geo}
+          pos={pos}
+          player={player}
+          outlined={trayTarget === player}
+          portrait={portrait}
+        />
+      ))}
+      {cube && <DoublingCube geo={geo} cube={cube} portrait={portrait} />}
+    </g>
+  );
+}
+
+/** True when both cubes look the same (or both are absent). */
+const sameCube = (first: Cube | null, second: Cube | null) =>
+  first === second ||
+  (first !== null &&
+    second !== null &&
+    first.value === second.value &&
+    first.owner === second.owner);
 
 /**
  * Checkers on the points and the bar, the bear-off trays and the doubling cube.
@@ -155,10 +211,10 @@ const sameCube = (a: Cube | null, b: Cube | null) =>
  */
 export const CheckersLayer = memo(
   CheckersLayerView,
-  (a, b) =>
-    a.g === b.g &&
-    a.portrait === b.portrait &&
-    a.trayTarget === b.trayTarget &&
-    sameCube(a.cube, b.cube) &&
-    samePosition(a.pos, b.pos),
+  (prev, next) =>
+    prev.geo === next.geo &&
+    prev.portrait === next.portrait &&
+    prev.trayTarget === next.trayTarget &&
+    sameCube(prev.cube, next.cube) &&
+    samePosition(prev.pos, next.pos),
 );

@@ -10,24 +10,35 @@ export type FinishHow = "borne off" | "resigned" | "double declined";
 
 /** Doubling cube: value and owner (-1 = centred, nobody owns it). */
 export interface Cube {
+  /** Current stake multiplier (1–64). */
   value: number;
+  /** Player who may redouble, or -1 while centred. */
   owner: Player | -1;
 }
 
 /** Final result of a game. */
 export interface GameResult {
+  /** Level that counted for the score. */
   level: ResultLevel;
+  /** How the game ended. */
   how: FinishHow;
+  /** Points won by the winner. */
   points: number;
 }
 
 /** A game in progress or finished; persisted so it survives reloads. */
 export interface Game {
+  /** Unique id (the start time in ms). */
   id: number;
+  /** Start time in ms since the epoch. */
   started: number;
+  /** Player names, White first. */
   names: [string, string];
+  /** Current board position. */
   pos: Position;
+  /** Current phase. */
   phase: Phase;
+  /** Player on turn. */
   turn: Player;
   /** Dice of the current roll; four equal values for doubles. */
   dice: number[];
@@ -37,9 +48,13 @@ export interface Game {
   played: Move[];
   /** Position at the start of the current move phase. */
   turnStart: Position | null;
+  /** Number of completed turns. */
   turns: number;
+  /** Doubling cube. */
   cube: Cube;
+  /** Winner once the game is over, otherwise -1. */
   winner: Player | -1;
+  /** Final result once the game is over. */
   result: GameResult | null;
   /** True once the game has been written to the history. */
   recorded: boolean;
@@ -56,7 +71,8 @@ export type LocationKey = string;
 
 /** One way to reach a target: the moves played on the way. */
 export interface TargetOption {
-  sig: string;
+  /** Identifies the route by its stops and dice, e.g. "9:4|3:6". */
+  signature: string;
   moves: Move[];
 }
 

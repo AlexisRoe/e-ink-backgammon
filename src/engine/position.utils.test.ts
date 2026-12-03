@@ -2,13 +2,13 @@ import { makePosition } from "@/test/positions.utils";
 import {
   allHome,
   BLACK,
-  clonePos,
+  checkersOf,
+  clonePosition,
   newPosition,
   opponent,
-  own,
   pipCount,
-  pipOf,
-  ptFromPip,
+  pipDistance,
+  pointAtPip,
   WHITE,
 } from "./position.utils";
 
@@ -23,22 +23,22 @@ describe("position", () => {
 
   it("counts own checkers per side", () => {
     const s = newPosition();
-    expect(own(s, WHITE, 6)).toBe(5);
-    expect(own(s, BLACK, 6)).toBe(0);
-    expect(own(s, BLACK, 19)).toBe(5);
+    expect(checkersOf(s, WHITE, 6)).toBe(5);
+    expect(checkersOf(s, BLACK, 6)).toBe(0);
+    expect(checkersOf(s, BLACK, 19)).toBe(5);
   });
 
   it("mirrors pips for Black", () => {
-    expect(pipOf(WHITE, 3)).toBe(3);
-    expect(pipOf(BLACK, 3)).toBe(22);
-    expect(ptFromPip(BLACK, 1)).toBe(24);
+    expect(pipDistance(WHITE, 3)).toBe(3);
+    expect(pipDistance(BLACK, 3)).toBe(22);
+    expect(pointAtPip(BLACK, 1)).toBe(24);
     expect(opponent(WHITE)).toBe(BLACK);
     expect(opponent(BLACK)).toBe(WHITE);
   });
 
   it("clones deeply", () => {
     const s = newPosition();
-    const c = clonePos(s);
+    const c = clonePosition(s);
     c.pts[6] = 0;
     c.bar[0] = 3;
     expect(s.pts[6]).toBe(5);

@@ -7,26 +7,51 @@ import { opponent } from "./position.utils";
 export const MAX_CUBE = 64;
 
 /** Sequences that start with the moves already played this turn. */
-export function matching(seqs: readonly Move[][], played: readonly Move[]): Move[][] {
-  return seqs.filter((q) => {
-    for (let j = 0; j < played.length; j++) {
-      const a = q[j];
-      const b = played[j] as Move;
-      if (!a || !sameMove(a, b)) return false;
-    }
-    return true;
-  });
+export function matchingSequences(sequences: readonly Move[][], played: readonly Move[]): Move[][] {
+  return sequences.filter((sequence) =>
+    played.every((playedMove, j) => {
+      const candidate = sequence[j];
+      return candidate !== undefined && sameMove(candidate, playedMove);
+    }),
+  );
 }
 
 /** Locations the next checker can be moved from. */
-export function sources(seqs: readonly Move[][], played: readonly Move[]): Set<string> {
-  const k = played.length;
-  const set = new Set<string>();
-  for (const q of matching(seqs, played)) {
-    const m = q[k];
-    if (m) set.add(String(m.from));
+export function movableSources(sequences: readonly Move[][], played: readonly Move[]): Set<string> {
+  const sourceKeys = new Set<string>();
+  for (const sequence of matchingSequences(sequences, played)) {
+    const nextMove = sequence[played.length];
+    if (nextMove) sourceKeys.add(String(nextMove.from));
   }
-  return set;
+  return sourceKeys;
+}
+
+/**
+ * Adds every stop the checker on `src` reaches in `sequence` from move
+ * `firstIndex` on, as long as the same checker keeps moving.
+ */
+function addRouteStops(
+  targets: Targets,
+  sequence: readonly Move[],
+  firstIndex: number,
+  src: number | "bar",
+): void {
+  let location: number | "bar" | "off" = src;
+  const path: Move[] = [];
+  for (let j = firstIndex; j < sequence.length; j++) {
+    const move = sequence[j] as Move;
+    if (move.from !== location) return;
+    path.push(move);
+    location = move.to;
+    const key = String(location);
+    const signature = path.map((step) => `${step.to}:${step.die}`).join("|");
+    const options = targets[key] ?? [];
+    targets[key] = options;
+    if (!options.some((option) => option.signature === signature)) {
+      options.push({ signature, moves: path.slice() });
+    }
+    if (location === "off") return;
+  }
 }
 
 /**
@@ -34,42 +59,37 @@ export function sources(seqs: readonly Move[][], played: readonly Move[]): Set<s
  * every combined stop when the same checker keeps moving.
  */
 export function targetsFor(
-  seqs: readonly Move[][],
+  sequences: readonly Move[][],
   played: readonly Move[],
   src: number | "bar",
 ): Targets {
-  const k0 = played.length;
-  const map: Targets = {};
-  for (const q of matching(seqs, played)) {
-    if (q.length <= k0 || q[k0]?.from !== src) continue;
-    let pos: number | "bar" | "off" = src;
-    const path: Move[] = [];
-    for (let j = k0; j < q.length; j++) {
-      const m = q[j] as Move;
-      if (m.from !== pos) break;
-      path.push(m);
-      pos = m.to;
-      const key = String(pos);
-      const sig = path.map((x) => `${x.to}:${x.die}`).join("|");
-      const list = map[key] ?? [];
-      map[key] = list;
-      if (!list.some((e) => e.sig === sig)) list.push({ sig, moves: path.slice() });
-      if (pos === "off") break;
+  const targets: Targets = {};
+  for (const sequence of matchingSequences(sequences, played)) {
+    if (sequence[played.length]?.from === src) {
+      addRouteStops(targets, sequence, played.length, src);
     }
   }
-  return map;
+  return targets;
+}
+
+/** One way to reach a target, identified by the points where it hits. */
+export interface RouteGroup {
+  /** Points where the route hits an opposing blot. */
+  hits: number[];
+  /** Moves of the route. */
+  moves: Move[];
 }
 
 /**
  * Groups the ways to reach one target by the points where they hit. Returns
  * one representative route per distinct set of hits.
  */
-export function routeGroups(opts: readonly TargetOption[]): { hits: number[]; moves: Move[] }[] {
-  const groups = new Map<string, { hits: number[]; moves: Move[] }>();
-  for (const o of opts) {
-    const hits = o.moves.filter((m) => m.hit).map((m) => m.to as number);
-    const k = hits.join(",");
-    if (!groups.has(k)) groups.set(k, { hits, moves: o.moves });
+export function routeGroups(options: readonly TargetOption[]): RouteGroup[] {
+  const groups = new Map<string, RouteGroup>();
+  for (const option of options) {
+    const hits = option.moves.filter((move) => move.hit).map((move) => move.to as number);
+    const hitsKey = hits.join(",");
+    if (!groups.has(hitsKey)) groups.set(hitsKey, { hits, moves: option.moves });
   }
   return [...groups.values()];
 }
@@ -89,19 +109,19 @@ export function isUntouched(game: Pick<Game, "phase" | "turns">): boolean {
   return game.turns === 0 && (game.phase === "opening" || game.phase === "preroll");
 }
 
-/** True when player `p` may offer a double now (never before the first turn is played). */
+/** True when `player` may offer a double now (never before the first turn is played). */
 export function canDouble(
   game: Pick<Game, "phase" | "turn" | "cube" | "turns">,
-  p: Player,
+  player: Player,
   cubeEnabled: boolean,
 ): boolean {
   return (
     cubeEnabled &&
     game.turns > 0 &&
     game.phase === "preroll" &&
-    game.turn === p &&
+    game.turn === player &&
     game.cube.value < MAX_CUBE &&
-    (game.cube.owner === -1 || game.cube.owner === p)
+    (game.cube.owner === -1 || game.cube.owner === player)
   );
 }
 
@@ -126,6 +146,7 @@ export function rollText(dice: readonly number[]): string {
 }
 
 /** Dice of a regular roll: doubles count four times, otherwise higher die first. */
-export function diceFromRoll(a: number, b: number): number[] {
-  return a === b ? [a, a, a, a] : [Math.max(a, b), Math.min(a, b)];
+export function diceFromRoll(firstDie: number, secondDie: number): number[] {
+  if (firstDie === secondDie) return [firstDie, firstDie, firstDie, firstDie];
+  return [Math.max(firstDie, secondDie), Math.min(firstDie, secondDie)];
 }

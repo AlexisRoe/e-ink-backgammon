@@ -9,19 +9,19 @@ import {
   diceFromRoll,
   isComplete,
   isUntouched,
-  matching,
+  matchingSequences,
+  movableSources,
   rollText,
   routeGroups,
   scoreResult,
-  sources,
   targetsFor,
 } from "./turn.utils";
 
 describe("sources and targets", () => {
-  const { seqs } = allSequences(newPosition(), WHITE, [6, 4]);
+  const { sequences: seqs } = allSequences(newPosition(), WHITE, [6, 4]);
 
   it("lists the points that can move", () => {
-    expect([...sources(seqs, [])].sort()).toEqual(["13", "24", "6", "8"]);
+    expect([...movableSources(seqs, [])].sort()).toEqual(["13", "24", "6", "8"]);
   });
 
   it("offers single steps and the combined stop", () => {
@@ -32,16 +32,16 @@ describe("sources and targets", () => {
 
   it("narrows sequences to those matching the moves played", () => {
     const played: Move[] = [{ from: 13, to: 7, die: 6 }];
-    const m = matching(seqs, played);
+    const m = matchingSequences(seqs, played);
     expect(m.length).toBeGreaterThan(0);
     expect(m.every((q) => q[1]?.die === 4)).toBe(true);
-    expect(sources(seqs, played).has("13")).toBe(true);
+    expect(movableSources(seqs, played).has("13")).toBe(true);
   });
 
   it("stops a combined path at bear-off", () => {
     const s = makePosition({ 2: 1, 1: 14, 20: -15 });
     const r = allSequences(s, WHITE, [1, 1, 1, 1]);
-    const t = targetsFor(r.seqs, [], 2);
+    const t = targetsFor(r.sequences, [], 2);
     expect(Object.keys(t).sort()).toEqual(["1", "off"]);
   });
 });
@@ -50,14 +50,14 @@ describe("routeGroups", () => {
   it("separates routes by the points they hit", () => {
     const opts: TargetOption[] = [
       {
-        sig: "a",
+        signature: "a",
         moves: [
           { from: 13, to: 9, die: 4, hit: true },
           { from: 9, to: 3, die: 6, hit: false },
         ],
       },
       {
-        sig: "b",
+        signature: "b",
         moves: [
           { from: 13, to: 7, die: 6, hit: false },
           { from: 7, to: 3, die: 4, hit: false },

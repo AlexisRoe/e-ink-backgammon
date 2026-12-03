@@ -30,13 +30,13 @@ describe("board geometry", () => {
   it("hits the bar, the trays and nothing outside", () => {
     expect(hitTest(g, barSlot(g, WHITE, 0).x, barSlot(g, WHITE, 0).y)).toBe("bar");
     const t = trayY(g, BLACK);
-    expect(hitTest(g, g.xt + g.tw / 2, (t.y0 + t.y1) / 2)).toBe("off");
+    expect(hitTest(g, g.trayX + g.trayWidth / 2, (t.y0 + t.y1) / 2)).toBe("off");
     expect(hitTest(g, 2, 400)).toBeNull();
   });
 
   it("puts White's bar checkers below and Black's above the centre", () => {
-    expect(barSlot(g, WHITE, 0).y).toBeGreaterThan(g.H / 2);
-    expect(barSlot(g, BLACK, 0).y).toBeLessThan(g.H / 2);
+    expect(barSlot(g, WHITE, 0).y).toBeGreaterThan(g.height / 2);
+    expect(barSlot(g, BLACK, 0).y).toBeLessThan(g.height / 2);
   });
 
   it("converts screen to board coordinates in landscape and portrait", () => {
@@ -50,7 +50,7 @@ describe("board geometry", () => {
 });
 
 describe("decideTap", () => {
-  const targets = { "7": [{ sig: "7:6", moves: [{ from: 13, to: 7, die: 6 }] }] };
+  const targets = { "7": [{ signature: "7:6", moves: [{ from: 13, to: 7, die: 6 }] }] };
   const srcs = new Set(["13", "8"]);
 
   it("moves to a marked target", () => {
