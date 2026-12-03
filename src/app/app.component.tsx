@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useShallow } from "zustand/react/shallow";
 import type { Player } from "@/engine/backgammon.types";
-import type { TargetOption } from "@/engine/game.types";
+import type { TargetOption, Targets } from "@/engine/game.types";
 import { BLACK, WHITE } from "@/engine/position.utils";
 import { isComplete, isUntouched, routeGroups, sources, targetsFor } from "@/engine/turn.utils";
 import { Board } from "@/features/board/board.component";
@@ -18,9 +19,10 @@ import {
 } from "@/features/dialogs/simple-dialogs.component";
 import { rollDie } from "@/features/dice/random-die.utils";
 import { useRollAnimation } from "@/features/dice/roll-animation.hook";
-import type { PanelAction } from "@/features/panel/panel-view.utils";
+import { type PanelAction, panelDice, panelView } from "@/features/panel/panel-view.utils";
 import { PlayerPanel } from "@/features/panel/player-panel.component";
 import { usePwaAutoUpdate } from "@/hooks/pwa-update.hook";
+import { useStableCallback } from "@/hooks/stable-callback.hook";
 import { useThemeEffect } from "@/hooks/theme.hook";
 import { useViewport } from "@/hooks/viewport.hook";
 import { useGameStore } from "@/stores/game.store";
@@ -33,14 +35,18 @@ function viewPoint(to: number | "off", persp: Player): string {
   return String(persp === WHITE ? to : 25 - to);
 }
 
+const NO_TARGETS: Targets = {};
+
 /** The game screen: two player rails around the board, plus dialogs. */
 export function App() {
   usePwaAutoUpdate();
   const viewport = useViewport();
   const settings = useSettingsStore();
   const { portrait, layoutKey } = viewport;
-  const history = useHistoryStore();
-  const { game, seqs, maxLen, sel } = useGameStore();
+  const historyEntries = useHistoryStore((s) => s.entries);
+  const { game, seqs, maxLen, sel } = useGameStore(
+    useShallow((s) => ({ game: s.game, seqs: s.seqs, maxLen: s.maxLen, sel: s.sel })),
+  );
   const actions = useGameStore.getState();
   const anim = useRollAnimation(settings.anim);
   const [dialog, setDialog] = useState<DialogState | null>(null);
@@ -74,7 +80,8 @@ export function App() {
     else setDialog({ kind: "askNew" });
   };
 
-  const onPanelAction = (a: PanelAction, p: Player) => {
+  const onPanelAction = useStableCallback((a: PanelAction, p: Player) => {
+    if (anim.animating) return;
     switch (a) {
       case "open": {
         const v = rollDie();
@@ -100,7 +107,8 @@ export function App() {
         startNew();
         break;
     }
-  };
+  });
+  const onMenu = useCallback(() => setDialog({ kind: "menu" }), []);
 
   const chooseAndMove = (opts: TargetOption[]) => {
     const groups = routeGroups(opts);
@@ -122,12 +130,12 @@ export function App() {
     setDialog({ kind: "route", routes });
   };
 
-  const onBoardTap = (r: number | "bar" | "off" | null) => {
+  const onBoardTap = useStableCallback((r: number | "bar" | "off" | null) => {
     if (game.phase !== "moving" || anim.animating || isComplete(game, maxLen)) return;
     const act = decideTap(r, sel, targets, srcs);
     if (act.type === "move") chooseAndMove(act.options);
     else if (act.type === "select") actions.select(act.src);
-  };
+  });
 
   const saveSettings = (data: SettingsData) => {
     useSettingsStore.getState().save(data);
@@ -135,27 +143,32 @@ export function App() {
     setDialog(null);
   };
 
-  const panel = (p: Player) => (
-    <PlayerPanel
-      key={`p${p}`}
-      player={p}
-      game={game}
-      cubeEnabled={settings.cube}
-      flip={settings.flip && p === BLACK}
-      portrait={portrait}
-      animating={anim.animating}
-      frame={anim.frames[p]}
-      onAction={onPanelAction}
-      onMenu={() => setDialog({ kind: "menu" })}
-    />
-  );
+  const panel = (p: Player) => {
+    const dice = panelDice(game, p);
+    return (
+      <PlayerPanel
+        key={`p${p}`}
+        player={p}
+        name={game.names[p]}
+        view={panelView(game, p, settings.cube)}
+        dice={dice}
+        dieCount={isUntouched(game) ? 1 : dice.length}
+        flip={settings.flip && p === BLACK}
+        portrait={portrait}
+        animating={anim.animating}
+        frame={anim.frames[p]}
+        onAction={onPanelAction}
+        onMenu={onMenu}
+      />
+    );
+  };
 
   const board = (
     <Board
       key="board"
       game={game}
       sel={sel}
-      targets={moving ? targets : {}}
+      targets={moving ? targets : NO_TARGETS}
       sources={srcs}
       moving={moving}
       cubeEnabled={settings.cube}
@@ -196,7 +209,7 @@ export function App() {
       )}
       {dialog?.kind === "history" && (
         <HistoryDialog
-          entries={history.entries}
+          entries={historyEntries}
           names={settings.names}
           onAskClear={() => setDialog({ kind: "askClear" })}
           onClose={close}
@@ -205,7 +218,7 @@ export function App() {
       {dialog?.kind === "askClear" && (
         <ConfirmClearDialog
           onClear={() => {
-            history.clear();
+            useHistoryStore.getState().clear();
             setDialog(null);
           }}
           onCancel={() => setDialog({ kind: "history" })}

@@ -58,10 +58,13 @@ body {
 .app.hb {
   flex-direction: column;
 }
+/* Containment keeps a change in one region (board, rail) from invalidating the
+   others, so the e-ink screen only refreshes what actually changed. */
 .bw {
   flex: 1;
   position: relative;
   min-height: 0;
+  contain: strict;
 }
 .board {
   position: absolute;
@@ -75,6 +78,7 @@ body {
   flex: none;
   display: flex;
   background: var(--paper);
+  contain: layout paint;
 }
 .vb .panel {
   width: 94px;
@@ -134,13 +138,16 @@ body {
   justify-content: center;
   align-content: center;
 }
+/* Fixed dice area (room for two stacked 52px dice, or four in a row) so the
+   message and buttons never move when dice appear or disappear. */
 .vb .dice {
-  min-height: 50px;
+  flex: none;
+  height: 106px;
 }
 .hb .dice {
   flex: none;
   flex-wrap: nowrap;
-  min-width: 100px;
+  width: 182px;
 }
 .msg {
   font-size: 13px;

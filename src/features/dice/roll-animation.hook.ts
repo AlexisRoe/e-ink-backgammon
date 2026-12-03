@@ -48,7 +48,8 @@ export interface RollAnimation {
   frames: RollFrames;
   /**
    * Plays a handful of hard-cut frames (no fades) for the players in `who`,
-   * then calls `done`. Without animation `done` runs at once.
+   * then calls `done`. Without animation `done` runs at once. Ignored while
+   * an animation is already running.
    */
   play: (
     who: readonly Player[],
@@ -63,15 +64,18 @@ export function useRollAnimation(enabled: boolean): RollAnimation {
   const [animating, setAnimating] = useState(false);
   const [frames, setFrames] = useState<RollFrames>({});
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const running = useRef(false);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const play = useCallback<RollAnimation["play"]>(
     (who, counts, finals, done) => {
+      if (running.current) return;
       if (!enabled) {
         done();
         return;
       }
+      running.current = true;
       setAnimating(true);
       let f = 0;
       const frame = () => {
@@ -85,6 +89,7 @@ export function useRollAnimation(enabled: boolean): RollAnimation {
         if (f < ROLL_FRAMES) timer.current = setTimeout(frame, ROLL_FRAME_MS);
         else {
           timer.current = setTimeout(() => {
+            running.current = false;
             setAnimating(false);
             setFrames({});
             done();

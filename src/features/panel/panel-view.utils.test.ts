@@ -1,5 +1,5 @@
 import { createGame } from "@/stores/game.store";
-import { panelDice, panelView } from "./panel-view.utils";
+import { panelDice, panelView, samePanelDice, samePanelView } from "./panel-view.utils";
 
 const base = createGame(["Ann", "Bo"], 1);
 
@@ -118,5 +118,35 @@ describe("panelDice", () => {
     };
     expect(panelDice(g, 0).map((d) => d.used)).toEqual([true, true, false, false]);
     expect(panelDice(g, 1)).toEqual([]);
+  });
+});
+
+describe("panel equality", () => {
+  const view = {
+    active: true,
+    message: "Round 2",
+    buttons: [{ action: "roll" as const, label: "Roll", primary: true }],
+  };
+
+  it("compares views by content", () => {
+    expect(samePanelView(view, view)).toBe(true);
+    expect(samePanelView(view, structuredClone(view))).toBe(true);
+    expect(samePanelView(view, { ...view, active: false })).toBe(false);
+    expect(samePanelView(view, { ...view, message: null })).toBe(false);
+    expect(samePanelView(view, { ...view, buttons: [] })).toBe(false);
+    expect(
+      samePanelView(view, {
+        ...view,
+        buttons: [{ action: "roll", label: "Roll", primary: false }],
+      }),
+    ).toBe(false);
+  });
+
+  it("compares dice by content", () => {
+    const d = [{ value: 3, used: false }];
+    expect(samePanelDice(d, d)).toBe(true);
+    expect(samePanelDice(d, [{ value: 3, used: false }])).toBe(true);
+    expect(samePanelDice(d, [{ value: 3, used: true }])).toBe(false);
+    expect(samePanelDice(d, [])).toBe(false);
   });
 });

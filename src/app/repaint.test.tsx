@@ -1,0 +1,127 @@
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { geometry, pointX, slotY } from "@/features/board/board-geometry.utils";
+import { useSettingsStore } from "@/stores/settings.store";
+import { game, loadGame } from "@/test/game.utils";
+import { makePosition } from "@/test/positions.utils";
+import { App } from "./app.component";
+
+// Each action must only touch the DOM nodes that change: on e-ink every
+// changed node becomes a refreshed (flashing) screen region.
+
+const G = geometry(1200, 900);
+
+beforeEach(() => {
+  vi.spyOn(SVGElement.prototype, "getBoundingClientRect").mockReturnValue({
+    left: 0,
+    top: 0,
+    width: 1200,
+    height: 900,
+    x: 0,
+    y: 0,
+    right: 1200,
+    bottom: 900,
+    toJSON: () => ({}),
+  });
+  useSettingsStore.setState({ anim: false, hints: true });
+});
+
+afterEach(() => vi.restoreAllMocks());
+
+const board = () => screen.getByRole("img", { name: "Backgammon board" });
+const panel = (name: RegExp) => screen.getByRole("region", { name });
+
+function tapPoint(i: number, k = 0) {
+  fireEvent.click(board(), { clientX: pointX(G, i), clientY: slotY(G, i, k) });
+}
+
+/** Starts recording every DOM change below `el`. */
+function watch(el: Element) {
+  const obs = new MutationObserver(() => {});
+  obs.observe(el, { subtree: true, childList: true, attributes: true, characterData: true });
+  return {
+    /** Changed nodes (elements, or the parent element of changed text). */
+    nodes(): Element[] {
+      const out = obs
+        .takeRecords()
+        .map((r) => (r.target instanceof Element ? r.target : r.target.parentElement));
+      obs.disconnect();
+      return out.filter((n): n is Element => n !== null);
+    },
+  };
+}
+
+const layerOf = (n: Element) => n.closest("[data-layer]")?.getAttribute("data-layer") ?? "svg";
+
+function startMoving() {
+  const pos = makePosition({ 13: 5, 8: 3, 6: 5, 24: 2, 1: -2, 12: -5, 17: -3, 19: -5 });
+  loadGame({ phase: "moving", turn: 0, turns: 2, dice: [6, 1], pos, turnStart: pos });
+}
+
+describe("minimal repaint", () => {
+  it("selecting a checker only touches the selection layer (hints off)", () => {
+    useSettingsStore.setState({ hints: false });
+    startMoving();
+    render(<App />);
+    const rec = watch(board());
+    tapPoint(13, 4);
+    const nodes = rec.nodes();
+    expect(nodes.length).toBeGreaterThan(0);
+    expect(new Set(nodes.map(layerOf))).toEqual(new Set(["selection"]));
+  });
+
+  it("selecting a checker with hints only adds markers and outlines target points", () => {
+    startMoving();
+    render(<App />);
+    const rec = watch(board());
+    tapPoint(13, 4);
+    for (const n of rec.nodes()) {
+      const layer = layerOf(n);
+      expect(layer === "selection" || (layer === "base" && n.tagName === "path")).toBe(true);
+    }
+  });
+
+  it("keeps the source numbers boxed while a checker is selected", () => {
+    startMoving();
+    render(<App />);
+    const before = document.querySelectorAll("[data-source]").length;
+    expect(before).toBeGreaterThan(0);
+    tapPoint(13, 4);
+    expect(screen.getByTestId("selection")).toBeInTheDocument();
+    expect(document.querySelectorAll("[data-source]")).toHaveLength(before);
+  });
+
+  it("a move leaves the last-move rings and the cube untouched", () => {
+    startMoving();
+    render(<App />);
+    tapPoint(13, 4);
+    const rec = watch(board());
+    tapPoint(7);
+    expect(game().played).toHaveLength(1);
+    const nodes = rec.nodes();
+    expect(nodes.some((n) => layerOf(n) === "checkers")).toBe(true);
+    expect(nodes.some((n) => layerOf(n) === "last")).toBe(false);
+    expect(nodes.some((n) => n.closest("[data-testid='cube']"))).toBe(false);
+  });
+
+  it("a dice roll animation touches neither the board nor the other player's rail", () => {
+    vi.useFakeTimers();
+    useSettingsStore.setState({ anim: true });
+    loadGame({ phase: "preroll", turn: 0, turns: 2 });
+    render(<App />);
+    const onBoard = watch(board());
+    const onBlack = watch(panel(/Black/));
+    const white = panel(/White/);
+    fireEvent.click(within(white).getByRole("button", { name: "Roll" }));
+    act(() => {
+      vi.advanceTimersByTime(700);
+    });
+    expect(game().phase).toBe("preroll");
+    expect(onBoard.nodes()).toEqual([]);
+    expect(onBlack.nodes()).toEqual([]);
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(game().phase).not.toBe("preroll");
+    vi.useRealTimers();
+  });
+});

@@ -1,18 +1,29 @@
+import { memo } from "react";
 import type { Player } from "@/engine/backgammon.types";
-import type { Game } from "@/engine/game.types";
-import { isUntouched } from "@/engine/turn.utils";
 import { Die, dieSize } from "@/features/dice/die.component";
 import type { FrameDie } from "@/features/dice/roll-animation.hook";
 import { Chip, Hourglass, MenuIcon } from "./icons.component";
-import { type PanelAction, panelDice, panelView } from "./panel-view.utils";
+import {
+  type PanelAction,
+  type PanelDie,
+  type PanelView,
+  samePanelDice,
+  samePanelView,
+} from "./panel-view.utils";
 
 interface PlayerPanelProps {
   player: Player;
-  game: Game;
-  cubeEnabled: boolean;
+  name: string;
+  /** Message, buttons and state from `panelView`. */
+  view: PanelView;
+  /** Dice from `panelDice`. */
+  dice: readonly PanelDie[];
+  /** Number of dice the die size is chosen for. */
+  dieCount: number;
   /** Turn the panel upside down (face-to-face play). */
   flip: boolean;
   portrait: boolean;
+  /** A roll animation runs: buttons ignore taps but look unchanged (no extra e-ink refresh). */
   animating: boolean;
   /** Dice of the running roll animation for this player, if any. */
   frame: FrameDie[] | undefined;
@@ -20,11 +31,12 @@ interface PlayerPanelProps {
   onMenu: () => void;
 }
 
-/** Player rail: name, dice, message or hourglass, and the buttons of the current phase. */
-export function PlayerPanel({
+function PlayerPanelView({
   player,
-  game,
-  cubeEnabled,
+  name,
+  view,
+  dice,
+  dieCount,
   flip,
   portrait,
   animating,
@@ -32,20 +44,18 @@ export function PlayerPanel({
   onAction,
   onMenu,
 }: PlayerPanelProps) {
-  const view = panelView(game, player, cubeEnabled);
-  const dice = panelDice(game, player);
   const cls = ["panel", view.active ? "on" : "", flip ? "flip" : ""].filter(Boolean).join(" ");
   return (
     <section
       className={cls}
-      aria-label={`${game.names[player]} (${player === 0 ? "White" : "Black"})`}
+      aria-label={`${name} (${player === 0 ? "White" : "Black"})`}
       data-player={player}
     >
       <div className="pin">
         <div className="who">
           <div className="nm">
             <Chip player={player} />
-            <span>{game.names[player]}</span>
+            <span>{name}</span>
           </div>
         </div>
         <div className="dice">
@@ -66,7 +76,7 @@ export function PlayerPanel({
                   // biome-ignore lint/suspicious/noArrayIndexKey: dice positions are fixed
                   key={i}
                   value={d.value}
-                  size={dieSize(isUntouched(game) ? 1 : dice.length, portrait)}
+                  size={dieSize(dieCount, portrait)}
                   used={d.used}
                 />
               ))}
@@ -89,7 +99,7 @@ export function PlayerPanel({
               key={b.action}
               type="button"
               className={b.primary ? "pri" : undefined}
-              disabled={animating}
+              aria-disabled={animating || undefined}
               onClick={() => onAction(b.action, player)}
             >
               {b.label}
@@ -103,3 +113,24 @@ export function PlayerPanel({
     </section>
   );
 }
+
+/**
+ * Player rail: name, dice, message or hourglass, and the buttons of the current
+ * phase. Re-renders only when its own content changes, so the other player's
+ * rail is never touched.
+ */
+export const PlayerPanel = memo(
+  PlayerPanelView,
+  (a, b) =>
+    a.player === b.player &&
+    a.name === b.name &&
+    a.dieCount === b.dieCount &&
+    a.flip === b.flip &&
+    a.portrait === b.portrait &&
+    a.animating === b.animating &&
+    a.frame === b.frame &&
+    a.onAction === b.onAction &&
+    a.onMenu === b.onMenu &&
+    samePanelView(a.view, b.view) &&
+    samePanelDice(a.dice, b.dice),
+);
