@@ -2,7 +2,9 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Detailed release documents are in [docs/releases](docs/releases) and published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
 
-## [Unreleased]
+## [1.2.0] – 2026-12-03
+
+A new start of the game: each player rolls their own opening die, and the winner rolls again for the first move. Fairer dice. Release document: [docs/releases/v1.2.0.md](docs/releases/v1.2.0.md).
 
 ### Changed
 - **Opening roll per player:** each player rolls their own die from their own panel, with its own roll animation. Both results stay visible, the losing die is crossed out, and the winner rolls both dice again for the first move. Ties re-roll. Doubling is possible from the second turn on.
@@ -65,5 +67,8 @@ First release: the e-ink prototype as an installable, offline-first PWA. Release
 - Self-hosted font instead of Google Fonts; no third-party origins.
 - Hardened development setup: exact dependency pins, `ignore-scripts`, `npm audit` and signature checks, SHA-pinned GitHub Actions, CodeQL, dependency review, gitleaks and Dependabot.
 
+[1.2.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.2.0
+[1.1.2]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.1.2
+[1.1.1]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.1.1
 [1.1.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.1.0
 [1.0.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.0.0
