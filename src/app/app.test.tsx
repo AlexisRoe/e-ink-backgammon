@@ -200,6 +200,18 @@ describe("App", () => {
     expect(game().phase).toBe("opening");
   });
 
+  it("keeps the history when clearing is cancelled", () => {
+    loadGame({ phase: "preroll", turn: 0, turns: 2 });
+    render(<App />);
+    fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "White resigns" }));
+    fireEvent.click(screen.getByRole("button", { name: "History" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear history" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("dialog", { name: "Game history" })).toBeInTheDocument();
+    expect(useHistoryStore.getState().entries).toHaveLength(1);
+  });
+
   it("animates the roll with hard cuts and ignores button taps meanwhile", () => {
     vi.useFakeTimers();
     useSettingsStore.setState({ anim: true });
