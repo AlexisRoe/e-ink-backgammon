@@ -8,7 +8,8 @@ Maintenance release without visible changes to the game. Release document: [docs
 
 ### Changed
 - **Readable code:** descriptive names, documentation on every type and function, and a clearer structure. Components only render; the game-screen logic and the board layout moved into hooks, calculations into tested utils (ADR 0016). Saved games, settings and history load unchanged.
-- **More tests:** snapshot tests guard the board drawing, and new unit tests cover the moved helpers.
+- **No magic numbers:** game rules (board size, checkers, dice, cube, result levels), theme colours and drawing sizes are named, documented constants instead of bare numbers and strings.
+- **More tests:** snapshot tests guard the drawing of the board, the dice and the panel icons, and new unit tests cover the moved helpers.
 
 ## [1.2.1] – 2026-12-03
 
