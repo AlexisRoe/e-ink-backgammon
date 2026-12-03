@@ -37,8 +37,7 @@ export function App() {
   usePwaAutoUpdate();
   const viewport = useViewport();
   const settings = useSettingsStore();
-  const portrait = viewport.portrait && !settings.landscape;
-  const { layoutKey } = viewport;
+  const { portrait, layoutKey } = viewport;
   const history = useHistoryStore();
   const { game, seqs, maxLen, sel } = useGameStore();
   const actions = useGameStore.getState();

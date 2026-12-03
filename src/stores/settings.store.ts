@@ -25,8 +25,6 @@ export interface SettingsData {
   hints: boolean;
   /** Bear off only with the exact number (applies to new games). */
   exactBearOff: boolean;
-  /** Always use the landscape layout, even on a portrait screen. */
-  landscape: boolean;
 }
 
 /** Default settings for a new installation. */
@@ -39,7 +37,6 @@ export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
   theme: "light",
   hints: true,
   exactBearOff: false,
-  landscape: false,
 };
 
 /** Default name per player, used when a name is left empty. */
@@ -64,7 +61,6 @@ export function sanitizeSettings(v: unknown): SettingsData {
     theme: s.theme === "dark" ? "dark" : "light",
     hints: bool(s.hints, DEFAULT_SETTINGS.hints),
     exactBearOff: bool(s.exactBearOff, DEFAULT_SETTINGS.exactBearOff),
-    landscape: bool(s.landscape, DEFAULT_SETTINGS.landscape),
   };
 }
 
