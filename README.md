@@ -14,6 +14,7 @@ Backgammon for two players on one tablet, designed for e-ink displays. The board
 
 - [E-ink Backgammon](#e-ink-backgammon)
   - [Contents](#contents)
+  - [Why this app](#why-this-app)
   - [Security by Design](#security-by-design)
   - [Features](#features)
   - [How to play](#how-to-play)
@@ -24,6 +25,10 @@ Backgammon for two players on one tablet, designed for e-ink displays. The board
   - [Release and deployment](#release-and-deployment)
   - [Further documentation](#further-documentation)
   - [License](#license)
+
+## Why this app
+
+I play backgammon with my partner on a wooden board. That is inconvenient when travelling, especially on planes or in cars. Travel boards exist, but they are small and take extra space in the luggage. I already read books on an e-ink tablet, so I wanted to play backgammon on it too: one device, two players, no extra board.
 
 ## Security by Design
 
