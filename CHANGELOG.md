@@ -2,6 +2,13 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Detailed release documents are in [docs/releases](docs/releases) and published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
 
+## [1.3.0] – 2026-12-04
+
+The installed app opens in landscape. Release document: [docs/releases/v1.3.0.md](docs/releases/v1.3.0.md).
+
+### Changed
+- **Landscape only when installed:** the installed app opens in landscape and stays there, however the tablet is held, so the rotation lock is no longer needed. In a plain browser tab the layout still follows the screen (ADR 0017).
+
 ## [1.2.2] – 2026-12-03
 
 Maintenance release without visible changes to the game. Release document: [docs/releases/v1.2.2.md](docs/releases/v1.2.2.md).
@@ -85,6 +92,7 @@ First release: the e-ink prototype as an installable, offline-first PWA. Release
 - Self-hosted font instead of Google Fonts; no third-party origins.
 - Hardened development setup: exact dependency pins, `ignore-scripts`, `npm audit` and signature checks, SHA-pinned GitHub Actions, CodeQL, dependency review, gitleaks and Dependabot.
 
+[1.3.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.3.0
 [1.2.2]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.2.2
 [1.2.1]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.2.1
 [1.2.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.2.0
