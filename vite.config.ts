@@ -50,7 +50,7 @@ export default defineConfig({
         start_url: "/",
         scope: "/",
         display: "standalone",
-        orientation: "any",
+        orientation: "landscape",
         background_color: "#ffffff",
         theme_color: "#ffffff",
         icons: [

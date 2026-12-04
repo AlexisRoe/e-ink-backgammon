@@ -67,7 +67,7 @@ interface CheckboxProps {
 /** A labelled checkbox. */
 function Checkbox({ label, checked, onChange }: CheckboxProps) {
   return (
-    <label>
+    <label className="check">
       <input
         type="checkbox"
         checked={checked}
@@ -160,7 +160,7 @@ export function SettingsDialog({
             "Bear off only with the exact number (applies from the next game)",
           )}
         </section>
-        <section className="stack" aria-labelledby="set-display">
+        <section aria-labelledby="set-display">
           <h3 id="set-display">Board and display</h3>
           <fieldset className="theme">
             <legend>Theme</legend>
@@ -185,7 +185,7 @@ export function SettingsDialog({
               Dark
             </label>
           </fieldset>
-          <div className="end">
+          <div className="toggles">
             {toggle("hints", "Show possible moves of a selected checker")}
             {toggle("anim", "Dice roll animation")}
             {toggle("flip", "Turn Black’s panel upside down (face-to-face play)")}

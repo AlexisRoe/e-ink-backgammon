@@ -1,6 +1,6 @@
 # 0013. Remove the forced landscape setting
 
-Date: 2026-12-03 · Status: accepted · Supersedes the forced-landscape part of [ADR 0011](0011-optional-hints-and-exact-bear-off.md)
+Date: 2026-12-03 · Status: accepted · Supersedes the forced-landscape part of [ADR 0011](0011-optional-hints-and-exact-bear-off.md) · Refined by [ADR 0017](0017-landscape-only-pwa.md)
 
 ## Context
 Version 1.1.0 added the setting “Always use the landscape layout” (`landscape`). It only overrode the detected window orientation without rotating the screen, and on the device it did not work as expected.
