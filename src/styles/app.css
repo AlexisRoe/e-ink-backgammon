@@ -308,6 +308,10 @@ button.sm {
   color: var(--ink);
   flex: 1;
 }
+.box label.check {
+  align-items: flex-start;
+  line-height: 26px;
+}
 .box input[type="checkbox"],
 .box input[type="radio"] {
   width: 26px;
@@ -343,10 +347,27 @@ button.sm {
 .cols {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(7, auto);
   gap: 0 32px;
 }
 .cols h3:first-child {
   margin-top: 0;
+}
+/* Both settings columns share the seven rows of .cols, so the checkboxes line up row by row. */
+.cols > section {
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-rows: subgrid;
+  align-items: start;
+}
+.cols .theme {
+  grid-row: span 2;
+}
+.cols .toggles {
+  grid-row: -4 / -1;
+  display: grid;
+  grid-template-rows: subgrid;
+  align-items: start;
 }
 .about {
   margin: 18px 0 0;
@@ -358,8 +379,10 @@ button.sm {
   font-size: 14px;
 }
 @media (max-width: 640px) {
-  .cols {
-    grid-template-columns: 1fr;
+  .cols,
+  .cols > section,
+  .cols .toggles {
+    display: block;
   }
   .about {
     grid-template-columns: auto 1fr;
@@ -397,11 +420,4 @@ th.n {
 }
 .box fieldset.theme {
   margin-bottom: 20px;
-}
-.cols .stack {
-  display: flex;
-  flex-direction: column;
-}
-.cols .stack .end {
-  margin-top: auto;
 }

@@ -9,6 +9,9 @@ The installed app opens in landscape. Release document: [docs/releases/v1.3.0.md
 ### Changed
 - **Landscape only when installed:** the installed app opens in landscape and stays there, however the tablet is held, so the rotation lock is no longer needed. In a plain browser tab the layout still follows the screen (ADR 0017).
 
+### Fixed
+- **Settings dialog:** the checkboxes in the two columns line up row by row, also when a label wraps onto a second line.
+
 ## [1.2.2] – 2026-12-03
 
 Maintenance release without visible changes to the game. Release document: [docs/releases/v1.2.2.md](docs/releases/v1.2.2.md).
