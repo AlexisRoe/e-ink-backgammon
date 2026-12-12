@@ -252,6 +252,65 @@ export function trayY(geo: Geometry, player: Player): { y0: number; y1: number }
     : { y0: geo.margin, y1: geo.height / 2 - cubeSpace };
 }
 
+/** Vertical direction from the edge of point `point` towards the middle of the board: 1 down, -1 up. */
+export function towardsMiddle(point: number): number {
+  return point >= FIRST_TOP_POINT ? 1 : -1;
+}
+
+/** Centre of the bar slot where a checker of `player` lands when it is hit. */
+export function hitBarSlot(geo: Geometry, position: Position, player: Player): BoardPoint {
+  return barSlot(geo, player, Math.min(position.bar[player], MAX_BAR_STACK - 1));
+}
+
+/** Size of a tooltip box and its pointer. */
+export interface TooltipShape {
+  /** Box width across the pointer's direction. */
+  width: number;
+  /** Box height along the pointer's direction. */
+  height: number;
+  /** Corner radius of the box. */
+  corner: number;
+  /** Length of the pointer from the box edge to its tip. */
+  pointerLength: number;
+  /** Half the width of the pointer where it meets the box. */
+  pointerHalfWidth: number;
+}
+
+/**
+ * SVG path of a rounded tooltip box whose pointer tip touches (`x`, `tipY`).
+ * `direction` is 1 for a box below the tip and -1 for a box above it.
+ */
+export function tooltipPath(
+  x: number,
+  tipY: number,
+  direction: number,
+  shape: TooltipShape,
+): string {
+  const { width, height, corner, pointerLength, pointerHalfWidth } = shape;
+  const near = tipY + direction * pointerLength;
+  const far = near + direction * height;
+  const left = x - width / 2;
+  const right = x + width / 2;
+  const nearInset = near + direction * corner;
+  const farInset = far - direction * corner;
+  const round = roundToTenth;
+
+  return [
+    `M${round(x)} ${round(tipY)}`,
+    `L${round(x + pointerHalfWidth)} ${round(near)}`,
+    `H${round(right - corner)}`,
+    `Q${round(right)} ${round(near)} ${round(right)} ${round(nearInset)}`,
+    `V${round(farInset)}`,
+    `Q${round(right)} ${round(far)} ${round(right - corner)} ${round(far)}`,
+    `H${round(left + corner)}`,
+    `Q${round(left)} ${round(far)} ${round(left)} ${round(farInset)}`,
+    `V${round(nearInset)}`,
+    `Q${round(left)} ${round(near)} ${round(left + corner)} ${round(near)}`,
+    `H${round(x - pointerHalfWidth)}`,
+    "Z",
+  ].join("");
+}
+
 /** Centre of the topmost drawn checker at `location` (a point or the bar of `player`). */
 export function topCheckerCentre(
   geo: Geometry,

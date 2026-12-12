@@ -1,16 +1,19 @@
 import { memo } from "react";
 import type { Move, MoveFrom, Player, Position } from "@/engine/backgammon.types";
 import type { TargetOption, Targets } from "@/engine/game.types";
+import { opponent } from "@/engine/position.utils";
 import { INK, PAPER } from "@/styles/theme.constants";
 import {
   type Geometry,
+  hitBarSlot,
   MAX_POINT_STACK,
   pointX,
-  readerDown,
   roundToTenth,
   slotY,
   targetCentre,
+  tooltipPath,
   topCheckerCentre,
+  towardsMiddle,
 } from "./board-geometry.utils";
 import { sameMoves, samePosition } from "./board-memo.utils";
 import { targetLabel } from "./board-tap.utils";
@@ -67,20 +70,65 @@ const SHORT_LABEL_MAX_LENGTH = 1;
 /** Longest label drawn at {@link LABEL_SIZE_MEDIUM}. */
 const MEDIUM_LABEL_MAX_LENGTH = 3;
 
-/** Text of the second marker line when a route hits a blot. */
+/** Text of the tooltip above a marker whose route hits a blot. */
 const HIT_TEXT = "HIT";
 
-/** Upward shift of the dice label when "HIT" is shown below it, relative to the marker radius. */
-const HIT_LABEL_OFFSET = 0.22;
-
-/** Dice label font size when "HIT" is shown, relative to its normal size. */
+/** Dice label font size on a hit marker, relative to its normal size, to keep clear of the ticks. */
 const HIT_LABEL_SCALE = 0.85;
 
-/** Downward shift of the "HIT" line, relative to the marker radius. */
-const HIT_TEXT_OFFSET = 0.42;
+/** Length of each crosshair tick on a hit marker, measured inward from its edge. */
+const CROSSHAIR_TICK_LENGTH = 10;
 
-/** Font size of the "HIT" line, relative to the marker radius. */
-const HIT_TEXT_SIZE = 0.32;
+/** Line width of the crosshair ticks. */
+const CROSSHAIR_TICK_STROKE = 4;
+
+/** Angles in degrees of the four crosshair ticks. */
+const CROSSHAIR_TICK_ANGLES = [0, 90, 180, 270] as const;
+
+/** Degrees in a half turn, to convert the tick angles to radians. */
+const DEGREES_PER_HALF_TURN = 180;
+
+/** Font size of the "HIT" tooltip text, relative to the checker radius. */
+const HIT_TOOLTIP_TEXT_SIZE = 0.42;
+
+/** Long side of the "HIT" tooltip box, relative to the checker radius. */
+const HIT_TOOLTIP_LONG_SIDE = 1.5;
+
+/** Short side of the "HIT" tooltip box, relative to the checker radius. */
+const HIT_TOOLTIP_SHORT_SIDE = 0.66;
+
+/** Corner radius of the "HIT" tooltip box. */
+const HIT_TOOLTIP_CORNER = 8;
+
+/** Length of the tooltip's pointer towards the marker. */
+const HIT_TOOLTIP_POINTER_LENGTH = 11;
+
+/** Half the width of the tooltip's pointer where it meets the box. */
+const HIT_TOOLTIP_POINTER_HALF_WIDTH = 10;
+
+/** Gap between the marker's edge and the tip of the tooltip's pointer. */
+const HIT_TOOLTIP_GAP = 3;
+
+/** Line width of the tooltip outline, which rounds its corners. */
+const HIT_TOOLTIP_STROKE = 2;
+
+/** Space kept between the dotted bar stone and the size of a real checker. */
+const BAR_GHOST_INSET = 2;
+
+/** Line width of the dotted edge of the stone shown on the bar. */
+const BAR_GHOST_EDGE_STROKE = 4;
+
+/** Dot pattern (dot, gap) of the bar stone's edge; round caps turn the dots into circles. */
+const BAR_GHOST_EDGE_DOTS = "0.1 9";
+
+/** Radius of the bar stone's dotted inner ring, as a share of the checker radius. */
+const BAR_GHOST_INNER_SHARE = 0.62;
+
+/** Line width of the bar stone's dotted inner ring. */
+const BAR_GHOST_INNER_STROKE = 2;
+
+/** Dot pattern (dot, gap) of the bar stone's inner ring. */
+const BAR_GHOST_INNER_DOTS = "0.1 7";
 
 /** Props of {@link LastMovesLayer}. */
 interface LastMovesLayerProps {
@@ -168,7 +216,121 @@ interface TargetMarkerProps
   options: readonly TargetOption[];
 }
 
-/** Round marker on a reachable target, labelled with the dice used and "HIT" when a route hits. */
+/** Crosshair: four short ticks pointing inward from the edge of a circle at (`x`, `y`). */
+function CrosshairTicks({ x, y, radius }: { x: number; y: number; radius: number }) {
+  return (
+    <>
+      {CROSSHAIR_TICK_ANGLES.map((angle) => {
+        const radians = (angle * Math.PI) / DEGREES_PER_HALF_TURN;
+        const cos = Math.cos(radians);
+        const sin = Math.sin(radians);
+        const inner = radius - CROSSHAIR_TICK_LENGTH;
+
+        return (
+          <line
+            key={angle}
+            x1={roundToTenth(x + cos * inner)}
+            y1={roundToTenth(y + sin * inner)}
+            x2={roundToTenth(x + cos * radius)}
+            y2={roundToTenth(y + sin * radius)}
+            stroke={INK}
+            strokeWidth={CROSSHAIR_TICK_STROKE}
+            strokeLinecap="round"
+          />
+        );
+      })}
+    </>
+  );
+}
+
+/** Black "HIT" tooltip on the board-middle side of the hit marker on `point`, pointing at it. */
+function HitTooltip({
+  geo,
+  point,
+  x,
+  y,
+  portrait,
+  flipped,
+}: Pick<SelectionLayerProps, "geo" | "portrait" | "flipped"> & {
+  point: number;
+  x: number;
+  y: number;
+}) {
+  const direction = towardsMiddle(point);
+  const longSide = geo.checkerRadius * HIT_TOOLTIP_LONG_SIDE;
+  const shortSide = geo.checkerRadius * HIT_TOOLTIP_SHORT_SIDE;
+  // In portrait the board is turned, so the box is turned too to stay wide for the reader.
+  const width = portrait ? shortSide : longSide;
+  const height = portrait ? longSide : shortSide;
+  const tipY = y + direction * (geo.checkerRadius + HIT_TOOLTIP_GAP);
+  const textY = tipY + direction * (HIT_TOOLTIP_POINTER_LENGTH + height / 2);
+
+  const path = tooltipPath(x, tipY, direction, {
+    width,
+    height,
+    corner: HIT_TOOLTIP_CORNER,
+    pointerLength: HIT_TOOLTIP_POINTER_LENGTH,
+    pointerHalfWidth: HIT_TOOLTIP_POINTER_HALF_WIDTH,
+  });
+
+  return (
+    <g data-hit-tooltip={point}>
+      <path
+        d={path}
+        fill={INK}
+        stroke={INK}
+        strokeWidth={HIT_TOOLTIP_STROKE}
+        strokeLinejoin="round"
+      />
+      <SvgText
+        x={x}
+        y={textY}
+        size={geo.checkerRadius * HIT_TOOLTIP_TEXT_SIZE}
+        fill={PAPER}
+        portrait={portrait}
+        flipped={flipped}
+      >
+        {HIT_TEXT}
+      </SvgText>
+    </g>
+  );
+}
+
+/** Dotted stone on the bar where the opponent's checker would land when hit. */
+function BarGhost({ geo, pos, player }: { geo: Geometry; pos: Position; player: Player }) {
+  const { x, y } = hitBarSlot(geo, pos, player);
+
+  return (
+    <g data-bar-ghost={player}>
+      <circle
+        cx={roundToTenth(x)}
+        cy={roundToTenth(y)}
+        r={roundToTenth(geo.checkerRadius - BAR_GHOST_INSET)}
+        fill={PAPER}
+        stroke={INK}
+        strokeWidth={BAR_GHOST_EDGE_STROKE}
+        strokeDasharray={BAR_GHOST_EDGE_DOTS}
+        strokeLinecap="round"
+      />
+      <circle
+        cx={roundToTenth(x)}
+        cy={roundToTenth(y)}
+        r={roundToTenth(geo.checkerRadius * BAR_GHOST_INNER_SHARE)}
+        fill="none"
+        stroke={INK}
+        strokeWidth={BAR_GHOST_INNER_STROKE}
+        strokeDasharray={BAR_GHOST_INNER_DOTS}
+        strokeLinecap="round"
+      />
+    </g>
+  );
+}
+
+/**
+ * Round marker on a reachable target, labelled with the dice used. When the
+ * move hits a blot, the marker becomes a crosshair with a "HIT" tooltip and a
+ * dotted stone shows where the blot goes on the bar.
+ */
 function TargetMarker({
   geo,
   pos,
@@ -188,7 +350,10 @@ function TargetMarker({
     first.moves.map((move) => move.die),
   );
 
-  const hits = options.some((option) => option.moves[option.moves.length - 1]?.hit);
+  const hits =
+    targetKey !== OFF_TARGET &&
+    options.some((option) => option.moves[option.moves.length - 1]?.hit);
+
   const { x, y } = targetCentre(geo, pos, turn, targetKey);
 
   const radius = Math.min(
@@ -204,26 +369,9 @@ function TargetMarker({
         ? LABEL_SIZE_MEDIUM
         : LABEL_SIZE_LONG);
 
-  /** One centred line of marker text, shifted `down` marker radii as the reader sees it. */
-  const line = (down: number, text: string, size: number) => {
-    const offset = readerDown(portrait, flipped, radius * down);
-
-    return (
-      <SvgText
-        x={x + offset.x}
-        y={y + offset.y}
-        size={size}
-        fill={INK}
-        portrait={portrait}
-        flipped={flipped}
-      >
-        {text}
-      </SvgText>
-    );
-  };
-
   return (
     <g data-target={targetKey}>
+      {hits && <BarGhost geo={geo} pos={pos} player={opponent(turn)} />}
       <circle
         cx={roundToTenth(x)}
         cy={roundToTenth(y)}
@@ -232,22 +380,38 @@ function TargetMarker({
         stroke={INK}
         strokeWidth={MARKER_OUTLINE_STROKE}
       />
-      <circle
-        cx={roundToTenth(x)}
-        cy={roundToTenth(y)}
-        r={roundToTenth(radius - MARKER_INNER_RING_INSET)}
-        fill="none"
-        stroke={INK}
-        strokeWidth={MARKER_INNER_RING_STROKE}
-        strokeDasharray={MARKER_INNER_RING_DASH}
-      />
       {hits ? (
-        <>
-          {line(-HIT_LABEL_OFFSET, label, fontSize * HIT_LABEL_SCALE)}
-          {line(HIT_TEXT_OFFSET, HIT_TEXT, radius * HIT_TEXT_SIZE)}
-        </>
+        <CrosshairTicks x={x} y={y} radius={radius} />
       ) : (
-        line(0, label, fontSize)
+        <circle
+          cx={roundToTenth(x)}
+          cy={roundToTenth(y)}
+          r={roundToTenth(radius - MARKER_INNER_RING_INSET)}
+          fill="none"
+          stroke={INK}
+          strokeWidth={MARKER_INNER_RING_STROKE}
+          strokeDasharray={MARKER_INNER_RING_DASH}
+        />
+      )}
+      <SvgText
+        x={x}
+        y={y}
+        size={hits ? fontSize * HIT_LABEL_SCALE : fontSize}
+        fill={INK}
+        portrait={portrait}
+        flipped={flipped}
+      >
+        {label}
+      </SvgText>
+      {hits && (
+        <HitTooltip
+          geo={geo}
+          point={Number(targetKey)}
+          x={x}
+          y={y}
+          portrait={portrait}
+          flipped={flipped}
+        />
       )}
     </g>
   );
