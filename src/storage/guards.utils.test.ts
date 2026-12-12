@@ -11,6 +11,8 @@ describe("guards", () => {
     expect(isGame({ ...game, dice: [7] })).toBe(false);
     expect(isGame({ ...game, phase: "moving" })).toBe(false);
     expect(isGame({ ...game, phase: "over" })).toBe(false);
+    expect(isGame({ ...game, phase: "nomove" })).toBe(false);
+    expect(isGame({ ...game, phase: "nomove", dice: [6, 5] })).toBe(true);
     expect(isGame(null)).toBe(false);
   });
 

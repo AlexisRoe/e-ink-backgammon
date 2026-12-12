@@ -4,7 +4,7 @@ import type { Game } from "@/engine/game.types";
 import { actor, canDouble, isUntouched } from "@/engine/turn.utils";
 
 /** A button in a player panel. */
-export type PanelAction = "open" | "roll" | "double" | "take" | "drop" | "new";
+export type PanelAction = "open" | "roll" | "double" | "take" | "drop" | "handOver" | "new";
 
 /** Button shown in a panel. */
 export interface PanelButton {
@@ -100,6 +100,16 @@ function movingContent(game: Game, player: Player): PanelContent {
   return { message: game.pos.bar[player] ? "Enter from the bar" : "Tap a checker", buttons: [] };
 }
 
+/** No legal move: the roller sees the countdown and may hand over at once; the other waits. */
+function noMoveContent(game: Game, player: Player, countdown: number): PanelContent {
+  if (player !== game.turn) return { message: null, buttons: [] };
+
+  return {
+    message: `No move possible · ${countdown}`,
+    buttons: [{ action: "handOver", label: "Hand over", primary: true }],
+  };
+}
+
 /** Game over: result per player and a "New game" button. */
 function overContent(game: Game, player: Player): PanelContent {
   const points = game.result?.points ?? 0;
@@ -110,8 +120,16 @@ function overContent(game: Game, player: Player): PanelContent {
   };
 }
 
-/** Message, buttons and state of `player`'s panel. */
-export function panelView(game: Game, player: Player, cubeEnabled: boolean): PanelView {
+/**
+ * Message, buttons and state of `player`'s panel. `countdown` is the number of
+ * seconds left before a roll without legal moves passes the turn.
+ */
+export function panelView(
+  game: Game,
+  player: Player,
+  cubeEnabled: boolean,
+  countdown = 0,
+): PanelView {
   switch (game.phase) {
     case "opening":
       return { active: mayRollOpening(game, player), ...openingContent(game, player) };
@@ -124,6 +142,8 @@ export function panelView(game: Game, player: Player, cubeEnabled: boolean): Pan
       return { active: actor(game) === player, ...offerContent(game, player) };
     case "moving":
       return { active: actor(game) === player, ...movingContent(game, player) };
+    case "nomove":
+      return { active: actor(game) === player, ...noMoveContent(game, player, countdown) };
     case "over":
       return { active: false, ...overContent(game, player) };
   }

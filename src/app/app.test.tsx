@@ -150,6 +150,32 @@ describe("App", () => {
     useSettingsStore.setState({ flip: false });
   });
 
+  it("keeps a roll without moves visible and passes the turn when the countdown ends", () => {
+    vi.useFakeTimers();
+    const pos = makePosition({ 1: 14, 19: -2, 20: -2, 21: -2, 22: -2, 23: -2, 24: -2 }, [1, 0]);
+    loadGame({ phase: "preroll", turn: 0, turns: 2, pos });
+    mockRolls(6, 5);
+    render(<App />);
+    fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Roll" }));
+    expect(within(panel(/White/)).getByText("No move possible · 3")).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(1000));
+    expect(within(panel(/White/)).getByText("No move possible · 2")).toBeInTheDocument();
+    expect(game().phase).toBe("nomove");
+    act(() => vi.advanceTimersByTime(2000));
+    expect(game().phase).toBe("preroll");
+    expect(game().turn).toBe(1);
+    vi.useRealTimers();
+  });
+
+  it("hands over at once from the no-move panel", () => {
+    const pos = makePosition({ 1: 14, 19: -2, 20: -2, 21: -2, 22: -2, 23: -2, 24: -2 }, [1, 0]);
+    loadGame({ phase: "nomove", turn: 0, turns: 2, dice: [6, 5], pos, turnStart: pos });
+    render(<App />);
+    fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Hand over" }));
+    expect(game().turn).toBe(1);
+    expect(screen.getByText("White rolled 6-5: no move · Round 2")).toBeInTheDocument();
+  });
+
   it("doubles and takes via the panels", () => {
     loadGame({ phase: "preroll", turn: 0, turns: 2 });
     render(<App />);

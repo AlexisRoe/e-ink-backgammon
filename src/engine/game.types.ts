@@ -4,8 +4,11 @@ import type { Move, Player, Position, ResultLevel } from "./backgammon.types";
 /** Re-exported so game code needs only this module. */
 export type { ResultLevel };
 
-/** Phase of a game. */
-export type Phase = "opening" | "preroll" | "offer" | "moving" | "over";
+/**
+ * Phase of a game. `nomove` keeps a roll without legal moves on screen until
+ * the roller hands over (or the countdown runs out).
+ */
+export type Phase = "opening" | "preroll" | "offer" | "moving" | "nomove" | "over";
 
 /** How a game ended. */
 export type FinishHow = "borne off" | "resigned" | "double declined";

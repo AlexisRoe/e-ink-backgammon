@@ -49,6 +49,8 @@ interface GameActions {
   applyRoll: (firstDie: number, secondDie: number) => void;
   /** Selects a checker location, or clears the selection with null. */
   select: (src: MoveFrom | null) => void;
+  /** Passes the turn after a roll without legal moves. */
+  handOver: () => void;
   /** Plays moves for the player on turn; ends the turn when all playable dice are used. */
   doMoves: (moves: readonly Move[]) => void;
   /** The player on turn offers a double. */
@@ -190,7 +192,10 @@ function finish(draft: Draft, winner: Player, level: ResultLevel, how: FinishHow
   recordInHistory(game, true);
 }
 
-/** Starts the move phase after a roll; ends the turn at once when no move is possible. */
+/**
+ * Starts the move phase after a roll. Without a legal move the roll stays on
+ * screen in the `nomove` phase until the roller hands over.
+ */
 function startMoving(draft: Draft): void {
   const { game } = draft;
   game.phase = "moving";
@@ -200,7 +205,7 @@ function startMoving(draft: Draft): void {
   prepareTurn(draft);
 
   if (draft.maxLen === 0) {
-    endTurn(draft, `${game.names[game.turn]} rolled ${rollText(game.dice)}: no move`);
+    game.phase = "nomove";
 
     return;
   }
@@ -339,6 +344,15 @@ export const useGameStore = create<GameState>()((set, get) => {
       }),
 
     select: (src) => set({ selected: src }),
+
+    handOver: () =>
+      update((draft) => {
+        const { game } = draft;
+
+        if (game.phase === "nomove") {
+          endTurn(draft, `${game.names[game.turn]} rolled ${rollText(game.dice)}: no move`);
+        }
+      }),
 
     doMoves: (moves) =>
       update((draft) => {

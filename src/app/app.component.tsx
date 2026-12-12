@@ -44,7 +44,7 @@ export function App() {
         key={`p${player}`}
         player={player}
         name={game.names[player]}
-        view={panelView(game, player, settings.cube)}
+        view={panelView(game, player, settings.cube, controller.countdown)}
         dice={dice}
         dieCount={isUntouched(game) ? OPENING_DICE_COUNT : dice.length}
         flip={settings.flip && player === BLACK}
