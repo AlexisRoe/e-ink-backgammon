@@ -2,6 +2,7 @@ import { HOME_BOARD_POINTS, NO_PLAYER, POINT_COUNT } from "@/engine/backgammon.c
 import type { MoveFrom, Player, Position } from "@/engine/backgammon.types";
 import type { Cube } from "@/engine/game.types";
 import { SIGN, WHITE } from "@/engine/position.utils";
+import { FACE_TO_FACE_ROTATION, PORTRAIT_LABEL_ROTATION } from "./board-style.constants";
 
 /** Board geometry in viewBox units (the board is always laid out landscape). */
 export interface Geometry {
@@ -362,4 +363,28 @@ export function clientToBoard(
   const viewBoxY = (clientY - originY) / scale;
 
   return portrait ? { x: viewBoxY, y: geo.height - viewBoxX } : { x: viewBoxX, y: viewBoxY };
+}
+
+/**
+ * Rotation in degrees of a board label: upright on the board turned for
+ * portrait, and turned towards Black when `flipped` (face-to-face play).
+ */
+export function labelRotation(portrait: boolean, flipped: boolean): number {
+  return (portrait ? PORTRAIT_LABEL_ROTATION : 0) + (flipped ? FACE_TO_FACE_ROTATION : 0);
+}
+
+/** Degrees in a half turn, to convert a label rotation to radians. */
+const DEGREES_PER_HALF_TURN = 180;
+
+/**
+ * Board offset that moves a label `distance` units down as its reader sees
+ * it, for a label turned by {@link labelRotation}. Used to stack two lines.
+ */
+export function readerDown(portrait: boolean, flipped: boolean, distance: number): BoardPoint {
+  const radians = (labelRotation(portrait, flipped) * Math.PI) / DEGREES_PER_HALF_TURN;
+
+  return {
+    x: (0 - Math.round(Math.sin(radians))) * distance,
+    y: Math.round(Math.cos(radians)) * distance,
+  };
 }

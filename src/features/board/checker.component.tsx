@@ -33,10 +33,12 @@ interface CheckerProps {
   label?: number | undefined;
   /** Counter-rotates the label for the turned portrait board. */
   portrait: boolean;
+  /** Turns the label towards Black for face-to-face play. */
+  flipped: boolean;
 }
 
 /** A checker. Colours are fixed (never theme-swapped): White is always white, Black always black. */
-export function Checker({ x, y, player, radius, label, portrait }: CheckerProps) {
+export function Checker({ x, y, player, radius, label, portrait, flipped }: CheckerProps) {
   const white = player === WHITE;
   const fill = white ? WHITE_CHECKER : BLACK_CHECKER;
   const line = white ? BLACK_CHECKER : WHITE_CHECKER;
@@ -70,6 +72,7 @@ export function Checker({ x, y, player, radius, label, portrait }: CheckerProps)
           size={radius * (text.length > 1 ? DOUBLE_DIGIT_LABEL_SIZE : SINGLE_DIGIT_LABEL_SIZE)}
           fill={line}
           portrait={portrait}
+          flipped={flipped}
         >
           {label}
         </SvgText>

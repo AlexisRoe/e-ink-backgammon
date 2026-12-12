@@ -39,6 +39,8 @@ interface CheckersLayerProps {
   trayTarget: Player | typeof NO_TRAY_TARGET;
   /** Counter-rotates labels for the turned portrait board. */
   portrait: boolean;
+  /** Turns Black's labels (stack counts, tray count, owned cube) towards Black for face-to-face play. */
+  flipBlack: boolean;
 }
 
 /** Both players, White first. */
@@ -105,7 +107,8 @@ function PointStack({
   pos,
   point,
   portrait,
-}: Pick<CheckersLayerProps, "geo" | "pos" | "portrait"> & { point: number }) {
+  flipBlack,
+}: Pick<CheckersLayerProps, "geo" | "pos" | "portrait" | "flipBlack"> & { point: number }) {
   const signedCount = pos.pts[point] ?? 0;
   const player: Player = signedCount > 0 ? WHITE : BLACK;
   const count = Math.abs(signedCount);
@@ -120,6 +123,7 @@ function PointStack({
       radius={geo.checkerRadius}
       label={stackLabel(count, drawn, slot, MAX_POINT_STACK)}
       portrait={portrait}
+      flipped={flipBlack && player === BLACK}
     />
   ));
 }
@@ -130,7 +134,8 @@ function BarCheckers({
   pos,
   player,
   portrait,
-}: Pick<CheckersLayerProps, "geo" | "pos" | "portrait"> & { player: Player }) {
+  flipBlack,
+}: Pick<CheckersLayerProps, "geo" | "pos" | "portrait" | "flipBlack"> & { player: Player }) {
   const count = pos.bar[player];
   const drawn = Math.min(count, MAX_BAR_STACK);
 
@@ -146,6 +151,7 @@ function BarCheckers({
         radius={Math.min(geo.checkerRadius, geo.barWidth / 2 - BAR_CHECKER_INSET)}
         label={stackLabel(count, drawn, slot, MAX_BAR_STACK)}
         portrait={portrait}
+        flipped={flipBlack && player === BLACK}
       />
     );
   });
@@ -158,7 +164,11 @@ function BearOffTray({
   player,
   outlined,
   portrait,
-}: Pick<CheckersLayerProps, "geo" | "pos" | "portrait"> & { player: Player; outlined: boolean }) {
+  flipBlack,
+}: Pick<CheckersLayerProps, "geo" | "pos" | "portrait" | "flipBlack"> & {
+  player: Player;
+  outlined: boolean;
+}) {
   const tray = trayY(geo, player);
   const borneOff = pos.off[player];
   const white = player === WHITE;
@@ -206,6 +216,7 @@ function BearOffTray({
           size={TRAY_COUNT_SIZE}
           fill={INK}
           portrait={portrait}
+          flipped={flipBlack && !white}
         >
           {`${borneOff}/${CHECKERS_PER_PLAYER}`}
         </SvgText>
@@ -215,7 +226,12 @@ function BearOffTray({
 }
 
 /** Doubling cube: centred on the bar showing 64, or at the owner's tray showing its value. */
-function DoublingCube({ geo, cube, portrait }: { geo: Geometry; cube: Cube; portrait: boolean }) {
+function DoublingCube({
+  geo,
+  cube,
+  portrait,
+  flipBlack,
+}: Pick<CheckersLayerProps, "geo" | "portrait" | "flipBlack"> & { cube: Cube }) {
   const size = Math.min(
     geo.barWidth * CUBE_SHARE_OF_BAR,
     geo.checkerDiameter * CUBE_SHARE_OF_CHECKER,
@@ -243,6 +259,7 @@ function DoublingCube({ geo, cube, portrait }: { geo: Geometry; cube: Cube; port
         size={size * CUBE_FONT_SHARE}
         fill={INK}
         portrait={portrait}
+        flipped={flipBlack && cube.owner === BLACK}
       >
         {shown}
       </SvgText>
@@ -251,14 +268,35 @@ function DoublingCube({ geo, cube, portrait }: { geo: Geometry; cube: Cube; port
 }
 
 /** Draws every checker, the trays and the cube for {@link CheckersLayer}. */
-function CheckersLayerView({ geo, pos, cube, trayTarget, portrait }: CheckersLayerProps) {
+function CheckersLayerView({
+  geo,
+  pos,
+  cube,
+  trayTarget,
+  portrait,
+  flipBlack,
+}: CheckersLayerProps) {
   return (
     <g data-layer="checkers">
       {BOARD_POINTS.map((point) => (
-        <PointStack key={`pt${point}`} geo={geo} pos={pos} point={point} portrait={portrait} />
+        <PointStack
+          key={`pt${point}`}
+          geo={geo}
+          pos={pos}
+          point={point}
+          portrait={portrait}
+          flipBlack={flipBlack}
+        />
       ))}
       {ALL_PLAYERS.map((player) => (
-        <BarCheckers key={`bar${player}`} geo={geo} pos={pos} player={player} portrait={portrait} />
+        <BarCheckers
+          key={`bar${player}`}
+          geo={geo}
+          pos={pos}
+          player={player}
+          portrait={portrait}
+          flipBlack={flipBlack}
+        />
       ))}
       {ALL_PLAYERS.map((player) => (
         <BearOffTray
@@ -268,9 +306,10 @@ function CheckersLayerView({ geo, pos, cube, trayTarget, portrait }: CheckersLay
           player={player}
           outlined={trayTarget === player}
           portrait={portrait}
+          flipBlack={flipBlack}
         />
       ))}
-      {cube && <DoublingCube geo={geo} cube={cube} portrait={portrait} />}
+      {cube && <DoublingCube geo={geo} cube={cube} portrait={portrait} flipBlack={flipBlack} />}
     </g>
   );
 }
@@ -292,6 +331,7 @@ export const CheckersLayer = memo(
   (prev, next) =>
     prev.geo === next.geo &&
     prev.portrait === next.portrait &&
+    prev.flipBlack === next.flipBlack &&
     prev.trayTarget === next.trayTarget &&
     sameCube(prev.cube, next.cube) &&
     samePosition(prev.pos, next.pos),

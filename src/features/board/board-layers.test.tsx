@@ -35,6 +35,7 @@ describe("board layers", () => {
             sources={new Set(["6", "8"])}
             outlined={new Set(["2"])}
             portrait={portrait}
+            flipped={false}
           />,
         ),
       ).toMatchSnapshot();
@@ -50,6 +51,7 @@ describe("board layers", () => {
           cube={{ value: 1, owner: -1 }}
           trayTarget={-1}
           portrait={false}
+          flipBlack={false}
         />,
       ),
     ).toMatchSnapshot();
@@ -61,6 +63,7 @@ describe("board layers", () => {
           cube={{ value: 4, owner: 1 }}
           trayTarget={0}
           portrait
+          flipBlack={false}
         />,
       ),
     ).toMatchSnapshot();
@@ -89,6 +92,7 @@ describe("board layers", () => {
           targets={targets}
           showTargets
           portrait={false}
+          flipped={false}
         />,
       ),
     ).toMatchSnapshot();
@@ -105,6 +109,7 @@ describe("board layers", () => {
           targets={offTargets}
           showTargets
           portrait
+          flipped={false}
         />,
       ),
     ).toMatchSnapshot();
@@ -119,8 +124,79 @@ describe("board layers", () => {
           targets={{}}
           showTargets={false}
           portrait={false}
+          flipped={false}
         />,
       ),
     ).toMatchSnapshot();
+  });
+
+  describe("face-to-face", () => {
+    /** Transform of the board label reading `text`. */
+    const transformOf = (markup: string, text: string) => {
+      const host = document.createElement("div");
+      host.innerHTML = markup;
+      const label = [...host.querySelectorAll("text")].find((node) => node.textContent === text);
+
+      return label?.getAttribute("transform") ?? null;
+    };
+
+    it("turns Black's stack count, tray count and owned cube, not White's", () => {
+      const pos = makePosition({ 6: 7, 5: 5, 20: -8, 21: -5 });
+      const markup = svg(
+        <CheckersLayer
+          geo={GEO}
+          pos={pos}
+          cube={{ value: 2, owner: 1 }}
+          trayTarget={-1}
+          portrait={false}
+          flipBlack
+        />,
+      );
+      expect(transformOf(markup, "8")).toMatch(/^rotate\(180 /);
+      expect(transformOf(markup, "2/15")).toMatch(/^rotate\(180 /);
+      expect(transformOf(markup, "2")).toMatch(/^rotate\(180 /);
+      expect(transformOf(markup, "7")).toBeNull();
+      expect(transformOf(markup, "3/15")).toBeNull();
+    });
+
+    it("turns the point numbers in portrait by a quarter turn the other way", () => {
+      const markup = svg(
+        <BoardBase
+          geo={GEO}
+          perspective={1}
+          sources={new Set()}
+          outlined={new Set()}
+          portrait
+          flipped
+        />,
+      );
+      expect(transformOf(markup, "24")).toMatch(/^rotate\(90 /);
+    });
+
+    it("turns Black's target labels and keeps HIT below the dice as Black reads it", () => {
+      const pos = makePosition({ 19: -3, 22: 1, 6: 14 }, [0, 0]);
+      const { sequences } = allSequences(pos, 1, [3, 1]);
+      const targets = targetsFor(sequences, [], 19);
+      const markup = svg(
+        <SelectionLayer
+          geo={GEO}
+          pos={pos}
+          turn={1}
+          dice={[3, 1]}
+          selected={19}
+          targets={targets}
+          showTargets
+          portrait={false}
+          flipped
+        />,
+      );
+      const host = document.createElement("div");
+      host.innerHTML = markup;
+      const lines = [...host.querySelectorAll('[data-target="22"] text')];
+      expect(lines.map((line) => line.textContent)).toEqual(["3", "HIT"]);
+      const [dice, hit] = lines.map((line) => Number(line.getAttribute("y")));
+      expect(hit).toBeLessThan(dice ?? 0);
+      expect(lines[0]?.getAttribute("transform")).toMatch(/^rotate\(180 /);
+    });
   });
 });

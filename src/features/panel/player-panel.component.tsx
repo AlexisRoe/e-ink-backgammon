@@ -34,8 +34,8 @@ interface PlayerPanelProps {
   frame: FrameDie[] | undefined;
   /** Called when a phase button is tapped. */
   onAction: (action: PanelAction, player: Player) => void;
-  /** Opens the menu. */
-  onMenu: () => void;
+  /** Opens the menu for `player`. */
+  onMenu: (player: Player) => void;
 }
 
 /** Draws the rail for {@link PlayerPanel}. */
@@ -116,7 +116,13 @@ function PlayerPanelView({
               {button.label}
             </button>
           ))}
-          <button type="button" className="sm ico" aria-label="Menu" title="Menu" onClick={onMenu}>
+          <button
+            type="button"
+            className="sm ico"
+            aria-label="Menu"
+            title="Menu"
+            onClick={() => onMenu(player)}
+          >
             <MenuIcon />
           </button>
         </div>

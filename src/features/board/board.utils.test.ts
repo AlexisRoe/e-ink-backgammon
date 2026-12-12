@@ -5,7 +5,9 @@ import {
   clientToBoard,
   geometry,
   hitTest,
+  labelRotation,
   pointX,
+  readerDown,
   slotY,
   trayY,
 } from "./board-geometry.utils";
@@ -46,6 +48,22 @@ describe("board geometry", () => {
     // Portrait: viewBox is H×W (800×1200), turned by 90°.
     const boardPoint = clientToBoard(portraitRect, 0, 0, geo, true);
     expect(boardPoint).toEqual({ x: 0, y: 800 });
+  });
+});
+
+describe("label rotation", () => {
+  it("counter-rotates for portrait and turns towards Black when flipped", () => {
+    expect(labelRotation(false, false)).toBe(0);
+    expect(labelRotation(true, false)).toBe(-90);
+    expect(labelRotation(false, true)).toBe(180);
+    expect(labelRotation(true, true)).toBe(90);
+  });
+
+  it("moves a line down as its reader sees it", () => {
+    expect(readerDown(false, false, 10)).toEqual({ x: 0, y: 10 });
+    expect(readerDown(false, true, 10)).toEqual({ x: 0, y: -10 });
+    expect(readerDown(true, false, 10)).toEqual({ x: 10, y: 0 });
+    expect(readerDown(true, true, 10)).toEqual({ x: -10, y: 0 });
   });
 });
 

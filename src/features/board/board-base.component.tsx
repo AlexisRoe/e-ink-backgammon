@@ -63,6 +63,8 @@ interface BoardBaseProps {
   outlined: ReadonlySet<string>;
   /** Counter-rotates the numbers for the turned portrait board. */
   portrait: boolean;
+  /** Turns the numbers towards Black (face-to-face play while Black's numbering is shown). */
+  flipped: boolean;
 }
 
 /** Props of one point (triangle plus number). */
@@ -79,10 +81,12 @@ interface PointProps {
   source: boolean;
   /** Counter-rotates the number for the turned portrait board. */
   portrait: boolean;
+  /** Turns the number towards Black for face-to-face play. */
+  flipped: boolean;
 }
 
 /** One triangle with its point number in the margin. */
-function BoardPoint({ geo, point, label, outlined, source, portrait }: PointProps) {
+function BoardPoint({ geo, point, label, outlined, source, portrait, flipped }: PointProps) {
   const x = pointX(geo, point);
   const top = point >= FIRST_TOP_POINT;
   const baseY = top ? geo.margin : geo.height - geo.margin;
@@ -118,6 +122,7 @@ function BoardPoint({ geo, point, label, outlined, source, portrait }: PointProp
           fill={source ? PAPER : INK}
           weight={source ? FONT_WEIGHT_BOLD : FONT_WEIGHT_REGULAR}
           portrait={portrait}
+          flipped={flipped}
         >
           {label}
         </SvgText>
@@ -165,7 +170,7 @@ function BoardFrame({ geo }: { geo: Geometry }) {
 }
 
 /** Draws the static board for {@link BoardBase}. */
-function BoardBaseView({ geo, perspective, sources, outlined, portrait }: BoardBaseProps) {
+function BoardBaseView({ geo, perspective, sources, outlined, portrait, flipped }: BoardBaseProps) {
   return (
     <g data-layer="base">
       <BoardFrame geo={geo} />
@@ -178,6 +183,7 @@ function BoardBaseView({ geo, perspective, sources, outlined, portrait }: BoardB
           outlined={outlined.has(String(point))}
           source={sources.has(String(point))}
           portrait={portrait}
+          flipped={flipped}
         />
       ))}
     </g>
@@ -194,6 +200,7 @@ export const BoardBase = memo(
     prev.geo === next.geo &&
     prev.perspective === next.perspective &&
     prev.portrait === next.portrait &&
+    prev.flipped === next.flipped &&
     sameKeys(prev.sources, next.sources) &&
     sameKeys(prev.outlined, next.outlined),
 );
