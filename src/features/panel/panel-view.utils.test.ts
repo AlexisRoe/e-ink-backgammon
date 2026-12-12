@@ -74,6 +74,19 @@ describe("panelView", () => {
     expect(panelView({ ...game, notes: ["Ann starts", ""] }, 0, true).message).toBe("Ann starts");
   });
 
+  it("shows the countdown and Hand over to the roller when no move is possible", () => {
+    const game = { ...base, phase: "nomove" as const, turn: 1 as const, dice: [6, 5] };
+    const view = panelView(game, 1, true, 2);
+    expect(view.message).toBe("No move possible · 2");
+    expect(view.buttons.map((button) => button.label)).toEqual(["Hand over"]);
+    expect(view.active).toBe(true);
+    expect(panelView(game, 0, true, 2)).toEqual({ active: false, message: null, buttons: [] });
+    expect(panelDice(game, 1)).toEqual([
+      { value: 6, used: false },
+      { value: 5, used: false },
+    ]);
+  });
+
   it("shows winner and loser", () => {
     const game = {
       ...base,

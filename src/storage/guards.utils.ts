@@ -123,7 +123,7 @@ function isResult(value: unknown): value is GameResult {
 }
 
 /** Valid game phases. */
-const PHASES = new Set(["opening", "preroll", "offer", "moving", "over"]);
+const PHASES = new Set(["opening", "preroll", "offer", "moving", "nomove", "over"]);
 
 /** True for a list of at most four valid moves (one turn of doubles). */
 const isMoveList = (value: unknown): boolean =>
@@ -161,6 +161,7 @@ export function isGame(value: unknown): value is Game {
     isPair(stored.notes, (note): note is string => isStr(note)) &&
     (stored.exactBearOff === undefined || typeof stored.exactBearOff === "boolean") &&
     (stored.phase !== "moving" || (stored.turnStart !== null && stored.dice.length > 0)) &&
+    (stored.phase !== "nomove" || stored.dice.length > 0) &&
     (stored.phase !== "over" || (stored.winner !== NO_PLAYER && stored.result !== null))
   );
 }

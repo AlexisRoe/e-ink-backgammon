@@ -76,15 +76,28 @@ describe("game store", () => {
     expect(current.last).toHaveLength(2);
   });
 
-  it("skips a turn without legal moves", () => {
+  it("keeps a roll without legal moves on screen until the roller hands over", () => {
     // White on the bar, Black's home board closed.
     const pos = makePosition({ 1: 14, 19: -2, 20: -2, 21: -2, 22: -2, 23: -2, 24: -2 }, [1, 0]);
     loadGame({ phase: "preroll", turn: 0, pos });
     store().applyRoll(6, 5);
+    expect(game().phase).toBe("nomove");
+    expect(game().turn).toBe(0);
+    expect(game().dice).toEqual([6, 5]);
+    store().doMoves([{ from: "bar", to: 19, die: 6 }]);
+    expect(game().phase).toBe("nomove");
+    store().load();
+    expect(game().phase).toBe("nomove");
+    expect(game().dice).toEqual([6, 5]);
+    store().handOver();
     const current = game();
     expect(current.phase).toBe("preroll");
     expect(current.turn).toBe(1);
+    expect(current.turns).toBe(1);
+    expect(current.dice).toEqual([]);
     expect(current.notes[1]).toBe("White rolled 6-5: no move");
+    store().handOver();
+    expect(game().turn).toBe(1);
   });
 
   it("fixes the exact bear-off rule when a game starts", () => {
@@ -99,6 +112,8 @@ describe("game store", () => {
       exactBearOff: true,
     });
     store().applyRoll(6, 5);
+    expect(game().phase).toBe("nomove");
+    store().handOver();
     expect(game().notes[1]).toBe("White rolled 6-5: no move");
   });
 

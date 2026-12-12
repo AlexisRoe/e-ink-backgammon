@@ -25,6 +25,7 @@ import { useStableCallback } from "@/hooks/stable-callback.hook";
 import { useGameStore } from "@/stores/game.store";
 import { useHistoryStore } from "@/stores/history.store";
 import { type SettingsData, useSettingsStore } from "@/stores/settings.store";
+import { useNoMoveCountdown } from "./no-move-countdown.hook";
 
 /** Targets of an unselected or frozen board, shared so the board's memo sees no change. */
 const NO_TARGETS: Targets = {};
@@ -60,6 +61,8 @@ export interface GameController {
   sources: ReadonlySet<string>;
   /** True while the player on turn may move (move phase, no animation running). */
   moving: boolean;
+  /** Seconds left before a roll without legal moves passes the turn. */
+  countdown: number;
   /** Open dialog, or null. */
   dialog: DialogState | null;
   /** Player the open dialog belongs to: who opened the menu, the mover choosing a route, or the winner. */
@@ -116,6 +119,11 @@ export function useGameController(animation: RollAnimation): GameController {
   }, [game.phase, game.id]);
 
   const moving = game.phase === "moving" && !animation.animating;
+  const countdown = useNoMoveCountdown(
+    game.phase === "nomove",
+    `${game.id}:${game.turns}`,
+    actions.handOver,
+  );
   const sources = useMemo(
     () => (game.phase === "moving" ? movableSources(sequences, game.played) : NO_KEYS),
     [game.phase, sequences, game.played],
@@ -172,6 +180,9 @@ export function useGameController(animation: RollAnimation): GameController {
       case "drop":
         actions.drop();
         break;
+      case "handOver":
+        actions.handOver();
+        break;
       case "new":
         startNew();
         break;
@@ -205,6 +216,7 @@ export function useGameController(animation: RollAnimation): GameController {
     targets: moving ? targets : NO_TARGETS,
     sources,
     moving,
+    countdown,
     dialog,
     dialogPlayer,
     openDialog,
