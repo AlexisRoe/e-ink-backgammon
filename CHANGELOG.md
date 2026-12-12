@@ -6,8 +6,8 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ### Fixed
 - **Face-to-face play turns all of Black's text** (#19), not only Black's rail: the point numbers while Black is on turn, the count on Black's tall stacks and bar checkers, Black's borne-off count, the cube when Black owns it, the target markers on Black's turn, and the dialogs that belong to Black (the menu and everything opened from it when Black tapped it, the route choice on Black's turn, and the result when Black wins).
-- **Target markers in portrait:** "HIT" sits below the dice label instead of beside it.
 - **Rolls without a legal move stay visible:** the dice stay on screen with "No move possible" and a three-second countdown before the turn passes, so the roll can be seen on e-ink. "Hand over" passes the turn at once (ADR 0018, issue #17).
+- **Hits are clearer** (#18): with move hints on, the marker on a point where the move hits has a crosshair edge, a black "HIT" tooltip sits above it, and a dotted stone on the bar shows where the hit checker will go.
 
 ## [1.3.0] – 2026-12-04
 

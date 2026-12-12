@@ -1,14 +1,18 @@
 import { BLACK, WHITE } from "@/engine/position.utils";
+import { makePosition } from "@/test/positions.utils";
 import {
   barSlot,
   boardHeight,
   clientToBoard,
   geometry,
+  hitBarSlot,
   hitTest,
   labelRotation,
   pointX,
   readerDown,
   slotY,
+  tooltipPath,
+  towardsMiddle,
   trayY,
 } from "./board-geometry.utils";
 import { boardHighlights, decideTap, targetLabel } from "./board-tap.utils";
@@ -39,6 +43,29 @@ describe("board geometry", () => {
   it("puts White's bar checkers below and Black's above the centre", () => {
     expect(barSlot(geo, WHITE, 0).y).toBeGreaterThan(geo.height / 2);
     expect(barSlot(geo, BLACK, 0).y).toBeLessThan(geo.height / 2);
+  });
+
+  it("points from the edge towards the middle of the board", () => {
+    expect(towardsMiddle(13)).toBe(1);
+    expect(towardsMiddle(24)).toBe(1);
+    expect(towardsMiddle(1)).toBe(-1);
+    expect(towardsMiddle(12)).toBe(-1);
+  });
+
+  it("lands a hit checker on the next free bar slot, never past the drawn stack", () => {
+    expect(hitBarSlot(geo, makePosition({}, [0, 0]), BLACK)).toEqual(barSlot(geo, BLACK, 0));
+    expect(hitBarSlot(geo, makePosition({}, [1, 0]), WHITE)).toEqual(barSlot(geo, WHITE, 1));
+    expect(hitBarSlot(geo, makePosition({}, [0, 9]), BLACK)).toEqual(barSlot(geo, BLACK, 2));
+  });
+
+  it("draws a tooltip box beyond its pointer in either direction", () => {
+    const shape = { width: 40, height: 20, corner: 4, pointerLength: 10, pointerHalfWidth: 5 };
+    expect(tooltipPath(100, 50, -1, shape)).toBe(
+      "M100 50L105 40H116Q120 40 120 36V24Q120 20 116 20H84Q80 20 80 24V36Q80 40 84 40H95Z",
+    );
+    expect(tooltipPath(100, 50, 1, shape)).toBe(
+      "M100 50L105 60H116Q120 60 120 64V76Q120 80 116 80H84Q80 80 80 76V64Q80 60 84 60H95Z",
+    );
   });
 
   it("converts screen to board coordinates in landscape and portrait", () => {

@@ -173,7 +173,7 @@ describe("board layers", () => {
       expect(transformOf(markup, "24")).toMatch(/^rotate\(90 /);
     });
 
-    it("turns Black's target labels and keeps HIT below the dice as Black reads it", () => {
+    it("turns Black's target labels and puts the HIT tooltip above the marker as Black reads it", () => {
       const pos = makePosition({ 19: -3, 22: 1, 6: 14 }, [0, 0]);
       const { sequences } = allSequences(pos, 1, [3, 1]);
       const targets = targetsFor(sequences, [], 19);
@@ -195,8 +195,11 @@ describe("board layers", () => {
       const lines = [...host.querySelectorAll('[data-target="22"] text')];
       expect(lines.map((line) => line.textContent)).toEqual(["3", "HIT"]);
       const [dice, hit] = lines.map((line) => Number(line.getAttribute("y")));
-      expect(hit).toBeLessThan(dice ?? 0);
+      // Black reads the board turned by 180°, so "above" lies further down the screen.
+      expect(hit).toBeGreaterThan(dice ?? 0);
       expect(lines[0]?.getAttribute("transform")).toMatch(/^rotate\(180 /);
+      expect(lines[1]?.getAttribute("transform")).toMatch(/^rotate\(180 /);
+      expect(host.querySelector('[data-bar-ghost="0"]')).not.toBeNull();
     });
   });
 });
