@@ -2,6 +2,12 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Detailed release documents are in [docs/releases](docs/releases) and published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
 
+## [Unreleased]
+
+### Fixed
+- **Face-to-face play turns all of Black's text** (#19), not only Black's rail: the point numbers while Black is on turn, the count on Black's tall stacks and bar checkers, Black's borne-off count, the cube when Black owns it, the target markers on Black's turn, and the dialogs that belong to Black (the menu and everything opened from it when Black tapped it, the route choice on Black's turn, and the result when Black wins).
+- **Target markers in portrait:** "HIT" sits below the dice label instead of beside it.
+
 ## [1.3.0] – 2026-12-04
 
 The installed app opens in landscape. Release document: [docs/releases/v1.3.0.md](docs/releases/v1.3.0.md).

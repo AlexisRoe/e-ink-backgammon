@@ -6,6 +6,7 @@ import {
   type Geometry,
   MAX_POINT_STACK,
   pointX,
+  readerDown,
   roundToTenth,
   slotY,
   targetCentre,
@@ -154,11 +155,13 @@ interface SelectionLayerProps {
   showTargets: boolean;
   /** Counter-rotates labels for the turned portrait board. */
   portrait: boolean;
+  /** Turns the target labels towards the mover when Black is on turn in face-to-face play. */
+  flipped: boolean;
 }
 
 /** Props of {@link TargetMarker}. */
 interface TargetMarkerProps
-  extends Pick<SelectionLayerProps, "geo" | "pos" | "turn" | "dice" | "portrait"> {
+  extends Pick<SelectionLayerProps, "geo" | "pos" | "turn" | "dice" | "portrait" | "flipped"> {
   /** Target location: a point number as string or "off". */
   targetKey: string;
   /** Ways to reach the target; the first sets the label. */
@@ -166,7 +169,16 @@ interface TargetMarkerProps
 }
 
 /** Round marker on a reachable target, labelled with the dice used and "HIT" when a route hits. */
-function TargetMarker({ geo, pos, turn, dice, portrait, targetKey, options }: TargetMarkerProps) {
+function TargetMarker({
+  geo,
+  pos,
+  turn,
+  dice,
+  portrait,
+  flipped,
+  targetKey,
+  options,
+}: TargetMarkerProps) {
   const first = options[0];
 
   if (!first) return null;
@@ -192,12 +204,23 @@ function TargetMarker({ geo, pos, turn, dice, portrait, targetKey, options }: Ta
         ? LABEL_SIZE_MEDIUM
         : LABEL_SIZE_LONG);
 
-  /** One centred line of marker text. */
-  const line = (lineY: number, text: string, size: number) => (
-    <SvgText x={x} y={lineY} size={size} fill={INK} portrait={portrait}>
-      {text}
-    </SvgText>
-  );
+  /** One centred line of marker text, shifted `down` marker radii as the reader sees it. */
+  const line = (down: number, text: string, size: number) => {
+    const offset = readerDown(portrait, flipped, radius * down);
+
+    return (
+      <SvgText
+        x={x + offset.x}
+        y={y + offset.y}
+        size={size}
+        fill={INK}
+        portrait={portrait}
+        flipped={flipped}
+      >
+        {text}
+      </SvgText>
+    );
+  };
 
   return (
     <g data-target={targetKey}>
@@ -220,11 +243,11 @@ function TargetMarker({ geo, pos, turn, dice, portrait, targetKey, options }: Ta
       />
       {hits ? (
         <>
-          {line(y - radius * HIT_LABEL_OFFSET, label, fontSize * HIT_LABEL_SCALE)}
-          {line(y + radius * HIT_TEXT_OFFSET, HIT_TEXT, radius * HIT_TEXT_SIZE)}
+          {line(-HIT_LABEL_OFFSET, label, fontSize * HIT_LABEL_SCALE)}
+          {line(HIT_TEXT_OFFSET, HIT_TEXT, radius * HIT_TEXT_SIZE)}
         </>
       ) : (
-        line(y, label, fontSize)
+        line(0, label, fontSize)
       )}
     </g>
   );
@@ -240,6 +263,7 @@ function SelectionLayerView({
   targets,
   showTargets,
   portrait,
+  flipped,
 }: SelectionLayerProps) {
   if (selected === null) return <g data-layer="selection" />;
 
@@ -266,6 +290,7 @@ function SelectionLayerView({
             turn={turn}
             dice={dice}
             portrait={portrait}
+            flipped={flipped}
             targetKey={targetKey}
             options={options}
           />

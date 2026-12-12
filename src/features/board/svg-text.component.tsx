@@ -1,5 +1,5 @@
 import { FONT_WEIGHT_BOLD } from "@/styles/theme.constants";
-import { roundToTenth } from "./board-geometry.utils";
+import { labelRotation, roundToTenth } from "./board-geometry.utils";
 
 /** Props of {@link SvgText}. */
 interface SvgTextProps {
@@ -15,11 +15,13 @@ interface SvgTextProps {
   weight?: number;
   /** Counter-rotates the text when the board is turned for portrait. */
   portrait: boolean;
+  /** Turns the text towards Black for face-to-face play (default false). */
+  flipped?: boolean;
   /** The label. */
   children: string | number;
 }
 
-/** Centred board label that stays upright when the board is turned. */
+/** Centred board label that stays upright when the board is turned, and faces Black when flipped. */
 export function SvgText({
   x,
   y,
@@ -27,10 +29,12 @@ export function SvgText({
   fill,
   weight = FONT_WEIGHT_BOLD,
   portrait,
+  flipped = false,
   children,
 }: SvgTextProps) {
   const roundedX = roundToTenth(x);
   const roundedY = roundToTenth(y);
+  const rotation = labelRotation(portrait, flipped);
 
   return (
     <text
@@ -41,7 +45,7 @@ export function SvgText({
       fontWeight={weight}
       textAnchor="middle"
       dominantBaseline="central"
-      transform={portrait ? `rotate(-90 ${roundedX} ${roundedY})` : undefined}
+      transform={rotation ? `rotate(${rotation} ${roundedX} ${roundedY})` : undefined}
     >
       {children}
     </text>

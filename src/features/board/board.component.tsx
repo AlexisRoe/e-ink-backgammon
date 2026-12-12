@@ -1,6 +1,7 @@
 import { memo } from "react";
 import type { MoveFrom } from "@/engine/backgammon.types";
 import type { Game, Targets } from "@/engine/game.types";
+import { BLACK } from "@/engine/position.utils";
 import { BoardBase } from "./board-base.component";
 import { BOARD_WIDTH, roundToTenth } from "./board-geometry.utils";
 import { useBoardLayout } from "./board-layout.hook";
@@ -26,6 +27,8 @@ interface BoardProps {
   showTargets: boolean;
   /** Board turned by 90° for a portrait screen. */
   portrait: boolean;
+  /** Face-to-face play: Black's labels (numbers in Black's view, counts, markers) are turned towards Black. */
+  flipBlack: boolean;
   /** Changes whenever the layout may have changed, to re-measure the board. */
   layoutKey: number;
   /** Called with the tapped board location. */
@@ -33,7 +36,8 @@ interface BoardProps {
 }
 
 /**
- * The backgammon board as one SVG, turned by 90° in portrait. It is drawn in
+ * The backgammon board as one SVG, turned by 90° in portrait, with Black's
+ * labels turned towards Black in face-to-face play. It is drawn in
  * memoised layers so that an action only touches the SVG nodes that change,
  * which keeps e-ink refreshes small.
  */
@@ -46,6 +50,7 @@ function BoardView({
   cubeEnabled,
   showTargets,
   portrait,
+  flipBlack,
   layoutKey,
   onTap,
 }: BoardProps) {
@@ -72,6 +77,7 @@ function BoardView({
             sources={moving ? sources : NO_KEYS}
             outlined={outlined}
             portrait={portrait}
+            flipped={flipBlack && perspective === BLACK}
           />
           <LastMovesLayer
             geo={geo}
@@ -85,6 +91,7 @@ function BoardView({
             cube={cubeEnabled ? game.cube : null}
             trayTarget={trayTarget}
             portrait={portrait}
+            flipBlack={flipBlack}
           />
           <SelectionLayer
             geo={geo}
@@ -95,6 +102,7 @@ function BoardView({
             targets={targets}
             showTargets={showTargets}
             portrait={portrait}
+            flipped={flipBlack && game.turn === BLACK}
           />
         </g>
       </svg>

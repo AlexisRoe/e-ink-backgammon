@@ -3,6 +3,7 @@ import type { Player } from "@/engine/backgammon.types";
 import { BLACK, WHITE } from "@/engine/position.utils";
 import { isUntouched } from "@/engine/turn.utils";
 import { Board } from "@/features/board/board.component";
+import { DialogFlipContext } from "@/features/dialogs/dialog-flip.hook";
 import { HistoryDialog } from "@/features/dialogs/history-dialog.component";
 import { SettingsDialog } from "@/features/dialogs/settings-dialog.component";
 import {
@@ -67,6 +68,7 @@ export function App() {
       cubeEnabled={settings.cube}
       showTargets={settings.hints}
       portrait={portrait}
+      flipBlack={settings.flip}
       layoutKey={layoutKey}
       onTap={controller.onBoardTap}
     />
@@ -77,57 +79,59 @@ export function App() {
       <main className={`app ${portrait ? "vb" : "hb"}`}>
         {portrait ? [panel(WHITE), board, panel(BLACK)] : [panel(BLACK), board, panel(WHITE)]}
       </main>
-      {dialog?.kind === "menu" && (
-        <MenuDialog
-          game={game}
-          onNew={controller.askNew}
-          onHistory={() => openDialog("history")}
-          onSettings={() => openDialog("settings")}
-          onRules={() => openDialog("rules")}
-          onResign={controller.resign}
-          onClose={closeDialog}
-        />
-      )}
-      {dialog?.kind === "askNew" && (
-        <ConfirmNewDialog onNew={controller.startNew} onClose={closeDialog} />
-      )}
-      {dialog?.kind === "over" && (
-        <GameOverDialog
-          game={game}
-          onNew={controller.startNew}
-          onHistory={() => openDialog("history")}
-          onClose={closeDialog}
-        />
-      )}
-      {dialog?.kind === "history" && (
-        <HistoryDialog
-          entries={historyEntries}
-          names={settings.names}
-          onAskClear={() => openDialog("askClear")}
-          onClose={closeDialog}
-        />
-      )}
-      {dialog?.kind === "askClear" && (
-        <ConfirmClearDialog
-          onClear={controller.clearHistory}
-          onCancel={() => openDialog("history")}
-        />
-      )}
-      {dialog?.kind === "settings" && (
-        <SettingsDialog
-          settings={settings}
-          onSave={controller.saveSettings}
-          onClose={closeDialog}
-        />
-      )}
-      {dialog?.kind === "rules" && <RulesDialog onClose={closeDialog} />}
-      {dialog?.kind === "route" && (
-        <RouteDialog
-          routes={dialog.routes}
-          onChoose={controller.chooseRoute}
-          onClose={closeDialog}
-        />
-      )}
+      <DialogFlipContext.Provider value={settings.flip && controller.dialogPlayer === BLACK}>
+        {dialog?.kind === "menu" && (
+          <MenuDialog
+            game={game}
+            onNew={controller.askNew}
+            onHistory={() => openDialog("history")}
+            onSettings={() => openDialog("settings")}
+            onRules={() => openDialog("rules")}
+            onResign={controller.resign}
+            onClose={closeDialog}
+          />
+        )}
+        {dialog?.kind === "askNew" && (
+          <ConfirmNewDialog onNew={controller.startNew} onClose={closeDialog} />
+        )}
+        {dialog?.kind === "over" && (
+          <GameOverDialog
+            game={game}
+            onNew={controller.startNew}
+            onHistory={() => openDialog("history")}
+            onClose={closeDialog}
+          />
+        )}
+        {dialog?.kind === "history" && (
+          <HistoryDialog
+            entries={historyEntries}
+            names={settings.names}
+            onAskClear={() => openDialog("askClear")}
+            onClose={closeDialog}
+          />
+        )}
+        {dialog?.kind === "askClear" && (
+          <ConfirmClearDialog
+            onClear={controller.clearHistory}
+            onCancel={() => openDialog("history")}
+          />
+        )}
+        {dialog?.kind === "settings" && (
+          <SettingsDialog
+            settings={settings}
+            onSave={controller.saveSettings}
+            onClose={closeDialog}
+          />
+        )}
+        {dialog?.kind === "rules" && <RulesDialog onClose={closeDialog} />}
+        {dialog?.kind === "route" && (
+          <RouteDialog
+            routes={dialog.routes}
+            onChoose={controller.chooseRoute}
+            onClose={closeDialog}
+          />
+        )}
+      </DialogFlipContext.Provider>
     </>
   );
 }

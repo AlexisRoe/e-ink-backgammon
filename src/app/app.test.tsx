@@ -125,6 +125,31 @@ describe("App", () => {
     expect(game().phase).toBe("preroll");
   });
 
+  it("turns Black's dialogs and the result of Black's win towards Black in face-to-face play", () => {
+    useSettingsStore.setState({ flip: true });
+    const pos = makePosition({ 12: -1, 24: -14, 16: 1, 1: 14 });
+    loadGame({ phase: "moving", turn: 1, dice: [6, 4], pos, turnStart: pos });
+    render(<App />);
+    /** The veil around the open dialog. */
+    const veil = () => screen.getByRole("dialog").parentElement;
+    tapPoint(12);
+    tapPoint(22);
+    expect(screen.getByRole("dialog", { name: "Choose your route" })).toBeInTheDocument();
+    expect(veil()).toHaveClass("flip");
+    fireEvent.keyDown(document, { key: "Escape" });
+    fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Menu" }));
+    expect(veil()).not.toHaveClass("flip");
+    fireEvent.keyDown(document, { key: "Escape" });
+    fireEvent.click(within(panel(/Black/)).getByRole("button", { name: "Menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Rules" }));
+    expect(veil()).toHaveClass("flip");
+    fireEvent.keyDown(document, { key: "Escape" });
+    fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "White resigns" }));
+    expect(screen.getByRole("dialog", { name: "Black wins" }).parentElement).toHaveClass("flip");
+    useSettingsStore.setState({ flip: false });
+  });
+
   it("doubles and takes via the panels", () => {
     loadGame({ phase: "preroll", turn: 0, turns: 2 });
     render(<App />);

@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { BAR_PIP, OPENING_DICE_COUNT, ROLL_DICE_COUNT } from "@/engine/backgammon.constants";
+import {
+  BAR_PIP,
+  NO_PLAYER,
+  OPENING_DICE_COUNT,
+  ROLL_DICE_COUNT,
+} from "@/engine/backgammon.constants";
 import type { MoveFrom, Player } from "@/engine/backgammon.types";
 import type { Game, TargetOption, Targets } from "@/engine/game.types";
 import { WHITE } from "@/engine/position.utils";
@@ -57,6 +62,8 @@ export interface GameController {
   moving: boolean;
   /** Open dialog, or null. */
   dialog: DialogState | null;
+  /** Player the open dialog belongs to: who opened the menu, the mover choosing a route, or the winner. */
+  dialogPlayer: Player;
   /** Opens a dialog that needs no data. */
   openDialog: (kind: Exclude<DialogState["kind"], "route">) => void;
   /** Closes the open dialog. */
@@ -67,8 +74,8 @@ export interface GameController {
   askNew: () => void;
   /** Handles a button on a player panel (stable identity). */
   onPanelAction: (action: PanelAction, player: Player) => void;
-  /** Opens the menu (stable identity). */
-  onMenu: () => void;
+  /** Opens the menu for `player`, whose panel button was tapped (stable identity). */
+  onMenu: (player: Player) => void;
   /** Handles a tap on the board (stable identity). */
   onBoardTap: (location: BoardLocation) => void;
   /** Plays the route chosen in the route dialog. */
@@ -96,11 +103,16 @@ export function useGameController(animation: RollAnimation): GameController {
   );
   const actions = useGameStore.getState();
   const [dialog, setDialog] = useState<DialogState | null>(null);
+  const [dialogPlayer, setDialogPlayer] = useState<Player>(WHITE);
 
   // Show the result whenever a game ends (and on start when the last game is over).
   // biome-ignore lint/correctness/useExhaustiveDependencies: re-open only for a new game id
   useEffect(() => {
-    if (game.phase === "over") setDialog({ kind: "over" });
+    if (game.phase !== "over") return;
+
+    if (game.winner !== NO_PLAYER) setDialogPlayer(game.winner);
+
+    setDialog({ kind: "over" });
   }, [game.phase, game.id]);
 
   const moving = game.phase === "moving" && !animation.animating;
@@ -115,7 +127,10 @@ export function useGameController(animation: RollAnimation): GameController {
 
   const closeDialog = useCallback(() => setDialog(null), []);
   const openDialog = useCallback<GameController["openDialog"]>((kind) => setDialog({ kind }), []);
-  const onMenu = useCallback(() => setDialog({ kind: "menu" }), []);
+  const onMenu = useCallback((player: Player) => {
+    setDialogPlayer(player);
+    setDialog({ kind: "menu" });
+  }, []);
 
   /** Starts a new game at once and closes the dialog. */
   const startNew = () => {
@@ -169,7 +184,10 @@ export function useGameController(animation: RollAnimation): GameController {
     const onlyRoute = routes.length === 1 ? options[0] : undefined;
 
     if (onlyRoute) actions.doMoves(onlyRoute.moves);
-    else if (routes.length > 1) setDialog({ kind: "route", routes });
+    else if (routes.length > 1) {
+      setDialogPlayer(game.turn);
+      setDialog({ kind: "route", routes });
+    }
   };
 
   const onBoardTap = useStableCallback((location: BoardLocation) => {
@@ -188,6 +206,7 @@ export function useGameController(animation: RollAnimation): GameController {
     sources,
     moving,
     dialog,
+    dialogPlayer,
     openDialog,
     closeDialog,
     startNew,

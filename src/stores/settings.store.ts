@@ -18,7 +18,7 @@ export interface SettingsData {
   cube: boolean;
   /** Jacoby rule: gammons only count once the cube is turned. */
   jacoby: boolean;
-  /** Turn Black's panel upside down for face-to-face play. */
+  /** Turn Black's side (panel, board labels, dialogs) upside down for face-to-face play. */
   flip: boolean;
   /** Colour theme; light by default. */
   theme: Theme;

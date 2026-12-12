@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef } from "react";
+import { useDialogFlip } from "./dialog-flip.hook";
 
 /** Props of {@link Modal}. */
 interface ModalProps {
@@ -12,9 +13,10 @@ interface ModalProps {
   wide?: boolean;
 }
 
-/** Modal dialog shell: veil, framed box, focus on open, Escape closes. */
+/** Modal dialog shell: veil, framed box, focus on open, Escape closes; faces Black when flipped. */
 export function Modal({ title, onClose, children, wide = false }: ModalProps) {
   const boxRef = useRef<HTMLDivElement>(null);
+  const flipped = useDialogFlip();
 
   useEffect(() => {
     boxRef.current?.focus();
@@ -31,7 +33,7 @@ export function Modal({ title, onClose, children, wide = false }: ModalProps) {
   }, [onClose]);
 
   return (
-    <div className="dlg">
+    <div className={flipped ? "dlg flip" : "dlg"}>
       <div
         className={wide ? "box wide" : "box"}
         role="dialog"

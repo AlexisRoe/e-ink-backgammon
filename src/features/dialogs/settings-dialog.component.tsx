@@ -188,7 +188,7 @@ export function SettingsDialog({
           <div className="toggles">
             {toggle("hints", "Show possible moves of a selected checker")}
             {toggle("anim", "Dice roll animation")}
-            {toggle("flip", "Turn Black’s panel upside down (face-to-face play)")}
+            {toggle("flip", "Turn Black’s side upside down (face-to-face play)")}
           </div>
         </section>
       </div>
