@@ -8,7 +8,7 @@ import {
 } from "@/engine/backgammon.constants";
 import type { MoveFrom, Player } from "@/engine/backgammon.types";
 import type { Game, TargetOption, Targets } from "@/engine/game.types";
-import { WHITE } from "@/engine/position.utils";
+import { opponent, WHITE } from "@/engine/position.utils";
 import {
   isComplete,
   isUntouched,
@@ -65,10 +65,15 @@ export interface GameController {
   countdown: number;
   /** Open dialog, or null. */
   dialog: DialogState | null;
-  /** Player the open dialog belongs to: who opened the menu, the mover choosing a route, or the winner. */
+  /**
+   * Player the open dialog faces: who opened the menu, the mover choosing a
+   * route, or the winner, until the dialog is turned.
+   */
   dialogPlayer: Player;
   /** Opens a dialog that needs no data. */
   openDialog: (kind: Exclude<DialogState["kind"], "route">) => void;
+  /** Turns the open dialog, and the dialogs opened from it, to the other player. */
+  turnDialog: () => void;
   /** Closes the open dialog. */
   closeDialog: () => void;
   /** Starts a new game at once and closes the dialog. */
@@ -135,6 +140,7 @@ export function useGameController(animation: RollAnimation): GameController {
 
   const closeDialog = useCallback(() => setDialog(null), []);
   const openDialog = useCallback<GameController["openDialog"]>((kind) => setDialog({ kind }), []);
+  const turnDialog = useCallback(() => setDialogPlayer(opponent), []);
   const onMenu = useCallback((player: Player) => {
     setDialogPlayer(player);
     setDialog({ kind: "menu" });
@@ -220,6 +226,7 @@ export function useGameController(animation: RollAnimation): GameController {
     dialog,
     dialogPlayer,
     openDialog,
+    turnDialog,
     closeDialog,
     startNew,
     askNew,

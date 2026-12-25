@@ -22,7 +22,7 @@ beforeEach(() => {
     bottom: 900,
     toJSON: () => ({}),
   });
-  useSettingsStore.setState({ anim: false, hints: true });
+  useSettingsStore.setState({ anim: false, hints: true, flip: false });
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -109,6 +109,17 @@ describe("minimal repaint", () => {
     expect(nodes.some((node) => layerOf(node) === "checkers")).toBe(true);
     expect(nodes.some((node) => layerOf(node) === "last")).toBe(false);
     expect(nodes.some((node) => node.closest("[data-testid='cube']"))).toBe(false);
+  });
+
+  it("turning a dialog touches neither the board nor the rails", () => {
+    useSettingsStore.setState({ flip: true });
+    startMoving();
+    render(<App />);
+    fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Menu" }));
+    const recorders = [board(), panel(/White/), panel(/Black/)].map(watch);
+    fireEvent.click(screen.getByRole("button", { name: "Turn to the other player" }));
+    expect(document.querySelector(".dlg")).toHaveClass("flip");
+    for (const recorder of recorders) expect(recorder.nodes()).toEqual([]);
   });
 
   it("a dice roll animation touches neither the board nor the other player's rail", () => {

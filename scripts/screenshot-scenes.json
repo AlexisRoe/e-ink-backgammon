@@ -835,5 +835,68 @@
         "notes": ["Ben played 5-4", ""]
       }
     }
+  },
+  {
+    "name": "turned-dialog",
+    "width": 1200,
+    "height": 825,
+    "storage": {
+      "bg_settings_v1": {
+        "names": ["Anna", "Ben"],
+        "anim": false,
+        "cube": true,
+        "jacoby": false,
+        "flip": true,
+        "theme": "light"
+      },
+      "bg_game_v1": {
+        "id": 1764600000000,
+        "started": 1764600000000,
+        "names": ["Anna", "Ben"],
+        "pos": {
+          "pts": [
+            0, -2, 0, 0, 0, 2, 4, 0, 3, 0, 0, 0, -4, 4, 0, 0, 0, -3, 0, -4, 1, -1, 0, 0, 1, 0
+          ],
+          "bar": [0, 1],
+          "off": [0, 0]
+        },
+        "phase": "preroll",
+        "turn": 0,
+        "dice": [],
+        "openDice": [0, 0],
+        "played": [],
+        "turnStart": null,
+        "turns": 12,
+        "cube": {
+          "value": 1,
+          "owner": -1
+        },
+        "winner": -1,
+        "result": null,
+        "recorded": false,
+        "last": [
+          {
+            "from": 17,
+            "to": 21,
+            "die": 4
+          },
+          {
+            "from": 12,
+            "to": 17,
+            "die": 5
+          }
+        ],
+        "notes": ["Ben played 5-4", ""]
+      }
+    },
+    "steps": [
+      {
+        "click": "Menu",
+        "within": ".panel:not(.flip) button"
+      },
+      {
+        "click": "Turn to the other player"
+      }
+    ]
   }
 ]

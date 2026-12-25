@@ -2,6 +2,13 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Detailed release documents are in [docs/releases](docs/releases) and published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
 
+## [1.5.0] – 2026-12-25
+
+Dialogs that turn to the other player. Release document: [docs/releases/v1.5.0.md](docs/releases/v1.5.0.md).
+
+### Added
+- **Turn button in every dialog** (#27): in face-to-face play, a round button in the top-left corner turns the open dialog to the other player and back. Dialogs opened from a turned dialog keep its direction.
+
 ## [1.4.0] – 2026-12-25
 
 A history that fits the screen and shows the games played to the end. Release document: [docs/releases/v1.4.0.md](docs/releases/v1.4.0.md).
@@ -129,6 +136,7 @@ First release: the e-ink prototype as an installable, offline-first PWA. Release
 - Self-hosted font instead of Google Fonts; no third-party origins.
 - Hardened development setup: exact dependency pins, `ignore-scripts`, `npm audit` and signature checks, SHA-pinned GitHub Actions, CodeQL, dependency review, gitleaks and Dependabot.
 
+[1.5.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.5.0
 [1.4.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.4.0
 [1.3.3]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.3.3
 [1.3.2]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.3.2

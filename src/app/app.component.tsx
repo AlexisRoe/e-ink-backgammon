@@ -1,9 +1,10 @@
+import { useMemo } from "react";
 import { OPENING_DICE_COUNT } from "@/engine/backgammon.constants";
 import type { Player } from "@/engine/backgammon.types";
 import { BLACK, WHITE } from "@/engine/position.utils";
 import { isUntouched } from "@/engine/turn.utils";
 import { Board } from "@/features/board/board.component";
-import { DialogFlipContext } from "@/features/dialogs/dialog-flip.hook";
+import { type DialogFlip, DialogFlipContext } from "@/features/dialogs/dialog-flip.hook";
 import { HistoryDialog } from "@/features/dialogs/history-dialog.component";
 import { SettingsDialog } from "@/features/dialogs/settings-dialog.component";
 import {
@@ -32,7 +33,15 @@ export function App() {
   const historyEntries = useHistoryStore((state) => state.entries);
   const animation = useRollAnimation(settings.anim);
   const controller = useGameController(animation);
-  const { game, dialog, openDialog, closeDialog } = controller;
+  const { game, dialog, dialogPlayer, openDialog, turnDialog, closeDialog } = controller;
+  const dialogFlip = useMemo<DialogFlip>(
+    () => ({
+      flipped: settings.flip && dialogPlayer === BLACK,
+      canTurn: settings.flip,
+      turn: turnDialog,
+    }),
+    [settings.flip, dialogPlayer, turnDialog],
+  );
 
   useThemeEffect(settings.theme);
 
@@ -79,7 +88,7 @@ export function App() {
       <main className={`app ${portrait ? "vb" : "hb"}`}>
         {portrait ? [panel(WHITE), board, panel(BLACK)] : [panel(BLACK), board, panel(WHITE)]}
       </main>
-      <DialogFlipContext.Provider value={settings.flip && controller.dialogPlayer === BLACK}>
+      <DialogFlipContext.Provider value={dialogFlip}>
         {dialog?.kind === "menu" && (
           <MenuDialog
             game={game}

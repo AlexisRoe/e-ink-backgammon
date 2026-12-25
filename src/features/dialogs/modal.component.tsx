@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef } from "react";
+import { TurnIcon } from "@/features/panel/icons.component";
 import { useDialogFlip } from "./dialog-flip.hook";
 
 /** Props of {@link Modal}. */
@@ -15,10 +16,13 @@ interface ModalProps {
   list?: boolean;
 }
 
-/** Modal dialog shell: veil, framed box, focus on open, Escape closes; faces Black when flipped. */
+/**
+ * Modal dialog shell: veil, framed box, focus on open, Escape closes. Faces
+ * Black when flipped; in face-to-face play a button turns it to the other player.
+ */
 export function Modal({ title, onClose, children, wide = false, list = false }: ModalProps) {
   const boxRef = useRef<HTMLDivElement>(null);
-  const flipped = useDialogFlip();
+  const { flipped, canTurn, turn } = useDialogFlip();
 
   useEffect(() => {
     boxRef.current?.focus();
@@ -46,6 +50,16 @@ export function Modal({ title, onClose, children, wide = false, list = false }: 
         tabIndex={-1}
         ref={boxRef}
       >
+        {canTurn && (
+          <button
+            type="button"
+            className="turn"
+            aria-label="Turn to the other player"
+            onClick={turn}
+          >
+            <TurnIcon />
+          </button>
+        )}
         <h2 id="dlg-title">{title}</h2>
         {children}
       </div>

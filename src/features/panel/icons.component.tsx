@@ -53,3 +53,19 @@ export function MenuIcon() {
     </svg>
   );
 }
+
+/** Two circling arrows of the button that turns a dialog to the other player. */
+export function TurnIcon() {
+  return (
+    <svg width={24} height={24} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M20 3.5v5.5h-5.5M4 20.5v-5.5h5.5M4.6 9.5a8 8 0 0 1 13.2-3L20 9M19.4 14.5a8 8 0 0 1-13.2 3L4 15"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
