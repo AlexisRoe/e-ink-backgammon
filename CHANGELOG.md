@@ -2,6 +2,16 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Detailed release documents are in [docs/releases](docs/releases) and published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
 
+## [1.4.0] – 2026-12-25
+
+A history that fits the screen and shows the games played to the end. Release document: [docs/releases/v1.4.0.md](docs/releases/v1.4.0.md).
+
+### Added
+- **"Show all games" in the history** (#26), off each time the dialog opens. When off, only fully played games are listed and counted; resigned games, declined doubles and abandoned games are hidden. The stored history is unchanged.
+
+### Fixed
+- **The history dialog always fits the screen** (#26): title, numbers and buttons stay in place, and only the list of games scrolls below its column headings.
+
 ## [1.3.3] – 2026-12-25
 
 A calmer board when a move can hit. Release document: [docs/releases/v1.3.3.md](docs/releases/v1.3.3.md).
@@ -119,6 +129,7 @@ First release: the e-ink prototype as an installable, offline-first PWA. Release
 - Self-hosted font instead of Google Fonts; no third-party origins.
 - Hardened development setup: exact dependency pins, `ignore-scripts`, `npm audit` and signature checks, SHA-pinned GitHub Actions, CodeQL, dependency review, gitleaks and Dependabot.
 
+[1.4.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.4.0
 [1.3.3]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.3.3
 [1.3.2]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.3.2
 [1.3.1]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.3.1

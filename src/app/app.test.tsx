@@ -247,9 +247,11 @@ describe("App", () => {
     expect(dlg).toHaveTextContent("3 points — White resigned (backgammon), cube at 1.");
     fireEvent.click(within(dlg).getByRole("button", { name: "History" }));
     const hist = screen.getByRole("dialog", { name: "Game history" });
+    expect(hist).toHaveTextContent("No fully played games yet.");
+    fireEvent.click(within(hist).getByRole("checkbox", { name: "Show all games" }));
     expect(within(hist).getByTestId("totals")).toHaveTextContent("Black: 1 win, 3 pts");
     expect(within(hist).getByTestId("stats")).toHaveTextContent(
-      "Completed games: 1 · White: 0 wins · Black: 1 win",
+      "Games: 1 (1 completed, 0 not finished) · White: 0 wins · Black: 1 win",
     );
     expect(hist).toHaveTextContent("Black won — resigned, backgammon");
     fireEvent.click(within(hist).getByRole("button", { name: "Clear history" }));

@@ -1,5 +1,11 @@
 import { HISTORY_STORAGE_KEY, SETTINGS_STORAGE_KEY } from "@/storage/storage.constants";
-import { sanitizeHistory, totalsByWinner, useHistoryStore, winStats } from "./history.store";
+import {
+  sanitizeHistory,
+  totalsByWinner,
+  useHistoryStore,
+  visibleHistory,
+  winStats,
+} from "./history.store";
 import {
   DEFAULT_SETTINGS,
   loadSettings,
@@ -104,5 +110,35 @@ describe("history", () => {
     ];
     expect(winStats(list)).toEqual({ completed: 3, wins: [1, 2] });
     expect(winStats([])).toEqual({ completed: 0, wins: [0, 0] });
+  });
+
+  describe("visible games", () => {
+    const list = [
+      { ...entry, n: 1, how: "borne off" as const },
+      { ...entry, n: 2, how: "resigned" as const },
+      { ...entry, n: 3, how: "double declined" as const, level: 0 as const },
+      {
+        ...entry,
+        n: 4,
+        finished: false,
+        how: "" as const,
+        winner: -1 as const,
+        winnerName: "",
+        points: 0,
+      },
+    ];
+
+    it("keeps only borne-off games unless all are shown", () => {
+      expect(visibleHistory(list, false).map((game) => game.n)).toEqual([1]);
+      expect(visibleHistory(list, true)).toEqual(list);
+    });
+
+    it("leaves resigned and declined wins out of the stats and totals", () => {
+      const visible = visibleHistory(list, false);
+      expect(winStats(visible).completed).toBe(1);
+      expect(totalsByWinner(visible)[0]?.wins).toBe(1);
+      expect(winStats(visibleHistory(list, true)).completed).toBe(3);
+      expect(totalsByWinner(visibleHistory(list, true))[0]?.wins).toBe(3);
+    });
   });
 });
