@@ -264,11 +264,11 @@ button.sm {
   user-select: text;
   -webkit-user-select: text;
 }
-/* Round button in the dialog's corner that turns it to the other player. */
+/* Round button in the dialog's top-right corner that turns it to the other player. */
 .box button.turn {
   position: absolute;
   top: 20px;
-  left: 20px;
+  right: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -299,7 +299,7 @@ button.sm {
   display: flex;
   align-items: center;
   min-height: 44px;
-  padding-left: 56px;
+  padding-right: 56px;
 }
 .box h3 {
   margin: 18px 0 6px;
