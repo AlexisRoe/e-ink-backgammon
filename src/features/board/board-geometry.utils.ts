@@ -257,11 +257,6 @@ export function towardsMiddle(point: number): number {
   return point >= FIRST_TOP_POINT ? 1 : -1;
 }
 
-/** Centre of the bar slot where a checker of `player` lands when it is hit. */
-export function hitBarSlot(geo: Geometry, position: Position, player: Player): BoardPoint {
-  return barSlot(geo, player, Math.min(position.bar[player], MAX_BAR_STACK - 1));
-}
-
 /** Size of a tooltip box and its pointer. */
 export interface TooltipShape {
   /** Box width across the pointer's direction. */

@@ -1,11 +1,9 @@
 import { BLACK, WHITE } from "@/engine/position.utils";
-import { makePosition } from "@/test/positions.utils";
 import {
   barSlot,
   boardHeight,
   clientToBoard,
   geometry,
-  hitBarSlot,
   hitTest,
   labelRotation,
   pointX,
@@ -50,12 +48,6 @@ describe("board geometry", () => {
     expect(towardsMiddle(24)).toBe(1);
     expect(towardsMiddle(1)).toBe(-1);
     expect(towardsMiddle(12)).toBe(-1);
-  });
-
-  it("lands a hit checker on the next free bar slot, never past the drawn stack", () => {
-    expect(hitBarSlot(geo, makePosition({}, [0, 0]), BLACK)).toEqual(barSlot(geo, BLACK, 0));
-    expect(hitBarSlot(geo, makePosition({}, [1, 0]), WHITE)).toEqual(barSlot(geo, WHITE, 1));
-    expect(hitBarSlot(geo, makePosition({}, [0, 9]), BLACK)).toEqual(barSlot(geo, BLACK, 2));
   });
 
   it("draws a tooltip box beyond its pointer in either direction", () => {
