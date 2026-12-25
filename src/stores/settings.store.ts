@@ -1,5 +1,10 @@
 import { create } from "zustand";
-import { NAME_MAX_LENGTH } from "@/config/app.config";
+import {
+  DEFAULT_NO_MOVE_SECONDS,
+  NAME_MAX_LENGTH,
+  NO_MOVE_SECONDS,
+  type NoMoveSeconds,
+} from "@/config/app.config";
 import { BLACK, WHITE } from "@/engine/position.utils";
 import { isObject, isPair, isStr } from "@/storage/guards.utils";
 import { readJson, writeJson } from "@/storage/local-storage.utils";
@@ -28,6 +33,8 @@ export interface SettingsData {
   pointNumbers: boolean;
   /** Bear off only with the exact number (applies to new games). */
   exactBearOff: boolean;
+  /** Seconds before a roll without legal moves passes the turn; 0 passes it at once. */
+  noMoveSeconds: NoMoveSeconds;
 }
 
 /** Default settings for a new installation. */
@@ -41,6 +48,7 @@ export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
   hints: true,
   pointNumbers: true,
   exactBearOff: false,
+  noMoveSeconds: DEFAULT_NO_MOVE_SECONDS,
 };
 
 /** Default name per player, used when a name is left empty. */
@@ -72,6 +80,9 @@ export function sanitizeSettings(value: unknown): SettingsData {
     hints: flag("hints"),
     pointNumbers: flag("pointNumbers"),
     exactBearOff: flag("exactBearOff"),
+    noMoveSeconds:
+      NO_MOVE_SECONDS.find((seconds) => seconds === stored.noMoveSeconds) ??
+      DEFAULT_SETTINGS.noMoveSeconds,
   };
 }
 

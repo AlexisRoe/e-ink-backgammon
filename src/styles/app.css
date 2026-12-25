@@ -361,6 +361,9 @@ button.sm {
   margin-right: 8px;
   font-size: 16px;
 }
+.box .stacked legend {
+  flex: 1 0 100%;
+}
 .box ul {
   margin: 0 0 10px;
   padding-left: 20px;
@@ -387,7 +390,7 @@ button.sm {
   grid-template-rows: subgrid;
   align-items: start;
 }
-.cols .theme {
+.cols .choices {
   grid-row: span 2;
 }
 .cols .toggles {
@@ -445,7 +448,7 @@ th.n {
 .stats svg {
   vertical-align: middle;
 }
-.box fieldset.theme {
+.box .choices {
   margin-bottom: 20px;
 }
 /* Header and footer stay in place; only the .scroll area scrolls. */

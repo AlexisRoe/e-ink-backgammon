@@ -7,8 +7,17 @@ export const ROLL_FRAME_MS = 130;
 /** Pause after the last roll frame before the dice count, in milliseconds. */
 export const ROLL_SETTLE_MS = 220;
 
-/** Seconds a roll without legal moves stays on screen before the turn passes by itself. */
-export const NO_MOVE_COUNTDOWN_S = 3;
+/**
+ * Choices for the seconds a roll without legal moves stays on screen before the
+ * turn passes by itself; 0 passes it at once.
+ */
+export const NO_MOVE_SECONDS = [0, 1, 2, 3] as const;
+
+/** One of {@link NO_MOVE_SECONDS}. */
+export type NoMoveSeconds = (typeof NO_MOVE_SECONDS)[number];
+
+/** Seconds a roll without legal moves stays on screen unless the settings say otherwise. */
+export const DEFAULT_NO_MOVE_SECONDS: NoMoveSeconds = 3;
 
 /** Length of one countdown step, in milliseconds. */
 export const COUNTDOWN_TICK_MS = 1000;

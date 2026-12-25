@@ -1,16 +1,46 @@
 import { useState } from "react";
-import { NAME_MAX_LENGTH } from "@/config/app.config";
+import { NAME_MAX_LENGTH, NO_MOVE_SECONDS, type NoMoveSeconds } from "@/config/app.config";
 import { BUILD_INFO, type BuildInfo } from "@/config/build-info.config";
 import type { Player } from "@/engine/backgammon.types";
 import { BLACK, WHITE } from "@/engine/position.utils";
 import { Chip } from "@/features/panel/icons.component";
-import { DEFAULT_NAMES, type SettingsData } from "@/stores/settings.store";
+import { DEFAULT_NAMES, type SettingsData, type Theme } from "@/stores/settings.store";
 import { formatBuildTime, isSha, SHORT_SHA_LENGTH } from "./build-info.utils";
 import { Modal } from "./modal.component";
 
 /** Settings fields that are on/off switches. */
 type BooleanSetting =
   "anim" | "cube" | "jacoby" | "flip" | "hints" | "pointNumbers" | "exactBearOff";
+
+/** One option of a {@link RadioGroup}. */
+interface RadioOption<Value> {
+  /** Value the option stands for. */
+  value: Value;
+  /** Text next to the button. */
+  label: string;
+  /** Full name for screen readers when the text is abbreviated. */
+  spokenLabel?: string;
+}
+
+/** Theme choices. */
+const THEME_OPTIONS: readonly RadioOption<Theme>[] = [
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
+
+/** Radio option of a waiting time before the handover. */
+function secondsOption(seconds: NoMoveSeconds): RadioOption<NoMoveSeconds> {
+  if (seconds === 0) return { value: seconds, label: "Immediately" };
+
+  return {
+    value: seconds,
+    label: `${seconds} s`,
+    spokenLabel: seconds === 1 ? "1 second" : `${seconds} seconds`,
+  };
+}
+
+/** Choices for the waiting time before the handover. */
+const NO_MOVE_OPTIONS: readonly RadioOption<NoMoveSeconds>[] = NO_MOVE_SECONDS.map(secondsOption);
 
 /** Props of {@link SettingsDialog}. */
 interface SettingsDialogProps {
@@ -79,6 +109,51 @@ function Checkbox({ label, checked, onChange }: CheckboxProps) {
   );
 }
 
+/** Props of {@link RadioGroup}. */
+interface RadioGroupProps<Value> {
+  /** Name shared by the radio buttons. */
+  name: string;
+  /** Text in front of the options. */
+  legend: string;
+  /** The options in display order. */
+  options: readonly RadioOption<Value>[];
+  /** Chosen value. */
+  value: Value;
+  /** Called with the newly chosen value. */
+  onChange: (value: Value) => void;
+  /** Puts the legend on its own line above the options. */
+  stacked?: boolean;
+}
+
+/** Radio buttons for one choice out of a few. */
+function RadioGroup<Value extends string | number>({
+  name,
+  legend,
+  options,
+  value,
+  onChange,
+  stacked = false,
+}: RadioGroupProps<Value>) {
+  return (
+    <fieldset className={stacked ? "stacked" : undefined}>
+      <legend>{legend}</legend>
+      {options.map((option) => (
+        <label key={option.value}>
+          <input
+            type="radio"
+            name={name}
+            value={option.value}
+            aria-label={option.spokenLabel}
+            checked={value === option.value}
+            onChange={() => onChange(option.value)}
+          />{" "}
+          {option.label}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
 /** Player names, game options, theme and build information. */
 export function SettingsDialog({
   settings,
@@ -96,6 +171,7 @@ export function SettingsDialog({
     hints: settings.hints,
     pointNumbers: settings.pointNumbers,
     exactBearOff: settings.exactBearOff,
+    noMoveSeconds: settings.noMoveSeconds,
   });
 
   /** Changes some form fields. */
@@ -164,29 +240,23 @@ export function SettingsDialog({
         </section>
         <section aria-labelledby="set-display">
           <h3 id="set-display">Board and display</h3>
-          <fieldset className="theme">
-            <legend>Theme</legend>
-            <label>
-              <input
-                type="radio"
-                name="theme"
-                value="light"
-                checked={form.theme === "light"}
-                onChange={() => edit({ theme: "light" })}
-              />{" "}
-              Light
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="theme"
-                value="dark"
-                checked={form.theme === "dark"}
-                onChange={() => edit({ theme: "dark" })}
-              />{" "}
-              Dark
-            </label>
-          </fieldset>
+          <div className="choices">
+            <RadioGroup
+              name="theme"
+              legend="Theme"
+              options={THEME_OPTIONS}
+              value={form.theme}
+              onChange={(theme) => edit({ theme })}
+            />
+            <RadioGroup
+              name="no-move-seconds"
+              legend="Hand over when no move is possible"
+              options={NO_MOVE_OPTIONS}
+              value={form.noMoveSeconds}
+              onChange={(noMoveSeconds) => edit({ noMoveSeconds })}
+              stacked
+            />
+          </div>
           <div className="toggles">
             {toggle("hints", "Show possible moves of a selected checker")}
             {toggle("pointNumbers", "Show numbers below field")}

@@ -185,6 +185,64 @@ describe("App", () => {
     vi.useRealTimers();
   });
 
+  describe("waiting time without a move", () => {
+    /** White on the bar against a closed home board: no roll can be played. */
+    const pos = makePosition({ 1: 14, 19: -2, 20: -2, 21: -2, 22: -2, 23: -2, 24: -2 }, [1, 0]);
+
+    beforeEach(() => vi.useFakeTimers());
+
+    afterEach(() => {
+      vi.useRealTimers();
+      useSettingsStore.setState({ noMoveSeconds: 3 });
+    });
+
+    it.each([1, 2, 3] as const)("passes the turn after %i seconds", (seconds) => {
+      useSettingsStore.setState({ noMoveSeconds: seconds });
+      loadGame({ phase: "nomove", turn: 0, turns: 2, dice: [6, 5], pos, turnStart: pos });
+      render(<App />);
+      expect(within(panel(/White/)).getByText(`No move possible · ${seconds}`)).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(seconds * 1000 - 1));
+      expect(game().phase).toBe("nomove");
+      act(() => vi.advanceTimersByTime(1));
+      expect(game()).toMatchObject({ phase: "preroll", turn: 1 });
+    });
+
+    it("passes the turn at once with 'Immediately' and leaves the note", () => {
+      loadGame({ phase: "preroll", turn: 0, turns: 2, pos });
+      mockRolls(6, 5);
+      render(<App />);
+      fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Menu" }));
+      fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+      fireEvent.click(screen.getByRole("radio", { name: "Immediately" }));
+      fireEvent.click(screen.getByRole("button", { name: "Save" }));
+      fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Roll" }));
+      expect(game()).toMatchObject({ phase: "preroll", turn: 1, turns: 3 });
+      expect(screen.queryByText(/No move possible/)).toBeNull();
+      expect(screen.getByText("White rolled 6-5: no move · Round 2")).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(5000));
+      expect(game()).toMatchObject({ phase: "preroll", turn: 1, turns: 3 });
+    });
+
+    it("passes the turn at once when a saved no-move roll is loaded with 'Immediately'", () => {
+      useSettingsStore.setState({ noMoveSeconds: 0 });
+      loadGame({ phase: "nomove", turn: 0, turns: 2, dice: [6, 5], pos, turnStart: pos });
+      render(<App />);
+      expect(game()).toMatchObject({ phase: "preroll", turn: 1, turns: 3 });
+    });
+
+    it("keeps the length of a countdown that is already running", () => {
+      loadGame({ phase: "nomove", turn: 0, turns: 2, dice: [6, 5], pos, turnStart: pos });
+      render(<App />);
+      act(() => vi.advanceTimersByTime(1000));
+      act(() => useSettingsStore.setState({ noMoveSeconds: 0 }));
+      expect(within(panel(/White/)).getByText("No move possible · 2")).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(1999));
+      expect(game().phase).toBe("nomove");
+      act(() => vi.advanceTimersByTime(1));
+      expect(game().turn).toBe(1);
+    });
+  });
+
   it("hands over at once from the no-move panel", () => {
     const pos = makePosition({ 1: 14, 19: -2, 20: -2, 21: -2, 22: -2, 23: -2, 24: -2 }, [1, 0]);
     loadGame({ phase: "nomove", turn: 0, turns: 2, dice: [6, 5], pos, turnStart: pos });
