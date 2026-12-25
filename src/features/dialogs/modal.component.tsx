@@ -11,10 +11,12 @@ interface ModalProps {
   children: ReactNode;
   /** Use the wide box, e.g. for two-column content. */
   wide?: boolean;
+  /** Keep everything but the `.scroll` area in place, e.g. for a long list. */
+  list?: boolean;
 }
 
 /** Modal dialog shell: veil, framed box, focus on open, Escape closes; faces Black when flipped. */
-export function Modal({ title, onClose, children, wide = false }: ModalProps) {
+export function Modal({ title, onClose, children, wide = false, list = false }: ModalProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const flipped = useDialogFlip();
 
@@ -32,10 +34,12 @@ export function Modal({ title, onClose, children, wide = false }: ModalProps) {
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  const boxClass = ["box", wide && "wide", list && "list"].filter(Boolean).join(" ");
+
   return (
     <div className={flipped ? "dlg flip" : "dlg"}>
       <div
-        className={wide ? "box wide" : "box"}
+        className={boxClass}
         role="dialog"
         aria-modal="true"
         aria-labelledby="dlg-title"

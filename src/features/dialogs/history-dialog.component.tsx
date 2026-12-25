@@ -1,6 +1,12 @@
+import { useState } from "react";
 import { BLACK, WHITE } from "@/engine/position.utils";
 import { Chip } from "@/features/panel/icons.component";
-import { type HistoryEntry, totalsByWinner, winStats } from "@/stores/history.store";
+import {
+  type HistoryEntry,
+  totalsByWinner,
+  visibleHistory,
+  winStats,
+} from "@/stores/history.store";
 import { Modal } from "./modal.component";
 import { formatEnded, historyResultText, plural } from "./result-text.utils";
 
@@ -16,18 +22,32 @@ interface HistoryDialogProps {
   onClose: () => void;
 }
 
-/** All recorded games, newest first, with wins and points per player. */
+/**
+ * Recorded games, newest first, with wins and points per player. Shows only
+ * fully played games until "Show all games" is switched on.
+ */
 export function HistoryDialog({ entries, names, onAskClear, onClose }: HistoryDialogProps) {
-  const newestFirst = entries.slice().reverse();
+  const [showAll, setShowAll] = useState(false);
+  const visible = visibleHistory(entries, showAll);
+  const newestFirst = visible.slice().reverse();
   const totals = totalsByWinner(newestFirst);
-  const stats = winStats(entries);
+  const stats = winStats(visible);
 
   return (
-    <Modal title="Game history" onClose={onClose}>
+    <Modal title="Game history" onClose={onClose} list>
       <p className="stats" data-testid="stats">
-        Completed games: <b>{stats.completed}</b> · <Chip player={WHITE} /> {names[WHITE]}:{" "}
-        <b>{plural(stats.wins[WHITE], "win")}</b> · <Chip player={BLACK} /> {names[BLACK]}:{" "}
-        <b>{plural(stats.wins[BLACK], "win")}</b>
+        {showAll ? (
+          <>
+            Games: <b>{visible.length}</b> ({stats.completed} completed,{" "}
+            {visible.length - stats.completed} not finished)
+          </>
+        ) : (
+          <>
+            Fully played games: <b>{stats.completed}</b>
+          </>
+        )}{" "}
+        · <Chip player={WHITE} /> {names[WHITE]}: <b>{plural(stats.wins[WHITE], "win")}</b> ·{" "}
+        <Chip player={BLACK} /> {names[BLACK]}: <b>{plural(stats.wins[BLACK], "win")}</b>
       </p>
       {totals.length > 0 && (
         <p data-testid="totals">
@@ -39,6 +59,14 @@ export function HistoryDialog({ entries, names, onAskClear, onClose }: HistoryDi
           ))}
         </p>
       )}
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={showAll}
+          onChange={(event) => setShowAll(event.target.checked)}
+        />
+        Show all games
+      </label>
       {newestFirst.length ? (
         <div className="scroll">
           <table>
@@ -69,13 +97,17 @@ export function HistoryDialog({ entries, names, onAskClear, onClose }: HistoryDi
           </table>
         </div>
       ) : (
-        <p>No games yet. Finished and abandoned games appear here.</p>
+        <p>
+          {entries.length
+            ? "No fully played games yet."
+            : "No games yet. Finished and abandoned games appear here."}
+        </p>
       )}
       <div className="row">
         <button type="button" className="pri" onClick={onClose}>
           Close
         </button>
-        {newestFirst.length > 0 && (
+        {entries.length > 0 && (
           <button type="button" className="sm" onClick={onAskClear}>
             Clear history
           </button>

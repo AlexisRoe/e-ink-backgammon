@@ -90,6 +90,19 @@ export interface HistoryState {
   clear: () => void;
 }
 
+/** How a fully played game ends: one player bore off all checkers. */
+const FULLY_PLAYED: FinishHow = "borne off";
+
+/** The games to show: every entry, or only fully played games (no resigned, declined or abandoned ones). */
+export function visibleHistory(
+  entries: readonly HistoryEntry[],
+  showAll: boolean,
+): readonly HistoryEntry[] {
+  if (showAll) return entries;
+
+  return entries.filter((entry) => entry.finished && entry.how === FULLY_PLAYED);
+}
+
 /** Per-player totals over all finished games. */
 export interface PlayerTotal {
   /** Winner name. */
