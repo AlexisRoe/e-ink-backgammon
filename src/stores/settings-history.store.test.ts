@@ -50,6 +50,12 @@ describe("settings", () => {
     });
   });
 
+  it("shows the point numbers unless they are switched off", () => {
+    expect(sanitizeSettings({}).pointNumbers).toBe(true);
+    expect(sanitizeSettings({ pointNumbers: 0 }).pointNumbers).toBe(true);
+    expect(sanitizeSettings({ pointNumbers: false }).pointNumbers).toBe(false);
+  });
+
   it("persists saved settings", () => {
     useSettingsStore.getState().save({ ...DEFAULT_SETTINGS, theme: "dark", names: ["A", "B"] });
     expect(useSettingsStore.getState().theme).toBe("dark");

@@ -9,7 +9,8 @@ import { formatBuildTime, isSha, SHORT_SHA_LENGTH } from "./build-info.utils";
 import { Modal } from "./modal.component";
 
 /** Settings fields that are on/off switches. */
-type BooleanSetting = "anim" | "cube" | "jacoby" | "flip" | "hints" | "exactBearOff";
+type BooleanSetting =
+  "anim" | "cube" | "jacoby" | "flip" | "hints" | "pointNumbers" | "exactBearOff";
 
 /** Props of {@link SettingsDialog}. */
 interface SettingsDialogProps {
@@ -93,6 +94,7 @@ export function SettingsDialog({
     flip: settings.flip,
     theme: settings.theme,
     hints: settings.hints,
+    pointNumbers: settings.pointNumbers,
     exactBearOff: settings.exactBearOff,
   });
 
@@ -187,6 +189,7 @@ export function SettingsDialog({
           </fieldset>
           <div className="toggles">
             {toggle("hints", "Show possible moves of a selected checker")}
+            {toggle("pointNumbers", "Show numbers below field")}
             {toggle("anim", "Dice roll animation")}
             {toggle("flip", "Turn Black’s side upside down (face-to-face play)")}
           </div>

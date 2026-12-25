@@ -25,6 +25,8 @@ interface BoardProps {
   cubeEnabled: boolean;
   /** Outline the reachable targets of the selected checker; taps work either way. */
   showTargets: boolean;
+  /** Draw the point numbers; the boxes of movable points stay either way. */
+  showNumbers: boolean;
   /** Board turned by 90° for a portrait screen. */
   portrait: boolean;
   /** Face-to-face play: Black's labels (numbers in Black's view, counts, markers) are turned towards Black. */
@@ -49,6 +51,7 @@ function BoardView({
   moving,
   cubeEnabled,
   showTargets,
+  showNumbers,
   portrait,
   flipBlack,
   layoutKey,
@@ -76,6 +79,7 @@ function BoardView({
             perspective={perspective}
             sources={moving ? sources : NO_KEYS}
             outlined={outlined}
+            showNumbers={showNumbers}
             portrait={portrait}
             flipped={flipBlack && perspective === BLACK}
           />

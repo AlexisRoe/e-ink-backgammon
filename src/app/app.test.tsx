@@ -113,6 +113,24 @@ describe("App", () => {
     expect(game().played).toEqual([{ from: 13, to: 7, die: 6 }]);
   });
 
+  it("hides the point numbers from the settings and keeps the movable points boxed", () => {
+    render(<App />);
+    playOpening(6, 1, 6, 1);
+    /** Point numbers drawn around the board. */
+    const numbers = () => document.querySelectorAll("[data-layer='base'] text").length;
+    expect(numbers()).toBe(24);
+    const boxes = document.querySelectorAll("[data-source] rect").length;
+    expect(boxes).toBeGreaterThan(0);
+    fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Show numbers below field" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(numbers()).toBe(0);
+    expect(document.querySelectorAll("[data-source] rect")).toHaveLength(boxes);
+    expect(JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) ?? "{}").pointNumbers).toBe(false);
+    useSettingsStore.setState({ pointNumbers: true });
+  });
+
   it("lets the player choose between routes that hit differently", () => {
     const pos = makePosition({ 13: 1, 1: 14, 9: -1, 24: -14 });
     loadGame({ phase: "moving", turn: 0, dice: [6, 4], pos, turnStart: pos });

@@ -61,6 +61,8 @@ interface BoardBaseProps {
   sources: ReadonlySet<string>;
   /** Points outlined as reachable targets. */
   outlined: ReadonlySet<string>;
+  /** Draw the point numbers; the boxes of movable sources stay either way. */
+  showNumbers: boolean;
   /** Counter-rotates the numbers for the turned portrait board. */
   portrait: boolean;
   /** Turns the numbers towards Black (face-to-face play while Black's numbering is shown). */
@@ -73,8 +75,8 @@ interface PointProps {
   geo: Geometry;
   /** Point number 1–24 in White's numbering. */
   point: number;
-  /** Number shown to the player in perspective. */
-  label: number;
+  /** Number shown to the player in perspective, or null for none. */
+  label: number | null;
   /** Outline the triangle as a reachable target. */
   outlined: boolean;
   /** Box the number as a movable source. */
@@ -115,17 +117,19 @@ function BoardPoint({ geo, point, label, outlined, source, portrait, flipped }: 
             fill={INK}
           />
         )}
-        <SvgText
-          x={x}
-          y={labelY}
-          size={source ? SOURCE_NUMBER_SIZE : POINT_NUMBER_SIZE}
-          fill={source ? PAPER : INK}
-          weight={source ? FONT_WEIGHT_BOLD : FONT_WEIGHT_REGULAR}
-          portrait={portrait}
-          flipped={flipped}
-        >
-          {label}
-        </SvgText>
+        {label !== null && (
+          <SvgText
+            x={x}
+            y={labelY}
+            size={source ? SOURCE_NUMBER_SIZE : POINT_NUMBER_SIZE}
+            fill={source ? PAPER : INK}
+            weight={source ? FONT_WEIGHT_BOLD : FONT_WEIGHT_REGULAR}
+            portrait={portrait}
+            flipped={flipped}
+          >
+            {label}
+          </SvgText>
+        )}
       </g>
     </>
   );
@@ -170,7 +174,18 @@ function BoardFrame({ geo }: { geo: Geometry }) {
 }
 
 /** Draws the static board for {@link BoardBase}. */
-function BoardBaseView({ geo, perspective, sources, outlined, portrait, flipped }: BoardBaseProps) {
+function BoardBaseView({
+  geo,
+  perspective,
+  sources,
+  outlined,
+  showNumbers,
+  portrait,
+  flipped,
+}: BoardBaseProps) {
+  /** Number of `point` as the player in perspective counts. */
+  const numberOf = (point: number) => (perspective === WHITE ? point : BAR_PIP - point);
+
   return (
     <g data-layer="base">
       <BoardFrame geo={geo} />
@@ -179,7 +194,7 @@ function BoardBaseView({ geo, perspective, sources, outlined, portrait, flipped 
           key={point}
           geo={geo}
           point={point}
-          label={perspective === WHITE ? point : BAR_PIP - point}
+          label={showNumbers ? numberOf(point) : null}
           outlined={outlined.has(String(point))}
           source={sources.has(String(point))}
           portrait={portrait}
@@ -199,6 +214,7 @@ export const BoardBase = memo(
   (prev, next) =>
     prev.geo === next.geo &&
     prev.perspective === next.perspective &&
+    prev.showNumbers === next.showNumbers &&
     prev.portrait === next.portrait &&
     prev.flipped === next.flipped &&
     sameKeys(prev.sources, next.sources) &&

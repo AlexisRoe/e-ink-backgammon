@@ -2,6 +2,13 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Detailed release documents are in [docs/releases](docs/releases) and published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
 
+## [1.6.0] – 2026-12-25
+
+A board without numbers, for those who like it calmer. Release document: [docs/releases/v1.6.0.md](docs/releases/v1.6.0.md).
+
+### Added
+- **"Show numbers below field" in the settings** (#35), on by default. Switched off, the point numbers around the board are not drawn. The black boxes of the points you can move from stay, without a number.
+
 ## [1.5.1] – 2026-12-25
 
 The turn button moves to the right. Release document: [docs/releases/v1.5.1.md](docs/releases/v1.5.1.md).
@@ -143,6 +150,7 @@ First release: the e-ink prototype as an installable, offline-first PWA. Release
 - Self-hosted font instead of Google Fonts; no third-party origins.
 - Hardened development setup: exact dependency pins, `ignore-scripts`, `npm audit` and signature checks, SHA-pinned GitHub Actions, CodeQL, dependency review, gitleaks and Dependabot.
 
+[1.6.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.6.0
 [1.5.1]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.5.1
 [1.5.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.5.0
 [1.4.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.4.0

@@ -24,6 +24,8 @@ export interface SettingsData {
   theme: Theme;
   /** Outline the points a selected checker can reach. */
   hints: boolean;
+  /** Draw the point numbers around the board. */
+  pointNumbers: boolean;
   /** Bear off only with the exact number (applies to new games). */
   exactBearOff: boolean;
 }
@@ -37,6 +39,7 @@ export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
   flip: false,
   theme: "light",
   hints: true,
+  pointNumbers: true,
   exactBearOff: false,
 };
 
@@ -67,6 +70,7 @@ export function sanitizeSettings(value: unknown): SettingsData {
     flip: flag("flip"),
     theme: stored.theme === "dark" ? "dark" : "light",
     hints: flag("hints"),
+    pointNumbers: flag("pointNumbers"),
     exactBearOff: flag("exactBearOff"),
   };
 }
