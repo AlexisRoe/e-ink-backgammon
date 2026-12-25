@@ -216,6 +216,59 @@ describe("App", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  describe("turning a dialog", () => {
+    const veil = () => screen.getByRole("dialog").parentElement;
+    const turn = () => screen.getByRole("button", { name: "Turn to the other player" });
+    const openMenu = (name: RegExp) =>
+      fireEvent.click(within(panel(name)).getByRole("button", { name: "Menu" }));
+
+    it("turns the open dialog and keeps the direction for dialogs opened from it", () => {
+      useSettingsStore.setState({ flip: true });
+      render(<App />);
+      openMenu(/White/);
+      expect(veil()).not.toHaveClass("flip");
+      turn().focus();
+      fireEvent.click(turn());
+      expect(veil()).toHaveClass("flip");
+      expect(screen.getByRole("dialog")).toContainElement(document.activeElement as HTMLElement);
+      fireEvent.click(turn());
+      expect(veil()).not.toHaveClass("flip");
+
+      fireEvent.click(turn());
+      fireEvent.click(screen.getByRole("button", { name: "History" }));
+      expect(screen.getByRole("dialog", { name: "Game history" }).parentElement).toHaveClass(
+        "flip",
+      );
+      fireEvent.keyDown(document, { key: "Escape" });
+      expect(screen.queryByRole("dialog")).toBeNull();
+
+      openMenu(/White/);
+      expect(veil()).not.toHaveClass("flip");
+      useSettingsStore.setState({ flip: false });
+    });
+
+    it("lets the next result face its winner after a dialog was turned", () => {
+      useSettingsStore.setState({ flip: true });
+      loadGame({ phase: "preroll", turn: 0, turns: 2 });
+      render(<App />);
+      openMenu(/White/);
+      fireEvent.click(turn());
+      fireEvent.click(screen.getByRole("button", { name: "Black resigns" }));
+      expect(screen.getByRole("dialog", { name: "White wins" }).parentElement).not.toHaveClass(
+        "flip",
+      );
+      expect(turn()).toBeInTheDocument();
+      useSettingsStore.setState({ flip: false });
+    });
+
+    it("offers no turn button without face-to-face play", () => {
+      useSettingsStore.setState({ flip: false });
+      render(<App />);
+      openMenu(/Black/);
+      expect(screen.queryByRole("button", { name: "Turn to the other player" })).toBeNull();
+    });
+  });
+
   it("opens rules and history from the menu; Escape closes", () => {
     render(<App />);
     fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Menu" }));
