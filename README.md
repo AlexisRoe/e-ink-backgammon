@@ -59,7 +59,7 @@ Details: [SECURITY.md](SECURITY.md) and the [ADRs](docs/decisions).
 | **Themes**            | Light (default) and dark, chosen in the settings. Checkers keep their colours in both themes.                                                                                                                                                                                                    |
 | **Offline & updates** | Installable PWA that works fully offline and opens in landscape. New versions install and load automatically, with no prompt and no lost game.                                                                                                                                                                          |
 | **Resume**            | Close the app at any point and continue exactly where you stopped.                                                                                                                                                                                                                               |
-| **About**             | Settings show the application name, version, build time and the GitHub commit of the running build.                                                                                                                                                                                              |
+| **About**             | The About tab of the settings shows the application name, version, build time and the GitHub commit of the running build.                                                                                                                                                                                              |
 
 ## How to play
 
@@ -80,7 +80,7 @@ White moves from point 24 toward 1, Black the opposite way. The short rules are 
 | ![Opening roll](screenshots/opening.png) **Opening:** the higher die starts, the other is crossed out                                             | ![Before the roll](screenshots/last-move.png) **Before the roll:** Roll / Double, where the opponent landed |
 | ![Double offered](screenshots/double-offer.png) **Double offered:** Take or Drop                                                                  | ![Route choice](screenshots/route-choice.png) **Route choice:** same target, different hits                 |
 | ![Game over](screenshots/game-over.png) **Game over:** points, result and rounds                                                                  | ![History](screenshots/history.png) **History** with totals per player                                      |
-| ![Settings](screenshots/settings.png) **Settings:** names, options, theme, build info                                                             | ![Rules](screenshots/rules.png) **Rules in brief**                                                          |
+| ![Settings](screenshots/settings.png) **Settings:** grouped into five tabs                                                             | ![Rules](screenshots/rules.png) **Rules in brief**                                                          |
 | ![Dialog turned to the other player](screenshots/turned-dialog.png) **Turned dialog:** the round button turns any dialog in face-to-face play | ![Board without point numbers](screenshots/no-numbers.png) **Numbers off:** the black boxes still mark the points you can move from |
 | ![Two checkers selected after a double](screenshots/several-checkers.png) **Several checkers:** after a double, two selected checkers and the targets both can reach | |
 
@@ -106,7 +106,7 @@ src/
     board/      SVG board in memoised layers, layout hook, geometry, hit testing, tap handling
     panel/      player rails: name, dice, message, buttons
     dice/       die SVG and the hard-cut roll animation
-    dialogs/    menu, settings (+ about), history, rules, game over, route choice
+    dialogs/    menu, settings (tabs, + about), history, rules, game over, route choice
   hooks/        PWA auto update, Trusted Types policy, theme, viewport
   app/          game-screen hook (rolls, taps, dialogs) and the composition of rails, board and dialogs
 ```
