@@ -12,6 +12,7 @@ import { opponent, WHITE } from "@/engine/position.utils";
 import {
   isComplete,
   isUntouched,
+  maxGroupSize,
   movableSources,
   routeGroups,
   targetsFor,
@@ -55,7 +56,9 @@ export interface GameController {
   game: Game;
   /** Selected checker location, or null. */
   selected: MoveFrom | null;
-  /** Reachable targets of the selected checker (empty while the board is frozen). */
+  /** Number of checkers selected there; more than one only after a double. */
+  selectedCount: number;
+  /** Targets all selected checkers can reach (empty while the board is frozen). */
   targets: Targets;
   /** Locations the next checker can move from. */
   sources: ReadonlySet<string>;
@@ -101,12 +104,13 @@ export interface GameController {
  * runs dice rolls through `animation` and keeps track of the open dialog.
  */
 export function useGameController(animation: RollAnimation): GameController {
-  const { game, sequences, maxLen, selected } = useGameStore(
+  const { game, sequences, maxLen, selected, selectedCount } = useGameStore(
     useShallow((state) => ({
       game: state.game,
       sequences: state.sequences,
       maxLen: state.maxLen,
       selected: state.selected,
+      selectedCount: state.selectedCount,
     })),
   );
   const actions = useGameStore.getState();
@@ -136,8 +140,9 @@ export function useGameController(animation: RollAnimation): GameController {
     [game.phase, sequences, game.played],
   );
   const targets = useMemo(
-    () => (selected === null ? NO_TARGETS : targetsFor(sequences, game.played, selected)),
-    [sequences, game.played, selected],
+    () =>
+      selected === null ? NO_TARGETS : targetsFor(sequences, game.played, selected, selectedCount),
+    [sequences, game.played, selected, selectedCount],
   );
 
   const closeDialog = useCallback(() => setDialog(null), []);
@@ -212,15 +217,19 @@ export function useGameController(animation: RollAnimation): GameController {
   const onBoardTap = useStableCallback((location: BoardLocation) => {
     if (!moving || isComplete(game, maxLen)) return;
 
-    const tap = decideTap(location, selected, targets, sources);
+    const canAdd =
+      selected !== null && selectedCount < maxGroupSize(sequences, game.played, selected);
+    const tap = decideTap(location, selected, targets, sources, canAdd);
 
     if (tap.type === "move") moveToTarget(tap.options);
     else if (tap.type === "select") actions.select(tap.src);
+    else if (tap.type === "add") actions.addToSelection();
   });
 
   return {
     game,
     selected,
+    selectedCount,
     targets: moving ? targets : NO_TARGETS,
     sources,
     moving,

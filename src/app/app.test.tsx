@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { geometry, pointX, slotY } from "@/features/board/board-geometry.utils";
+import { barSlot, geometry, pointX, slotY } from "@/features/board/board-geometry.utils";
 import { SETTINGS_STORAGE_KEY } from "@/storage/storage.constants";
 import { useGameStore } from "@/stores/game.store";
 import { useHistoryStore } from "@/stores/history.store";
@@ -129,6 +129,134 @@ describe("App", () => {
     expect(document.querySelectorAll("[data-source] rect")).toHaveLength(boxes);
     expect(JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) ?? "{}").pointNumbers).toBe(false);
     useSettingsStore.setState({ pointNumbers: true });
+  });
+
+  describe("several checkers after a double", () => {
+    /** Loads White on turn with a double of `die` in `pos`. */
+    const loadDouble = (die: number, pos: ReturnType<typeof makePosition>) =>
+      loadGame({
+        phase: "moving",
+        turn: 0,
+        turns: 2,
+        dice: [die, die, die, die],
+        pos,
+        turnStart: pos,
+      });
+    const START = makePosition({ 24: 2, 13: 5, 8: 3, 6: 5, 1: -2, 12: -5, 17: -3, 19: -5 });
+    /** Number of ringed checkers. */
+    const rings = () => screen.queryAllByTestId("selection").length;
+
+    it.each([2, 3, 4])("moves %i checkers with one tap on the target", (count) => {
+      loadDouble(3, START);
+      render(<App />);
+
+      for (let n = 1; n <= count; n++) {
+        tapPoint(13);
+        expect(rings()).toBe(n);
+      }
+
+      tapPoint(10);
+      expect(game().pos.pts[10]).toBe(count);
+      expect(game().pos.pts[13]).toBe(5 - count);
+      // Four checkers use up the double, so the turn passes.
+      expect(game().turn).toBe(count === 4 ? 1 : 0);
+      expect(game().played).toHaveLength(count === 4 ? 0 : count);
+      expect(rings()).toBe(0);
+    });
+
+    it("clears the selection with one more tap after the most that can move", () => {
+      loadDouble(3, START);
+      render(<App />);
+      for (const expected of [1, 2, 0, 1]) {
+        tapPoint(24);
+        expect(rings()).toBe(expected);
+      }
+    });
+
+    it("starts again with one checker on another stack and drops far targets of a group", () => {
+      loadDouble(3, START);
+      render(<App />);
+      tapPoint(13);
+      expect(document.querySelector("[data-target='4']")).not.toBeNull();
+      tapPoint(13);
+      expect(document.querySelector("[data-target='4']")).toBeNull();
+      expect(document.querySelector("[data-target='7']")).not.toBeNull();
+      tapPoint(8);
+      expect(rings()).toBe(1);
+    });
+
+    it("plays the remaining dice after a group move, two steps at a time too", () => {
+      loadDouble(3, START);
+      render(<App />);
+      tapPoint(13);
+      tapPoint(13);
+      tapPoint(10);
+      expect(game().played).toHaveLength(2);
+      tapPoint(6);
+      tapPoint(6);
+      tapPoint(6);
+      // Only two dice are left, so the third tap clears the selection.
+      expect(rings()).toBe(0);
+      tapPoint(6);
+      tapPoint(6);
+      tapPoint(3);
+      expect(game().turn).toBe(1);
+      expect(game().pos.pts[3]).toBe(2);
+    });
+
+    it("moves two checkers two steps with one tap", () => {
+      loadDouble(3, START);
+      render(<App />);
+      tapPoint(13);
+      tapPoint(13);
+      tapPoint(7);
+      expect(game().pos.pts[7]).toBe(2);
+      expect(game().turn).toBe(1);
+    });
+
+    it("hits a blot with the first checker of the group", () => {
+      loadDouble(3, makePosition({ 13: 5, 6: 10, 10: -1, 1: -14 }));
+      render(<App />);
+      tapPoint(13);
+      tapPoint(13);
+      tapPoint(10);
+      expect(game().pos.bar[1]).toBe(1);
+      expect(game().pos.pts[10]).toBe(2);
+    });
+
+    it("enters several checkers from the bar, starting with one selected", () => {
+      loadDouble(3, makePosition({ 6: 12, 1: -15 }, [3, 0]));
+      render(<App />);
+      expect(rings()).toBe(1);
+      const svg = screen.getByRole("img", { name: "Backgammon board" });
+      const bar = barSlot(GEO, 0, 0);
+      fireEvent.click(svg, { clientX: bar.x, clientY: bar.y });
+      fireEvent.click(svg, { clientX: bar.x, clientY: bar.y });
+      expect(rings()).toBe(3);
+      tapPoint(22);
+      expect(game().pos.bar[0]).toBe(0);
+      expect(game().pos.pts[22]).toBe(3);
+    });
+
+    it("wins by bearing off the last checkers together", () => {
+      loadDouble(6, makePosition({ 2: 3, 24: -15 }));
+      render(<App />);
+      tapPoint(2);
+      tapPoint(2);
+      tapPoint(2);
+      const svg = screen.getByRole("img", { name: "Backgammon board" });
+      fireEvent.click(svg, { clientX: GEO.trayX + GEO.trayWidth / 2, clientY: 700 });
+      expect(game()).toMatchObject({ phase: "over", winner: 0 });
+    });
+
+    it("still deselects with the second tap when the dice differ", () => {
+      loadGame({ phase: "moving", turn: 0, turns: 2, dice: [6, 1], pos: START, turnStart: START });
+      render(<App />);
+      tapPoint(13);
+      expect(rings()).toBe(1);
+      tapPoint(13);
+      expect(rings()).toBe(0);
+    });
   });
 
   it("lets the player choose between routes that hit differently", () => {

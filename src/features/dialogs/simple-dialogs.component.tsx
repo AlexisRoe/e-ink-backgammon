@@ -229,9 +229,10 @@ export function RulesDialog({ onClose }: { onClose: () => void }) {
       <p>
         <b>Playing here:</b> tap a checker; every point it can reach is outlined with the dice it
         uses — single steps and every combined stop (unless the hints are turned off in the
-        settings; tapping a reachable point still moves). Tap a marked point to move. Moves are
-        final, and the turn passes automatically once all playable dice are used. Points you can
-        move from have their number in a black box.
+        settings; tapping a reachable point still moves). Tap a marked point to move. After a
+        double, tap the same stack again to move up to four checkers together. Moves are final, and
+        the turn passes automatically once all playable dice are used. Points you can move from have
+        their number in a black box.
       </p>
       <div className="row">
         <button type="button" className="pri" onClick={onClose}>

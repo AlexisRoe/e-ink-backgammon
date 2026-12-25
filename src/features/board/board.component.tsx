@@ -15,7 +15,9 @@ interface BoardProps {
   game: Game;
   /** Selected checker location, or null. */
   selected: MoveFrom | null;
-  /** Reachable targets of the selected checker. */
+  /** Number of checkers selected there. */
+  selectedCount: number;
+  /** Targets all selected checkers can reach. */
   targets: Targets;
   /** Locations the next checker can move from (boxed while the player may move). */
   sources: ReadonlySet<string>;
@@ -46,6 +48,7 @@ interface BoardProps {
 function BoardView({
   game,
   selected,
+  selectedCount,
   targets,
   sources,
   moving,
@@ -103,6 +106,7 @@ function BoardView({
             turn={game.turn}
             dice={game.dice}
             selected={moving ? selected : null}
+            selectedCount={selectedCount}
             targets={targets}
             showTargets={showTargets}
             portrait={portrait}

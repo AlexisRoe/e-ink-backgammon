@@ -88,6 +88,24 @@ describe("minimal repaint", () => {
     }
   });
 
+  it("adding a checker to the selection touches neither the checkers nor the rails", () => {
+    const pos = makePosition({ 13: 5, 8: 3, 6: 5, 24: 2, 1: -2, 12: -5, 17: -3, 19: -5 });
+    loadGame({ phase: "moving", turn: 0, turns: 2, dice: [3, 3, 3, 3], pos, turnStart: pos });
+    render(<App />);
+    tapPoint(13);
+    const recorder = watch(board());
+    const rails = [panel(/White/), panel(/Black/)].map(watch);
+    tapPoint(13);
+    expect(screen.getAllByTestId("selection")).toHaveLength(2);
+
+    for (const node of recorder.nodes()) {
+      const layer = layerOf(node);
+      expect(layer === "selection" || (layer === "base" && node.tagName === "path")).toBe(true);
+    }
+
+    for (const rail of rails) expect(rail.nodes()).toEqual([]);
+  });
+
   it("keeps the source numbers boxed while a checker is selected", () => {
     startMoving();
     render(<App />);

@@ -6,7 +6,7 @@ import {
   RESULT_DROPPED,
   RESULT_SINGLE,
 } from "./backgammon.constants";
-import type { Move, Player, ResultLevel } from "./backgammon.types";
+import type { Move, MoveFrom, Player, ResultLevel } from "./backgammon.types";
 import type { Cube, Game, TargetOption, Targets } from "./game.types";
 import { sameMove } from "./moves.utils";
 import { opponent } from "./position.utils";
@@ -36,27 +36,53 @@ export function movableSources(sequences: readonly Move[][], played: readonly Mo
 }
 
 /**
- * Adds every stop the checker on `src` reaches in `sequence` from move
- * `firstIndex` on, as long as the same checker keeps moving.
+ * Most checkers that can move together from `src` as the next moves of the
+ * turn: up to four after a double, one otherwise, 0 when none can move.
+ */
+export function maxGroupSize(
+  sequences: readonly Move[][],
+  played: readonly Move[],
+  src: MoveFrom,
+): number {
+  let largest = 0;
+
+  for (const sequence of matchingSequences(sequences, played)) {
+    const nextMoves = sequence.slice(played.length);
+    const firstMove = nextMoves[0];
+
+    if (firstMove?.from !== src) continue;
+
+    const firstDifferent = nextMoves.findIndex((move) => !sameMove(move, firstMove));
+    largest = Math.max(largest, firstDifferent < 0 ? nextMoves.length : firstDifferent);
+  }
+
+  return largest;
+}
+
+/**
+ * Adds every stop that `groupSize` checkers from `src` reach together in
+ * `sequence` from move `firstIndex` on, as long as the same checkers keep moving.
  */
 function addRouteStops(
   targets: Targets,
   sequence: readonly Move[],
   firstIndex: number,
-  src: number | "bar",
+  src: MoveFrom,
+  groupSize: number,
 ): void {
-  let location: number | "bar" | "off" = src;
+  let location: MoveFrom | "off" = src;
   const path: Move[] = [];
 
-  for (let j = firstIndex; j < sequence.length; j++) {
-    const move = sequence[j] as Move;
+  for (let j = firstIndex; j + groupSize <= sequence.length; j += groupSize) {
+    const step = sequence.slice(j, j + groupSize);
+    const move = step[0] as Move;
 
-    if (move.from !== location) return;
+    if (move.from !== location || !step.every((other) => sameMove(other, move))) return;
 
-    path.push(move);
+    path.push(...step);
     location = move.to;
     const key = String(location);
-    const signature = path.map((step) => `${step.to}:${step.die}`).join("|");
+    const signature = path.map((stepMove) => `${stepMove.to}:${stepMove.die}`).join("|");
     const options = targets[key] ?? [];
     targets[key] = options;
 
@@ -69,19 +95,20 @@ function addRouteStops(
 }
 
 /**
- * Every location the checker on `src` can reach this turn: single steps and
- * every combined stop when the same checker keeps moving.
+ * Every location that `groupSize` checkers on `src` can reach together this
+ * turn: single steps and every combined stop when the same checkers keep moving.
  */
 export function targetsFor(
   sequences: readonly Move[][],
   played: readonly Move[],
-  src: number | "bar",
+  src: MoveFrom,
+  groupSize = 1,
 ): Targets {
   const targets: Targets = {};
 
   for (const sequence of matchingSequences(sequences, played)) {
     if (sequence[played.length]?.from === src) {
-      addRouteStops(targets, sequence, played.length, src);
+      addRouteStops(targets, sequence, played.length, src, groupSize);
     }
   }
 
