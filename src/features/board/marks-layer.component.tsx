@@ -1,11 +1,9 @@
 import { memo } from "react";
 import type { Move, MoveFrom, Player, Position } from "@/engine/backgammon.types";
 import type { TargetOption, Targets } from "@/engine/game.types";
-import { opponent } from "@/engine/position.utils";
 import { INK, PAPER } from "@/styles/theme.constants";
 import {
   type Geometry,
-  hitBarSlot,
   MAX_POINT_STACK,
   pointX,
   roundToTenth,
@@ -111,24 +109,6 @@ const HIT_TOOLTIP_GAP = 3;
 
 /** Line width of the tooltip outline, which rounds its corners. */
 const HIT_TOOLTIP_STROKE = 2;
-
-/** Space kept between the dotted bar stone and the size of a real checker. */
-const BAR_GHOST_INSET = 2;
-
-/** Line width of the dotted edge of the stone shown on the bar. */
-const BAR_GHOST_EDGE_STROKE = 4;
-
-/** Dot pattern (dot, gap) of the bar stone's edge; round caps turn the dots into circles. */
-const BAR_GHOST_EDGE_DOTS = "0.1 9";
-
-/** Radius of the bar stone's dotted inner ring, as a share of the checker radius. */
-const BAR_GHOST_INNER_SHARE = 0.62;
-
-/** Line width of the bar stone's dotted inner ring. */
-const BAR_GHOST_INNER_STROKE = 2;
-
-/** Dot pattern (dot, gap) of the bar stone's inner ring. */
-const BAR_GHOST_INNER_DOTS = "0.1 7";
 
 /** Props of {@link LastMovesLayer}. */
 interface LastMovesLayerProps {
@@ -296,40 +276,9 @@ function HitTooltip({
   );
 }
 
-/** Dotted stone on the bar where the opponent's checker would land when hit. */
-function BarGhost({ geo, pos, player }: { geo: Geometry; pos: Position; player: Player }) {
-  const { x, y } = hitBarSlot(geo, pos, player);
-
-  return (
-    <g data-bar-ghost={player}>
-      <circle
-        cx={roundToTenth(x)}
-        cy={roundToTenth(y)}
-        r={roundToTenth(geo.checkerRadius - BAR_GHOST_INSET)}
-        fill={PAPER}
-        stroke={INK}
-        strokeWidth={BAR_GHOST_EDGE_STROKE}
-        strokeDasharray={BAR_GHOST_EDGE_DOTS}
-        strokeLinecap="round"
-      />
-      <circle
-        cx={roundToTenth(x)}
-        cy={roundToTenth(y)}
-        r={roundToTenth(geo.checkerRadius * BAR_GHOST_INNER_SHARE)}
-        fill="none"
-        stroke={INK}
-        strokeWidth={BAR_GHOST_INNER_STROKE}
-        strokeDasharray={BAR_GHOST_INNER_DOTS}
-        strokeLinecap="round"
-      />
-    </g>
-  );
-}
-
 /**
  * Round marker on a reachable target, labelled with the dice used. When the
- * move hits a blot, the marker becomes a crosshair with a "HIT" tooltip and a
- * dotted stone shows where the blot goes on the bar.
+ * move hits a blot, the marker becomes a crosshair with a "HIT" tooltip.
  */
 function TargetMarker({
   geo,
@@ -371,7 +320,6 @@ function TargetMarker({
 
   return (
     <g data-target={targetKey}>
-      {hits && <BarGhost geo={geo} pos={pos} player={opponent(turn)} />}
       <circle
         cx={roundToTenth(x)}
         cy={roundToTenth(y)}

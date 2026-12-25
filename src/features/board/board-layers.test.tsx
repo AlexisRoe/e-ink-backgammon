@@ -199,7 +199,7 @@ describe("board layers", () => {
       expect(hit).toBeGreaterThan(dice ?? 0);
       expect(lines[0]?.getAttribute("transform")).toMatch(/^rotate\(180 /);
       expect(lines[1]?.getAttribute("transform")).toMatch(/^rotate\(180 /);
-      expect(host.querySelector('[data-bar-ghost="0"]')).not.toBeNull();
+      expect(host.querySelector("[data-bar-ghost]")).toBeNull();
     });
   });
 });

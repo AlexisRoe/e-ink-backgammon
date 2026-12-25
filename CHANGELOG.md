@@ -2,6 +2,13 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Detailed release documents are in [docs/releases](docs/releases) and published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
 
+## [1.3.3] – 2026-12-25
+
+A calmer board when a move can hit. Release document: [docs/releases/v1.3.3.md](docs/releases/v1.3.3.md).
+
+### Removed
+- **Dotted stone on the bar** (#25): a move that can hit no longer draws a stone on the bar. The crosshair marker and the black "HIT" tooltip stay.
+
 ## [1.3.2] – 2026-12-25
 
 Maintenance release without visible changes to the game. Release document: [docs/releases/v1.3.2.md](docs/releases/v1.3.2.md).
@@ -112,6 +119,7 @@ First release: the e-ink prototype as an installable, offline-first PWA. Release
 - Self-hosted font instead of Google Fonts; no third-party origins.
 - Hardened development setup: exact dependency pins, `ignore-scripts`, `npm audit` and signature checks, SHA-pinned GitHub Actions, CodeQL, dependency review, gitleaks and Dependabot.
 
+[1.3.3]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.3.3
 [1.3.2]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.3.2
 [1.3.1]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.3.1
 [1.3.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.3.0
