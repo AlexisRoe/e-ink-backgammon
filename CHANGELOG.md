@@ -2,6 +2,14 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Detailed release documents are in [docs/releases](docs/releases) and published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
 
+## [1.3.2] – 2026-12-25
+
+Maintenance release without visible changes to the game. Release document: [docs/releases/v1.3.2.md](docs/releases/v1.3.2.md).
+
+### Changed
+- **Dependencies updated:** the bundled Atkinson Hyperlegible font package 5.3.1, Vite 8.4.4 and its React plugin 6.3.1, Biome 2.6.11, jsdom 31.3.0, user-event 14.6.15 and newer React type definitions.
+- **Pipelines updated:** `actions/setup-node` 7.2.0 and CodeQL 4.39.7.
+
 ## [1.3.1] – 2026-12-12
 
 Clearer hits, a visible no-move roll and face-to-face text for Black. Release document: [docs/releases/v1.3.1.md](docs/releases/v1.3.1.md).
@@ -104,6 +112,7 @@ First release: the e-ink prototype as an installable, offline-first PWA. Release
 - Self-hosted font instead of Google Fonts; no third-party origins.
 - Hardened development setup: exact dependency pins, `ignore-scripts`, `npm audit` and signature checks, SHA-pinned GitHub Actions, CodeQL, dependency review, gitleaks and Dependabot.
 
+[1.3.2]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.3.2
 [1.3.1]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.3.1
 [1.3.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.3.0
 [1.2.2]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.2.2
