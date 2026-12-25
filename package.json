@@ -1,6 +1,6 @@
 {
   "name": "e-ink-backgammon",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "description": "Offline-first backgammon PWA for two players on one e-ink tablet",
   "keywords": [
     "react",

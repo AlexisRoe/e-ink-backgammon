@@ -34,11 +34,44 @@ describe("board layers", () => {
             perspective={portrait ? 1 : 0}
             sources={new Set(["6", "8"])}
             outlined={new Set(["2"])}
+            showNumbers
             portrait={portrait}
             flipped={false}
           />,
         ),
       ).toMatchSnapshot();
+    }
+  });
+
+  it("leaves out the point numbers but keeps the source boxes", () => {
+    for (const portrait of [false, true]) {
+      /** Base layer with or without point numbers. */
+      const base = (showNumbers: boolean) => {
+        const host = document.createElement("div");
+        host.innerHTML = svg(
+          <BoardBase
+            geo={GEO}
+            perspective={portrait ? 1 : 0}
+            sources={new Set(["6", "8"])}
+            outlined={new Set(["2"])}
+            showNumbers={showNumbers}
+            portrait={portrait}
+            flipped={portrait}
+          />,
+        );
+
+        return host;
+      };
+      const numbered = base(true);
+      const plain = base(false);
+      expect(numbered.querySelectorAll("text")).toHaveLength(24);
+      expect(plain.querySelectorAll("text")).toHaveLength(0);
+      expect(plain.querySelectorAll("[data-source] rect")).toHaveLength(2);
+
+      // Apart from the numbers, both boards are identical.
+      for (const text of numbered.querySelectorAll("text")) text.remove();
+
+      expect(plain.innerHTML).toBe(numbered.innerHTML);
     }
   });
 
@@ -166,6 +199,7 @@ describe("board layers", () => {
           perspective={1}
           sources={new Set()}
           outlined={new Set()}
+          showNumbers
           portrait
           flipped
         />,

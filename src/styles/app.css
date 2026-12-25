@@ -391,7 +391,7 @@ button.sm {
   grid-row: span 2;
 }
 .cols .toggles {
-  grid-row: -4 / -1;
+  grid-row: -5 / -1;
   display: grid;
   grid-template-rows: subgrid;
   align-items: start;

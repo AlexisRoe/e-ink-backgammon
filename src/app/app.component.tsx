@@ -76,6 +76,7 @@ export function App() {
       moving={controller.moving}
       cubeEnabled={settings.cube}
       showTargets={settings.hints}
+      showNumbers={settings.pointNumbers}
       portrait={portrait}
       flipBlack={settings.flip}
       layoutKey={layoutKey}
