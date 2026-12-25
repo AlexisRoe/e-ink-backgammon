@@ -5,7 +5,7 @@ import { newPosition } from "@/engine/position.utils";
 import { targetsFor } from "@/engine/turn.utils";
 import { makePosition } from "@/test/positions.utils";
 import { BoardBase } from "./board-base.component";
-import { geometry } from "./board-geometry.utils";
+import { geometry, roundToTenth, slotY } from "./board-geometry.utils";
 import { CheckersLayer } from "./checkers-layer.component";
 import { LastMovesLayer, SelectionLayer } from "./marks-layer.component";
 
@@ -122,6 +122,7 @@ describe("board layers", () => {
           turn={0}
           dice={[3, 1]}
           selected={6}
+          selectedCount={1}
           targets={targets}
           showTargets
           portrait={false}
@@ -139,6 +140,7 @@ describe("board layers", () => {
           turn={0}
           dice={[6, 6, 6, 6]}
           selected={2}
+          selectedCount={1}
           targets={offTargets}
           showTargets
           portrait
@@ -154,6 +156,7 @@ describe("board layers", () => {
           turn={0}
           dice={[3, 1]}
           selected="bar"
+          selectedCount={1}
           targets={{}}
           showTargets={false}
           portrait={false}
@@ -161,6 +164,62 @@ describe("board layers", () => {
         />,
       ),
     ).toMatchSnapshot();
+  });
+
+  describe("several selected checkers", () => {
+    /** Selection layer for `count` checkers of White on `selected` after a double of `die`. */
+    const layer = (
+      pos: ReturnType<typeof makePosition>,
+      selected: number | "bar",
+      count: number,
+      die: number,
+    ) => {
+      const dice = [die, die, die, die];
+      const host = document.createElement("div");
+      host.innerHTML = svg(
+        <SelectionLayer
+          geo={GEO}
+          pos={pos}
+          turn={0}
+          dice={dice}
+          selected={selected}
+          selectedCount={count}
+          targets={targetsFor(allSequences(pos, 0, dice).sequences, [], selected, count)}
+          showTargets
+          portrait={false}
+          flipped={false}
+        />,
+      );
+
+      return {
+        rings: [...host.querySelectorAll("[data-testid='selection']")].map((ring) =>
+          Number(ring.getAttribute("cy")),
+        ),
+        labels: Object.fromEntries(
+          [...host.querySelectorAll("[data-target]")].map((marker) => [
+            marker.getAttribute("data-target"),
+            [...marker.querySelectorAll("text")].map((text) => text.textContent).join(" "),
+          ]),
+        ),
+      };
+    };
+
+    it("rings each one from the open end and labels targets with the dice per checker", () => {
+      const { rings, labels } = layer(newPosition(), 13, 2, 3);
+      expect(rings).toEqual([slotY(GEO, 13, 4), slotY(GEO, 13, 3)].map(roundToTenth));
+      expect(labels).toEqual({ "10": "3", "7": "2×3" });
+    });
+
+    it("shows a hit when the first checker of the group hits", () => {
+      const pos = makePosition({ 13: 3, 6: 12, 10: -1, 24: -14 });
+      expect(layer(pos, 13, 3, 3).labels).toEqual({ "10": "3 HIT" });
+    });
+
+    it("rings four checkers on the bar and on a capped stack", () => {
+      const pos = makePosition({ 6: 11, 1: -15 }, [4, 0]);
+      expect(new Set(layer(pos, "bar", 4, 3).rings).size).toBe(4);
+      expect(new Set(layer(makePosition({ 13: 9, 6: 6 }), 13, 4, 3).rings).size).toBe(4);
+    });
   });
 
   describe("face-to-face", () => {
@@ -218,6 +277,7 @@ describe("board layers", () => {
           turn={1}
           dice={[3, 1]}
           selected={19}
+          selectedCount={1}
           targets={targets}
           showTargets
           portrait={false}

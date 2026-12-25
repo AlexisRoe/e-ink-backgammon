@@ -2,6 +2,17 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Detailed release documents are in [docs/releases](docs/releases) and published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
 
+## [1.8.0] – 2026-12-25
+
+Doubles in fewer taps. Release document: [docs/releases/v1.8.0.md](docs/releases/v1.8.0.md).
+
+### Added
+- **Move several checkers at once after a double** (#37): tapping the same stack again selects one more checker, up to as many as can move together. One tap on the target moves them all. Works from the bar and when bearing off.
+
+### Changed
+- After a double, the second tap on a stack adds a checker instead of clearing the selection; one more tap after the last possible checker clears it. Other rolls behave as before.
+- Up to four checkers are drawn on the bar before a number shows the count; it was three.
+
 ## [1.7.0] – 2026-12-25
 
 You decide how long a roll without a move stays on screen. Release document: [docs/releases/v1.7.0.md](docs/releases/v1.7.0.md).
@@ -157,6 +168,7 @@ First release: the e-ink prototype as an installable, offline-first PWA. Release
 - Self-hosted font instead of Google Fonts; no third-party origins.
 - Hardened development setup: exact dependency pins, `ignore-scripts`, `npm audit` and signature checks, SHA-pinned GitHub Actions, CodeQL, dependency review, gitleaks and Dependabot.
 
+[1.8.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.8.0
 [1.7.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.7.0
 [1.6.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.6.0
 [1.5.1]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.5.1

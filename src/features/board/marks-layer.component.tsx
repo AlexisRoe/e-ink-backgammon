@@ -10,7 +10,7 @@ import {
   slotY,
   targetCentre,
   tooltipPath,
-  topCheckerCentre,
+  topCheckerCentres,
   towardsMiddle,
 } from "./board-geometry.utils";
 import { sameMoves, samePosition } from "./board-memo.utils";
@@ -177,7 +177,9 @@ interface SelectionLayerProps {
   dice: readonly number[];
   /** Selected checker, or null when nothing is selected or no move is possible. */
   selected: MoveFrom | null;
-  /** Reachable targets of the selected checker. */
+  /** Number of checkers selected there. */
+  selectedCount: number;
+  /** Targets all selected checkers can reach. */
   targets: Targets;
   /** Draw the target markers; taps work either way. */
   showTargets: boolean;
@@ -189,7 +191,10 @@ interface SelectionLayerProps {
 
 /** Props of {@link TargetMarker}. */
 interface TargetMarkerProps
-  extends Pick<SelectionLayerProps, "geo" | "pos" | "turn" | "dice" | "portrait" | "flipped"> {
+  extends Pick<
+    SelectionLayerProps,
+    "geo" | "pos" | "turn" | "dice" | "selectedCount" | "portrait" | "flipped"
+  > {
   /** Target location: a point number as string or "off". */
   targetKey: string;
   /** Ways to reach the target; the first sets the label. */
@@ -285,6 +290,7 @@ function TargetMarker({
   pos,
   turn,
   dice,
+  selectedCount,
   portrait,
   flipped,
   targetKey,
@@ -294,14 +300,18 @@ function TargetMarker({
 
   if (!first) return null;
 
+  // Checkers that move together use the same dice, so the first one's moves set the label.
+  const steps = first.moves.length / selectedCount;
   const label = targetLabel(
     dice,
-    first.moves.map((move) => move.die),
+    first.moves.slice(0, steps).map((move) => move.die),
   );
 
   const hits =
     targetKey !== OFF_TARGET &&
-    options.some((option) => option.moves[option.moves.length - 1]?.hit);
+    options.some((option) =>
+      option.moves.some((move) => move.hit && String(move.to) === targetKey),
+    );
 
   const { x, y } = targetCentre(geo, pos, turn, targetKey);
 
@@ -365,13 +375,14 @@ function TargetMarker({
   );
 }
 
-/** Draws the selection ring and, if enabled, a marker on every reachable target. */
+/** Draws a ring on every selected checker and, if enabled, a marker on every reachable target. */
 function SelectionLayerView({
   geo,
   pos,
   turn,
   dice,
   selected,
+  selectedCount,
   targets,
   showTargets,
   portrait,
@@ -379,20 +390,22 @@ function SelectionLayerView({
 }: SelectionLayerProps) {
   if (selected === null) return <g data-layer="selection" />;
 
-  const centre = topCheckerCentre(geo, pos, turn, selected);
-
   return (
     <g data-layer="selection">
-      <circle
-        data-testid="selection"
-        cx={roundToTenth(centre.x)}
-        cy={roundToTenth(centre.y)}
-        r={roundToTenth(geo.checkerRadius + SELECTION_RING_GAP)}
-        fill="none"
-        stroke={INK}
-        strokeWidth={SELECTION_RING_STROKE}
-        strokeDasharray={SELECTION_RING_DASH}
-      />
+      {topCheckerCentres(geo, pos, turn, selected, selectedCount).map((centre, i) => (
+        <circle
+          // biome-ignore lint/suspicious/noArrayIndexKey: the i-th ring always marks the i-th checker from the open end
+          key={`ring${i}`}
+          data-testid="selection"
+          cx={roundToTenth(centre.x)}
+          cy={roundToTenth(centre.y)}
+          r={roundToTenth(geo.checkerRadius + SELECTION_RING_GAP)}
+          fill="none"
+          stroke={INK}
+          strokeWidth={SELECTION_RING_STROKE}
+          strokeDasharray={SELECTION_RING_DASH}
+        />
+      ))}
       {showTargets &&
         Object.entries(targets).map(([targetKey, options]) => (
           <TargetMarker
@@ -401,6 +414,7 @@ function SelectionLayerView({
             pos={pos}
             turn={turn}
             dice={dice}
+            selectedCount={selectedCount}
             portrait={portrait}
             flipped={flipped}
             targetKey={targetKey}
@@ -411,5 +425,5 @@ function SelectionLayerView({
   );
 }
 
-/** Selection ring and target markers of the selected checker, drawn on top of everything. */
+/** Selection rings and target markers of the selected checkers, drawn on top of everything. */
 export const SelectionLayer = memo(SelectionLayerView);

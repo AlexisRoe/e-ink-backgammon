@@ -91,19 +91,27 @@ describe("decideTap", () => {
   const srcs = new Set(["13", "8"]);
 
   it("moves to a marked target", () => {
-    expect(decideTap(7, 13, targets, srcs).type).toBe("move");
+    expect(decideTap(7, 13, targets, srcs, false).type).toBe("move");
   });
 
   it("selects and toggles a source", () => {
-    expect(decideTap(8, null, {}, srcs)).toEqual({ type: "select", src: 8 });
-    expect(decideTap(8, 8, {}, srcs)).toEqual({ type: "select", src: null });
+    expect(decideTap(8, null, {}, srcs, false)).toEqual({ type: "select", src: 8 });
+    expect(decideTap(8, 8, {}, srcs, false)).toEqual({ type: "select", src: null });
+  });
+
+  it("adds to the selected stack while more checkers can move, on that stack only", () => {
+    expect(decideTap(13, 13, targets, srcs, true)).toEqual({ type: "add" });
+    expect(decideTap("bar", "bar", {}, new Set(["bar"]), true)).toEqual({ type: "add" });
+    expect(decideTap(8, 13, targets, srcs, true)).toEqual({ type: "select", src: 8 });
+    expect(decideTap(7, 13, targets, srcs, true).type).toBe("move");
+    expect(decideTap(3, 13, targets, srcs, true)).toEqual({ type: "select", src: null });
   });
 
   it("clears the selection elsewhere but keeps a forced bar selection", () => {
-    expect(decideTap(3, 13, targets, srcs)).toEqual({ type: "select", src: null });
-    expect(decideTap("off", 13, {}, srcs)).toEqual({ type: "select", src: null });
-    expect(decideTap(3, "bar", {}, srcs)).toEqual({ type: "none" });
-    expect(decideTap(null, 13, {}, srcs)).toEqual({ type: "none" });
+    expect(decideTap(3, 13, targets, srcs, false)).toEqual({ type: "select", src: null });
+    expect(decideTap("off", 13, {}, srcs, false)).toEqual({ type: "select", src: null });
+    expect(decideTap(3, "bar", {}, srcs, false)).toEqual({ type: "none" });
+    expect(decideTap(null, 13, {}, srcs, false)).toEqual({ type: "none" });
   });
 
   it("labels targets with the dice used", () => {

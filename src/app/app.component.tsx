@@ -71,6 +71,7 @@ export function App() {
       key="board"
       game={game}
       selected={controller.selected}
+      selectedCount={controller.selectedCount}
       targets={controller.targets}
       sources={controller.sources}
       moving={controller.moving}

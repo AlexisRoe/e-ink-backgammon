@@ -10,6 +10,7 @@ import {
   isComplete,
   isUntouched,
   matchingSequences,
+  maxGroupSize,
   movableSources,
   rollText,
   routeGroups,
@@ -43,6 +44,68 @@ describe("sources and targets", () => {
     const result = allSequences(position, WHITE, [1, 1, 1, 1]);
     const targets = targetsFor(result.sequences, [], 2);
     expect(Object.keys(targets).sort()).toEqual(["1", "off"]);
+  });
+});
+
+describe("moving several checkers together", () => {
+  /** Sequences of White's double `die` in `position`. */
+  const double = (position: ReturnType<typeof makePosition>, die: number, exact = false) =>
+    allSequences(position, WHITE, [die, die, die, die], exact).sequences;
+
+  it("limits the group by the checkers, the dice left and blocked points", () => {
+    const opening = double(newPosition(), 3);
+    expect(maxGroupSize(opening, [], 13)).toBe(4);
+    expect(maxGroupSize(opening, [], 8)).toBe(3);
+    expect(maxGroupSize(opening, [], 24)).toBe(2);
+    expect(maxGroupSize(opening, [], 5)).toBe(0);
+    const step: Move = { from: 13, to: 10, die: 3 };
+    expect(maxGroupSize(opening, [step, step], 13)).toBe(2);
+    // Black holds 19, so White's 24 cannot move with fives.
+    expect(maxGroupSize(double(newPosition(), 5), [], 24)).toBe(0);
+  });
+
+  it("never groups checkers after a roll of two different dice", () => {
+    const { sequences } = allSequences(newPosition(), WHITE, [6, 4]);
+    expect(maxGroupSize(sequences, [], 13)).toBe(1);
+  });
+
+  it("offers only the stops the whole group reaches with the dice left", () => {
+    const opening = double(newPosition(), 3);
+    const pair = targetsFor(opening, [], 13, 2);
+    expect(Object.keys(pair).sort()).toEqual(["10", "7"]);
+    expect(pair["10"]?.[0]?.moves.map(({ from, to }) => [from, to])).toEqual([
+      [13, 10],
+      [13, 10],
+    ]);
+    expect(pair["7"]).toHaveLength(1);
+    expect(pair["7"]?.[0]?.moves.map(({ from, to }) => [from, to])).toEqual([
+      [13, 10],
+      [13, 10],
+      [10, 7],
+      [10, 7],
+    ]);
+    expect(Object.keys(targetsFor(opening, [], 13, 3))).toEqual(["10"]);
+    expect(Object.keys(targetsFor(opening, [], 13, 4))).toEqual(["10"]);
+    const step: Move = { from: 8, to: 5, die: 3 };
+    expect(Object.keys(targetsFor(opening, [step], 13, 2))).toEqual(["10"]);
+  });
+
+  it("groups checkers that enter from the bar and move on", () => {
+    const entering = double(makePosition({ 6: 13, 1: -15 }, [2, 0]), 3);
+    expect(maxGroupSize(entering, [], "bar")).toBe(2);
+    expect(Object.keys(targetsFor(entering, [], "bar", 2)).sort()).toEqual(["19", "22"]);
+  });
+
+  it("groups checkers that bear off, also with the exact-number rule", () => {
+    const home = makePosition({ 3: 3, 2: 2, 24: -15 });
+    const higher = double(home, 6);
+    expect(maxGroupSize(higher, [], 3)).toBe(3);
+    expect(targetsFor(higher, [], 3, 3).off?.[0]?.moves).toHaveLength(3);
+    // The 2-point may only bear off with a six once the 3-point is empty.
+    expect(maxGroupSize(higher, [], 2)).toBe(0);
+    const exact = double(home, 3, true);
+    expect(maxGroupSize(exact, [], 3)).toBe(3);
+    expect(maxGroupSize(exact, [], 2)).toBe(0);
   });
 });
 

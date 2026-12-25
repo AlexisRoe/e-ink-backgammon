@@ -14,11 +14,13 @@ export const NO_TRAY_TARGET = NO_PLAYER;
 export type TapAction =
   | { type: "none" }
   | { type: "select"; src: MoveFrom | null }
+  | { type: "add" }
   | { type: "move"; options: TargetOption[] };
 
 /**
  * Decides the effect of tapping `location`: move to a marked target, select
- * or deselect a movable checker, or clear the selection. A forced bar
+ * a movable checker, or clear the selection. Tapping the selected stack again
+ * adds a checker while `canAdd` is set, otherwise it deselects. A forced bar
  * selection stays when tapping elsewhere.
  */
 export function decideTap(
@@ -26,6 +28,7 @@ export function decideTap(
   selected: MoveFrom | null,
   targets: Targets,
   sources: ReadonlySet<string>,
+  canAdd: boolean,
 ): TapAction {
   if (location === null) return { type: "none" };
 
@@ -36,14 +39,18 @@ export function decideTap(
 
   if (location === "off") return { type: "select", src: null };
 
-  if (sources.has(key)) return { type: "select", src: selected === location ? null : location };
+  if (sources.has(key)) {
+    if (selected !== location) return { type: "select", src: location };
+
+    return canAdd ? { type: "add" } : { type: "select", src: null };
+  }
 
   if (selected === "bar") return { type: "none" };
 
   return { type: "select", src: null };
 }
 
-/** Label of a target marker: the die, the dice combination or "n×d" for doubles. */
+/** Label of a target marker: the dice one checker uses, as the die, the sum or "n×d" for doubles. */
 export function targetLabel(dice: readonly number[], used: readonly number[]): string {
   if (used.length === 1) return String(used[0]);
 

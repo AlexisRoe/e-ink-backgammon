@@ -50,8 +50,8 @@ export const BOARD_WIDTH = 1200;
 /** Most checkers drawn per point; a number on the top checker shows the rest. */
 export const MAX_POINT_STACK = 5;
 
-/** Most checkers drawn per player on the bar. */
-export const MAX_BAR_STACK = 3;
+/** Most checkers drawn per player on the bar: four, so all that can enter together show a ring. */
+export const MAX_BAR_STACK = 4;
 
 /** All points of the board, 1 to {@link POINT_COUNT}. */
 export const BOARD_POINTS = Array.from({ length: POINT_COUNT }, (_, i) => i + 1);
@@ -306,23 +306,29 @@ export function tooltipPath(
   ].join("");
 }
 
-/** Centre of the topmost drawn checker at `location` (a point or the bar of `player`). */
-export function topCheckerCentre(
+/**
+ * Centres of the `count` topmost drawn checkers at `location` (a point or the
+ * bar of `player`), from the open end of the stack.
+ */
+export function topCheckerCentres(
   geo: Geometry,
   position: Position,
   player: Player,
   location: MoveFrom,
-): BoardPoint {
-  if (location === "bar") {
-    return barSlot(geo, player, Math.min(position.bar[player], MAX_BAR_STACK) - 1);
-  }
+  count: number,
+): BoardPoint[] {
+  const onBar = location === "bar";
+  const drawn = onBar
+    ? Math.min(position.bar[player], MAX_BAR_STACK)
+    : Math.min(Math.abs(position.pts[location] ?? 0), MAX_POINT_STACK);
 
-  const count = Math.abs(position.pts[location] ?? 0);
+  return Array.from({ length: Math.min(count, drawn) }, (_, i) => {
+    const slot = drawn - 1 - i;
 
-  return {
-    x: pointX(geo, location),
-    y: slotY(geo, location, Math.min(count, MAX_POINT_STACK) - 1),
-  };
+    return onBar
+      ? barSlot(geo, player, slot)
+      : { x: pointX(geo, location), y: slotY(geo, location, slot) };
+  });
 }
 
 /**

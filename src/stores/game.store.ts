@@ -36,6 +36,8 @@ export interface GameData {
   maxLen: number;
   /** Location of the selected checker, or null. Not persisted. */
   selected: MoveFrom | null;
+  /** Number of checkers selected there; more than one only after a double. Not persisted. */
+  selectedCount: number;
 }
 
 /** Actions that change the game. */
@@ -49,6 +51,8 @@ interface GameActions {
   applyRoll: (firstDie: number, secondDie: number) => void;
   /** Selects a checker location, or clears the selection with null. */
   select: (src: MoveFrom | null) => void;
+  /** Selects one more checker at the selected location. */
+  addToSelection: () => void;
   /** Passes the turn after a roll without legal moves. */
   handOver: () => void;
   /** Plays moves for the player on turn; ends the turn when all playable dice are used. */
@@ -106,16 +110,21 @@ function newGameFromSettings(): Game {
 /** Mutable working copy of the store state used inside one action. */
 type Draft = GameData;
 
+/** Store fields for one selected checker at `src`, or for no selection. */
+function selectionOf(src: MoveFrom | null): Pick<GameData, "selected" | "selectedCount"> {
+  return { selected: src, selectedCount: src === null ? 0 : 1 };
+}
+
 /** Draft for `game` with no legal sequences and no selection. */
 function idleDraft(game: Game): Draft {
-  return { game, sequences: [], maxLen: 0, selected: null };
+  return { game, sequences: [], maxLen: 0, ...selectionOf(null) };
 }
 
 /** Clears the sequences and the selection (no moves possible right now). */
 function clearMoves(draft: Draft): void {
   draft.sequences = [];
   draft.maxLen = 0;
-  draft.selected = null;
+  Object.assign(draft, selectionOf(null));
 }
 
 /** Computes the legal sequences for the current roll from the turn's start position. */
@@ -136,11 +145,13 @@ function prepareTurn(draft: Draft): void {
 
 /** Pre-selects the bar when a checker must enter from it; otherwise clears the selection. */
 function autoSelect(draft: Draft): void {
-  draft.selected = null;
+  Object.assign(draft, selectionOf(null));
 
   if (draft.game.phase !== "moving" || isComplete(draft.game, draft.maxLen)) return;
 
-  if (movableSources(draft.sequences, draft.game.played).has("bar")) draft.selected = "bar";
+  if (movableSources(draft.sequences, draft.game.played).has("bar")) {
+    Object.assign(draft, selectionOf("bar"));
+  }
 }
 
 /** Passes the turn to the opponent, optionally leaving them a note. */
@@ -201,7 +212,7 @@ function startMoving(draft: Draft): void {
   game.phase = "moving";
   game.turnStart = clonePosition(game.pos);
   game.played = [];
-  draft.selected = null;
+  Object.assign(draft, selectionOf(null));
   prepareTurn(draft);
 
   if (draft.maxLen === 0) {
@@ -252,7 +263,7 @@ function playMoves(draft: Draft, moves: readonly Move[]): void {
     game.played.push({ from: move.from, to: move.to, die: move.die });
   }
 
-  draft.selected = null;
+  Object.assign(draft, selectionOf(null));
 
   if (game.pos.off[game.turn] === CHECKERS_PER_PLAYER) {
     game.turns++;
@@ -306,6 +317,7 @@ function dataOf(draft: Draft): GameData {
     sequences: draft.sequences,
     maxLen: draft.maxLen,
     selected: draft.selected,
+    selectedCount: draft.selectedCount,
   };
 }
 
@@ -343,7 +355,12 @@ export const useGameStore = create<GameState>()((set, get) => {
         startMoving(draft);
       }),
 
-    select: (src) => set({ selected: src }),
+    select: (src) => set(selectionOf(src)),
+
+    addToSelection: () =>
+      set(({ selected, selectedCount }) =>
+        selected === null ? {} : { selectedCount: selectedCount + 1 },
+      ),
 
     handOver: () =>
       update((draft) => {
