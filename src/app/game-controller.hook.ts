@@ -124,7 +124,9 @@ export function useGameController(animation: RollAnimation): GameController {
   }, [game.phase, game.id]);
 
   const moving = game.phase === "moving" && !animation.animating;
+  const noMoveSeconds = useSettingsStore((state) => state.noMoveSeconds);
   const countdown = useNoMoveCountdown(
+    noMoveSeconds,
     game.phase === "nomove",
     `${game.id}:${game.turns}`,
     actions.handOver,

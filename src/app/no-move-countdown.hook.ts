@@ -1,21 +1,33 @@
-import { useEffect, useState } from "react";
-import { COUNTDOWN_TICK_MS, NO_MOVE_COUNTDOWN_S } from "@/config/app.config";
+import { useLayoutEffect, useState } from "react";
+import { COUNTDOWN_TICK_MS } from "@/config/app.config";
 
 /**
- * Counts down from {@link NO_MOVE_COUNTDOWN_S} while `active` and calls
- * `onDone` once at zero. A new `turnKey` starts a fresh countdown; returns the
- * seconds left.
+ * Counts down from `seconds` while `active` and calls `onDone` once at zero.
+ * With 0 seconds `onDone` runs before the browser paints, so the no-move panel
+ * never shows. A new `turnKey` starts a fresh countdown; a running one keeps
+ * its length when `seconds` changes. Returns the seconds left.
  */
-export function useNoMoveCountdown(active: boolean, turnKey: string, onDone: () => void): number {
-  const [secondsLeft, setSecondsLeft] = useState(NO_MOVE_COUNTDOWN_S);
+export function useNoMoveCountdown(
+  seconds: number,
+  active: boolean,
+  turnKey: string,
+  onDone: () => void,
+): number {
+  const [secondsLeft, setSecondsLeft] = useState(seconds);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: restart only for a new turn
-  useEffect(() => {
-    setSecondsLeft(NO_MOVE_COUNTDOWN_S);
-
+  useLayoutEffect(() => {
     if (!active) return;
 
-    let remaining = NO_MOVE_COUNTDOWN_S;
+    setSecondsLeft(seconds);
+
+    if (seconds === 0) {
+      onDone();
+
+      return;
+    }
+
+    let remaining = seconds;
     const timer = setInterval(() => {
       remaining--;
       setSecondsLeft(remaining);

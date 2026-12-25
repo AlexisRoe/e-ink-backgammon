@@ -56,6 +56,18 @@ describe("settings", () => {
     expect(sanitizeSettings({ pointNumbers: false }).pointNumbers).toBe(false);
   });
 
+  it("waits three seconds without a move unless another allowed time is stored", () => {
+    expect(sanitizeSettings({}).noMoveSeconds).toBe(3);
+
+    for (const seconds of [0, 1, 2, 3]) {
+      expect(sanitizeSettings({ noMoveSeconds: seconds }).noMoveSeconds).toBe(seconds);
+    }
+
+    for (const invalid of [-1, 4, 1.5, "2", null, true]) {
+      expect(sanitizeSettings({ noMoveSeconds: invalid }).noMoveSeconds).toBe(3);
+    }
+  });
+
   it("persists saved settings", () => {
     useSettingsStore.getState().save({ ...DEFAULT_SETTINGS, theme: "dark", names: ["A", "B"] });
     expect(useSettingsStore.getState().theme).toBe("dark");
