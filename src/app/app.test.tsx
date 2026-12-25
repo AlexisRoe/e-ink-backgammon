@@ -123,6 +123,7 @@ describe("App", () => {
     expect(boxes).toBeGreaterThan(0);
     fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Menu" }));
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Display" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Show numbers below field" }));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(numbers()).toBe(0);
@@ -341,6 +342,7 @@ describe("App", () => {
       render(<App />);
       fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Menu" }));
       fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+      fireEvent.click(screen.getByRole("tab", { name: "Gameplay" }));
       fireEvent.click(screen.getByRole("radio", { name: "Immediately" }));
       fireEvent.click(screen.getByRole("button", { name: "Save" }));
       fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Roll" }));
@@ -404,7 +406,7 @@ describe("App", () => {
     fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Menu" }));
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
     const dlg = screen.getByRole("dialog", { name: "Settings" });
-    expect(within(dlg).getByRole("radio", { name: "Light" })).toBeChecked();
+    fireEvent.click(within(dlg).getByRole("tab", { name: "About" }));
     expect(within(dlg).getByText("E-ink Backgammon")).toBeInTheDocument();
     expect(within(dlg).getByText("Version")).toBeInTheDocument();
     expect(within(dlg).getByText("Commit")).toBeInTheDocument();
@@ -412,6 +414,8 @@ describe("App", () => {
     fireEvent.change(within(dlg).getByLabelText("White player name"), {
       target: { value: "Ann" },
     });
+    fireEvent.click(within(dlg).getByRole("tab", { name: "Display" }));
+    expect(within(dlg).getByRole("radio", { name: "Light" })).toBeChecked();
     fireEvent.click(within(dlg).getByRole("radio", { name: "Dark" }));
     fireEvent.click(within(dlg).getByRole("button", { name: "Save" }));
     expect(document.documentElement.dataset.theme).toBe("dark");
@@ -425,6 +429,17 @@ describe("App", () => {
     const turn = () => screen.getByRole("button", { name: "Turn to the other player" });
     const openMenu = (name: RegExp) =>
       fireEvent.click(within(panel(name)).getByRole("button", { name: "Menu" }));
+
+    it("keeps the selected settings tab", () => {
+      useSettingsStore.setState({ flip: true });
+      render(<App />);
+      openMenu(/White/);
+      fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+      fireEvent.click(screen.getByRole("tab", { name: "Gameplay" }));
+      fireEvent.click(turn());
+      expect(veil()).toHaveClass("flip");
+      expect(screen.getByRole("tabpanel", { name: "Gameplay" })).toBeInTheDocument();
+    });
 
     it("turns the open dialog and keeps the direction for dialogs opened from it", () => {
       useSettingsStore.setState({ flip: true });

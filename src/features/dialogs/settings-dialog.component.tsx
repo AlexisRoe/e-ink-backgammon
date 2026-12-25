@@ -7,6 +7,7 @@ import { Chip } from "@/features/panel/icons.component";
 import { DEFAULT_NAMES, type SettingsData, type Theme } from "@/stores/settings.store";
 import { formatBuildTime, isSha, SHORT_SHA_LENGTH } from "./build-info.utils";
 import { Modal } from "./modal.component";
+import { type Tab, Tabs } from "./tabs.component";
 
 /** Settings fields that are on/off switches. */
 type BooleanSetting =
@@ -50,14 +51,14 @@ interface SettingsDialogProps {
   onSave: (data: SettingsData) => void;
   /** Closes without saving. */
   onClose: () => void;
-  /** Build shown in the about section (injectable for tests). */
+  /** Build shown on the About tab (injectable for tests). */
   buildInfo?: BuildInfo;
 }
 
 /** Application name, version, build time and commit of the running build. */
 export function AboutInfo({ info }: { info: BuildInfo }) {
   return (
-    <dl className="about" aria-label="About">
+    <dl className="about">
       <dt>Application</dt>
       <dd>{info.title}</dd>
       <dt>Version</dt>
@@ -154,7 +155,7 @@ function RadioGroup<Value extends string | number>({
   );
 }
 
-/** Player names, game options, theme and build information. */
+/** Player names, game options, theme and build information, grouped into tabs. */
 export function SettingsDialog({
   settings,
   onSave,
@@ -205,66 +206,86 @@ export function SettingsDialog({
       ],
     });
 
-  return (
-    <Modal title="Settings" onClose={onClose} wide>
-      <div className="cols">
-        <section aria-labelledby="set-players">
-          <h3 id="set-players">Players</h3>
-          <label>
-            <Chip player={WHITE} />
-            <input
-              type="text"
-              maxLength={NAME_MAX_LENGTH}
-              value={form.names[WHITE]}
-              onChange={(event) => editName(WHITE, event.target.value)}
-              aria-label="White player name"
-            />
-          </label>
-          <label>
-            <Chip player={BLACK} />
-            <input
-              type="text"
-              maxLength={NAME_MAX_LENGTH}
-              value={form.names[BLACK]}
-              onChange={(event) => editName(BLACK, event.target.value)}
-              aria-label="Black player name"
-            />
-          </label>
-          <h3>Rules</h3>
+  /** The name input of one player. */
+  const nameField = (player: Player, label: string) => (
+    <label>
+      <Chip player={player} />
+      <input
+        type="text"
+        maxLength={NAME_MAX_LENGTH}
+        value={form.names[player]}
+        onChange={(event) => editName(player, event.target.value)}
+        aria-label={label}
+      />
+    </label>
+  );
+
+  const tabs: readonly Tab[] = [
+    {
+      id: "players",
+      title: "Players",
+      content: (
+        <>
+          {nameField(WHITE, "White player name")}
+          {nameField(BLACK, "Black player name")}
+          {toggle("flip", "Turn Black’s side upside down (face-to-face play)")}
+        </>
+      ),
+    },
+    {
+      id: "rules",
+      title: "Rules",
+      content: (
+        <>
           {toggle("cube", "Use the doubling cube")}
           {toggle("jacoby", "Jacoby rule (gammons only count once the cube is turned)")}
           {toggle(
             "exactBearOff",
             "Bear off only with the exact number (applies from the next game)",
           )}
-        </section>
-        <section aria-labelledby="set-display">
-          <h3 id="set-display">Board and display</h3>
-          <div className="choices">
-            <RadioGroup
-              name="theme"
-              legend="Theme"
-              options={THEME_OPTIONS}
-              value={form.theme}
-              onChange={(theme) => edit({ theme })}
-            />
-            <RadioGroup
-              name="no-move-seconds"
-              legend="Hand over when no move is possible"
-              options={NO_MOVE_OPTIONS}
-              value={form.noMoveSeconds}
-              onChange={(noMoveSeconds) => edit({ noMoveSeconds })}
-              stacked
-            />
-          </div>
-          <div className="toggles">
-            {toggle("hints", "Show possible moves of a selected checker")}
-            {toggle("pointNumbers", "Show numbers below field")}
-            {toggle("anim", "Dice roll animation")}
-            {toggle("flip", "Turn Black’s side upside down (face-to-face play)")}
-          </div>
-        </section>
-      </div>
+        </>
+      ),
+    },
+    {
+      id: "play",
+      title: "Gameplay",
+      content: (
+        <>
+          {toggle("hints", "Show possible moves of a selected checker")}
+          {toggle("anim", "Dice roll animation")}
+          <RadioGroup
+            name="no-move-seconds"
+            legend="Hand over when no move is possible"
+            options={NO_MOVE_OPTIONS}
+            value={form.noMoveSeconds}
+            onChange={(noMoveSeconds) => edit({ noMoveSeconds })}
+            stacked
+          />
+        </>
+      ),
+    },
+    {
+      id: "display",
+      title: "Display",
+      content: (
+        <>
+          <RadioGroup
+            name="theme"
+            legend="Theme"
+            options={THEME_OPTIONS}
+            value={form.theme}
+            onChange={(theme) => edit({ theme })}
+          />
+          {toggle("pointNumbers", "Show numbers below field")}
+        </>
+      ),
+    },
+    { id: "about", title: "About", content: <AboutInfo info={buildInfo} /> },
+  ];
+
+  return (
+    <Modal title="Settings" onClose={onClose} wide list>
+      <Tabs label="Settings groups" tabs={tabs} />
       <div className="row">
         <button type="button" className="pri" onClick={save}>
           Save
@@ -273,7 +294,6 @@ export function SettingsDialog({
           Cancel
         </button>
       </div>
-      <AboutInfo info={buildInfo} />
     </Modal>
   );
 }

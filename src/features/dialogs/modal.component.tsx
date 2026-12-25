@@ -10,7 +10,7 @@ interface ModalProps {
   onClose: () => void;
   /** Dialog content. */
   children: ReactNode;
-  /** Use the wide box, e.g. for two-column content. */
+  /** Use the wide box, e.g. for a row of tabs. */
   wide?: boolean;
   /** Keep everything but the `.scroll` area in place, e.g. for a long list. */
   list?: boolean;
