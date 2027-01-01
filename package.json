@@ -1,6 +1,6 @@
 {
   "name": "e-ink-backgammon",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "Offline-first backgammon PWA for two players on one e-ink tablet",
   "keywords": [
     "react",
@@ -37,27 +37,27 @@
   },
   "private": true,
   "engines": {
-    "node": ">=24.17.0"
+    "node": ">=26.15.1"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "5.3.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "zustand": "5.1.0"
+    "zustand": "5.1.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.15",
-    "@types/node": "24.0.0",
+    "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.1",
+    "@vitejs/plugin-react": "6.4.0",
     "@vitest/coverage-v8": "5.1.2",
     "jsdom": "31.3.0",
-    "typescript": "6.0.3",
-    "vite": "8.4.4",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
     "vite-plugin-pwa": "2.0.0",
     "vitest": "5.1.2"
   }
