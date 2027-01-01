@@ -1,10 +1,11 @@
 import {
   Checkbox,
+  Description,
+  Grid,
   Input,
   Modal as LibraryModal,
   Link,
   RadioInput,
-  Table,
   Tabs,
 } from "e-ink-ui-lib";
 import { useState } from "react";
@@ -63,39 +64,29 @@ interface SettingsDialogProps {
   buildInfo?: BuildInfo;
 }
 
-/** Application name, version, build time and commit of the running build, one per row. */
+/** Application name, version, build time and commit of the running build, in two columns. */
 export function AboutInfo({ info }: { info: BuildInfo }) {
   return (
-    <Table wrap className="compact about">
-      <Table.Body>
-        <Table.Row selectable={false}>
-          <Table.Cell>Application</Table.Cell>
-          <Table.Cell>{info.title}</Table.Cell>
-        </Table.Row>
-        <Table.Row selectable={false}>
-          <Table.Cell>Version</Table.Cell>
-          <Table.Cell>{info.version}</Table.Cell>
-        </Table.Row>
-        <Table.Row selectable={false}>
-          <Table.Cell>Built</Table.Cell>
-          <Table.Cell>
-            <time dateTime={info.builtAt}>{formatBuildTime(info.builtAt)}</time>
-          </Table.Cell>
-        </Table.Row>
-        <Table.Row selectable={false}>
-          <Table.Cell>Commit</Table.Cell>
-          <Table.Cell>
-            {isSha(info.commit) ? (
-              <Link external href={`${info.repository}/commit/${info.commit}`} title={info.commit}>
-                {info.commit.slice(0, SHORT_SHA_LENGTH)}
-              </Link>
-            ) : (
-              info.commit
-            )}
-          </Table.Cell>
-        </Table.Row>
-      </Table.Body>
-    </Table>
+    <Grid className="about">
+      <Description label="Application" value={info.title} />
+      <Description label="Version" value={info.version} />
+      <Description
+        label="Built"
+        value={<time dateTime={info.builtAt}>{formatBuildTime(info.builtAt)}</time>}
+      />
+      <Description
+        label="Commit"
+        value={
+          isSha(info.commit) ? (
+            <Link external href={`${info.repository}/commit/${info.commit}`} title={info.commit}>
+              {info.commit.slice(0, SHORT_SHA_LENGTH)}
+            </Link>
+          ) : (
+            info.commit
+          )
+        }
+      />
+    </Grid>
   );
 }
 

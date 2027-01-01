@@ -2,6 +2,13 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Detailed release documents are in [docs/releases](docs/releases) and published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
 
+## [1.10.2] – 2027-01-02
+
+Clearer About tab. Release document: [docs/releases/v1.10.2.md](docs/releases/v1.10.2.md).
+
+### Changed
+- The About tab in the settings shows its entries in two columns with larger values, as in E-ink Solitaire.
+
 ## [1.10.1] – 2027-01-02
 
 Updated build tool; nothing changes in the game. Release document: [docs/releases/v1.10.1.md](docs/releases/v1.10.1.md).

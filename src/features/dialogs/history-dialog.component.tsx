@@ -70,7 +70,7 @@ export function HistoryDialog({ entries, names, onAskClear, onClose }: HistoryDi
           </Button.Outlined>
         )}
       </Flex>
-      <Table wrap stickyHeader className="compact">
+      <Table wrap stickyHeader className="history">
         <Table.Head>
           <Table.HeaderCell className="n">#</Table.HeaderCell>
           <Table.HeaderCell>Ended</Table.HeaderCell>
