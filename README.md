@@ -115,7 +115,7 @@ The rules engine is a typed port of the prototype's engine ([ADR 0008](docs/deci
 
 ## Development
 
-Requirements: Node.js as in `.nvmrc` (24.17.0) and npm.
+Requirements: Node.js as in `.nvmrc` (26.15.1) and npm.
 
 ```sh
 nvm use

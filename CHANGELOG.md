@@ -2,6 +2,14 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Detailed release documents are in [docs/releases](docs/releases) and published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
 
+## [1.9.1] – 2027-01-01
+
+Updated tools and libraries; nothing changes in the game. Release document: [docs/releases/v1.9.1.md](docs/releases/v1.9.1.md).
+
+### Changed
+- Node.js 26.15.1 and TypeScript 7.1.2 for development and the build.
+- zustand 5.1.1, Vite 8.4.5, @vitejs/plugin-react 6.4.0, Biome 2.6.12 and @types/node 26.6.12.
+
 ## [1.9.0] – 2026-12-25
 
 Tidier settings. Release document: [docs/releases/v1.9.0.md](docs/releases/v1.9.0.md).
@@ -175,6 +183,7 @@ First release: the e-ink prototype as an installable, offline-first PWA. Release
 - Self-hosted font instead of Google Fonts; no third-party origins.
 - Hardened development setup: exact dependency pins, `ignore-scripts`, `npm audit` and signature checks, SHA-pinned GitHub Actions, CodeQL, dependency review, gitleaks and Dependabot.
 
+[1.9.1]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.9.1
 [1.9.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.9.0
 [1.8.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.8.0
 [1.7.0]: https://github.com/AlexisRoe/e-ink-backgammon/releases/tag/v1.7.0
