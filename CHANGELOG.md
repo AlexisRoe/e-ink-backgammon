@@ -2,6 +2,13 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Detailed release documents are in [docs/releases](docs/releases) and published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
 
+## [1.10.1] – 2027-01-02
+
+Updated build tool; nothing changes in the game. Release document: [docs/releases/v1.10.1.md](docs/releases/v1.10.1.md).
+
+### Changed
+- Vite 8.4.6.
+
 ## [1.10.0] – 2027-01-02
 
 A new look with the author's own component library. Release document: [docs/releases/v1.10.0.md](docs/releases/v1.10.0.md).
