@@ -1,9 +1,10 @@
+import { Button, cx, Icon, Text } from "e-ink-ui-lib";
 import { memo } from "react";
 import type { Player } from "@/engine/backgammon.types";
 import { WHITE } from "@/engine/position.utils";
 import { Die, dieSize } from "@/features/dice/die.component";
 import type { FrameDie } from "@/features/dice/roll-animation.hook";
-import { Chip, Hourglass, MenuIcon } from "./icons.component";
+import { Chip } from "./icons.component";
 import {
   type PanelAction,
   type PanelDie,
@@ -11,6 +12,9 @@ import {
   samePanelDice,
   samePanelView,
 } from "./panel-view.utils";
+
+/** Size of the hourglass of the waiting player, in pixels. */
+const HOURGLASS_SIZE = 34;
 
 /** Props of {@link PlayerPanel}. */
 interface PlayerPanelProps {
@@ -52,13 +56,11 @@ function PlayerPanelView({
   onAction,
   onMenu,
 }: PlayerPanelProps) {
-  const className = ["panel", view.active ? "on" : "", flip ? "flip" : ""]
-    .filter(Boolean)
-    .join(" ");
+  const buttonSize = portrait ? "sm" : "md";
 
   return (
     <section
-      className={className}
+      className={cx("panel", ["on", view.active], ["flip", flip])}
       aria-label={`${name} (${player === WHITE ? "White" : "Black"})`}
       data-player={player}
     >
@@ -96,35 +98,36 @@ function PlayerPanelView({
           <>
             <div className="msg" />
             <div className="wait">
-              <Hourglass />
+              <Icon name="hourglass-high" size={HOURGLASS_SIZE} role="img" aria-label="Waiting" />
             </div>
           </>
         ) : (
-          <div className="msg" aria-live="polite">
+          <Text className="msg" aria-live="polite">
             {view.message}
-          </div>
+          </Text>
         )}
         <div className="btns">
-          {view.buttons.map((button) => (
-            <button
-              key={button.action}
-              type="button"
-              className={button.primary ? "pri" : undefined}
-              aria-disabled={animating || undefined}
-              onClick={() => onAction(button.action, player)}
-            >
-              {button.label}
-            </button>
-          ))}
-          <button
-            type="button"
-            className="sm ico"
+          {view.buttons.map((button) => {
+            const PhaseButton = button.primary ? Button : Button.Outlined;
+
+            return (
+              <PhaseButton
+                key={button.action}
+                size={buttonSize}
+                aria-disabled={animating || undefined}
+                onClick={() => onAction(button.action, player)}
+              >
+                {button.label}
+              </PhaseButton>
+            );
+          })}
+          <Button.IconNaked
+            icon="menu"
+            size="xl"
             aria-label="Menu"
             title="Menu"
             onClick={() => onMenu(player)}
-          >
-            <MenuIcon />
-          </button>
+          />
         </div>
       </div>
     </section>

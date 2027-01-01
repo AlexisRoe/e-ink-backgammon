@@ -306,28 +306,70 @@ export function tooltipPath(
   ].join("");
 }
 
+/** A drawn checker and where the next ones of its stack touch it. */
+export interface StackedChecker extends BoardPoint {
+  /** Another checker of the stack touches it from above (smaller y). */
+  touchedAbove: boolean;
+  /** Another checker of the stack touches it from below (larger y). */
+  touchedBelow: boolean;
+}
+
 /**
- * Centres of the `count` topmost drawn checkers at `location` (a point or the
+ * Path of a ring of `radius` around `checker` that leaves a gap towards touching
+ * checkers: it ends halfway to them, `halfSpacing` from the centre, where the ring
+ * of the next checker starts. Drawn as a left and a right arc, both from top to bottom.
+ */
+export function ringPath(checker: StackedChecker, radius: number, halfSpacing: number): string {
+  /** Distance of an arc's end from the centre: on the axis, or beside it at a cut. */
+  const arcEnd = (cut: boolean) =>
+    cut ? { x: Math.sqrt(radius ** 2 - halfSpacing ** 2), y: halfSpacing } : { x: 0, y: radius };
+  const top = arcEnd(checker.touchedAbove);
+  const bottom = arcEnd(checker.touchedBelow);
+  const round = roundToTenth;
+  /** The arc on one side: -1 left, 1 right. */
+  const arc = (side: -1 | 1) =>
+    [
+      `M${round(checker.x + side * top.x)} ${round(checker.y - top.y)}`,
+      `A${round(radius)} ${round(radius)} 0 0 ${side === 1 ? 1 : 0}`,
+      `${round(checker.x + side * bottom.x)} ${round(checker.y + bottom.y)}`,
+    ].join(" ");
+
+  return arc(-1) + arc(1);
+}
+
+/**
+ * The `count` topmost drawn checkers at `location` (a point or the
  * bar of `player`), from the open end of the stack.
  */
-export function topCheckerCentres(
+export function topCheckers(
   geo: Geometry,
   position: Position,
   player: Player,
   location: MoveFrom,
   count: number,
-): BoardPoint[] {
+): StackedChecker[] {
   const onBar = location === "bar";
   const drawn = onBar
     ? Math.min(position.bar[player], MAX_BAR_STACK)
     : Math.min(Math.abs(position.pts[location] ?? 0), MAX_POINT_STACK);
 
-  return Array.from({ length: Math.min(count, drawn) }, (_, i) => {
-    const slot = drawn - 1 - i;
-
-    return onBar
+  /** Centre of the checker in `slot`. */
+  const centreOf = (slot: number): BoardPoint =>
+    onBar
       ? barSlot(geo, player, slot)
       : { x: pointX(geo, location), y: slotY(geo, location, slot) };
+  const stacksDown = centreOf(1).y > centreOf(0).y;
+
+  return Array.from({ length: Math.min(count, drawn) }, (_, i) => {
+    const slot = drawn - 1 - i;
+    const hasInner = slot > 0;
+    const hasOuter = i > 0;
+
+    return {
+      ...centreOf(slot),
+      touchedAbove: stacksDown ? hasInner : hasOuter,
+      touchedBelow: stacksDown ? hasOuter : hasInner,
+    };
   });
 }
 

@@ -1,6 +1,6 @@
 # 0004. Self-hosted Atkinson Hyperlegible
 
-Date: 2026-12-01 · Status: accepted
+Date: 2026-12-01 · Status: superseded by ADR 0022
 
 ## Context
 The prototype loads Atkinson Hyperlegible from Google Fonts. A strict CSP (`font-src 'self'`, `style-src 'self'`) blocks that, it leaks the user's IP address to a third party, and it does not work offline.

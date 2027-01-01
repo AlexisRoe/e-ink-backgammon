@@ -6,11 +6,12 @@ import {
   type Geometry,
   MAX_POINT_STACK,
   pointX,
+  ringPath,
   roundToTenth,
   slotY,
   targetCentre,
   tooltipPath,
-  topCheckerCentres,
+  topCheckers,
   towardsMiddle,
 } from "./board-geometry.utils";
 import { sameMoves, samePosition } from "./board-memo.utils";
@@ -392,14 +393,12 @@ function SelectionLayerView({
 
   return (
     <g data-layer="selection">
-      {topCheckerCentres(geo, pos, turn, selected, selectedCount).map((centre, i) => (
-        <circle
+      {topCheckers(geo, pos, turn, selected, selectedCount).map((checker, i) => (
+        <path
           // biome-ignore lint/suspicious/noArrayIndexKey: the i-th ring always marks the i-th checker from the open end
           key={`ring${i}`}
           data-testid="selection"
-          cx={roundToTenth(centre.x)}
-          cy={roundToTenth(centre.y)}
-          r={roundToTenth(geo.checkerRadius + SELECTION_RING_GAP)}
+          d={ringPath(checker, geo.checkerRadius + SELECTION_RING_GAP, geo.checkerDiameter / 2)}
           fill="none"
           stroke={INK}
           strokeWidth={SELECTION_RING_STROKE}

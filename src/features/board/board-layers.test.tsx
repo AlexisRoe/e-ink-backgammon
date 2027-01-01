@@ -5,7 +5,7 @@ import { newPosition } from "@/engine/position.utils";
 import { targetsFor } from "@/engine/turn.utils";
 import { makePosition } from "@/test/positions.utils";
 import { BoardBase } from "./board-base.component";
-import { geometry, roundToTenth, slotY } from "./board-geometry.utils";
+import { geometry, ringPath, topCheckers } from "./board-geometry.utils";
 import { CheckersLayer } from "./checkers-layer.component";
 import { LastMovesLayer, SelectionLayer } from "./marks-layer.component";
 
@@ -193,7 +193,7 @@ describe("board layers", () => {
 
       return {
         rings: [...host.querySelectorAll("[data-testid='selection']")].map((ring) =>
-          Number(ring.getAttribute("cy")),
+          ring.getAttribute("d"),
         ),
         labels: Object.fromEntries(
           [...host.querySelectorAll("[data-target]")].map((marker) => [
@@ -206,7 +206,11 @@ describe("board layers", () => {
 
     it("rings each one from the open end and labels targets with the dice per checker", () => {
       const { rings, labels } = layer(newPosition(), 13, 2, 3);
-      expect(rings).toEqual([slotY(GEO, 13, 4), slotY(GEO, 13, 3)].map(roundToTenth));
+      expect(rings).toEqual(
+        topCheckers(GEO, newPosition(), 0, 13, 2).map((checker) =>
+          ringPath(checker, GEO.checkerRadius + 7, GEO.checkerDiameter / 2),
+        ),
+      );
       expect(labels).toEqual({ "10": "3", "7": "2×3" });
     });
 

@@ -1,3 +1,12 @@
+import {
+  Checkbox,
+  Input,
+  Modal as LibraryModal,
+  Link,
+  RadioInput,
+  Table,
+  Tabs,
+} from "e-ink-ui-lib";
 import { useState } from "react";
 import { NAME_MAX_LENGTH, NO_MOVE_SECONDS, type NoMoveSeconds } from "@/config/app.config";
 import { BUILD_INFO, type BuildInfo } from "@/config/build-info.config";
@@ -7,7 +16,6 @@ import { Chip } from "@/features/panel/icons.component";
 import { DEFAULT_NAMES, type SettingsData, type Theme } from "@/stores/settings.store";
 import { formatBuildTime, isSha, SHORT_SHA_LENGTH } from "./build-info.utils";
 import { Modal } from "./modal.component";
-import { type Tab, Tabs } from "./tabs.component";
 
 /** Settings fields that are on/off switches. */
 type BooleanSetting =
@@ -55,103 +63,81 @@ interface SettingsDialogProps {
   buildInfo?: BuildInfo;
 }
 
-/** Application name, version, build time and commit of the running build. */
+/** Application name, version, build time and commit of the running build, one per row. */
 export function AboutInfo({ info }: { info: BuildInfo }) {
   return (
-    <dl className="about">
-      <dt>Application</dt>
-      <dd>{info.title}</dd>
-      <dt>Version</dt>
-      <dd>{info.version}</dd>
-      <dt>Built</dt>
-      <dd>
-        <time dateTime={info.builtAt}>{formatBuildTime(info.builtAt)}</time>
-      </dd>
-      <dt>Commit</dt>
-      <dd>
-        {isSha(info.commit) ? (
-          <a
-            href={`${info.repository}/commit/${info.commit}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={info.commit}
-          >
-            {info.commit.slice(0, SHORT_SHA_LENGTH)}
-          </a>
-        ) : (
-          info.commit
-        )}
-      </dd>
-    </dl>
-  );
-}
-
-/** Props of {@link Checkbox}. */
-interface CheckboxProps {
-  /** Text next to the box. */
-  label: string;
-  /** Checked state. */
-  checked: boolean;
-  /** Called with the new state. */
-  onChange: (checked: boolean) => void;
-}
-
-/** A labelled checkbox. */
-function Checkbox({ label, checked, onChange }: CheckboxProps) {
-  return (
-    <label className="check">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-      />{" "}
-      {label}
-    </label>
+    <Table wrap className="compact about">
+      <Table.Body>
+        <Table.Row selectable={false}>
+          <Table.Cell>Application</Table.Cell>
+          <Table.Cell>{info.title}</Table.Cell>
+        </Table.Row>
+        <Table.Row selectable={false}>
+          <Table.Cell>Version</Table.Cell>
+          <Table.Cell>{info.version}</Table.Cell>
+        </Table.Row>
+        <Table.Row selectable={false}>
+          <Table.Cell>Built</Table.Cell>
+          <Table.Cell>
+            <time dateTime={info.builtAt}>{formatBuildTime(info.builtAt)}</time>
+          </Table.Cell>
+        </Table.Row>
+        <Table.Row selectable={false}>
+          <Table.Cell>Commit</Table.Cell>
+          <Table.Cell>
+            {isSha(info.commit) ? (
+              <Link external href={`${info.repository}/commit/${info.commit}`} title={info.commit}>
+                {info.commit.slice(0, SHORT_SHA_LENGTH)}
+              </Link>
+            ) : (
+              info.commit
+            )}
+          </Table.Cell>
+        </Table.Row>
+      </Table.Body>
+    </Table>
   );
 }
 
 /** Props of {@link RadioGroup}. */
 interface RadioGroupProps<Value> {
-  /** Name shared by the radio buttons. */
-  name: string;
-  /** Text in front of the options. */
-  legend: string;
+  /** Text above the options. */
+  label: string;
   /** The options in display order. */
   options: readonly RadioOption<Value>[];
   /** Chosen value. */
   value: Value;
   /** Called with the newly chosen value. */
   onChange: (value: Value) => void;
-  /** Puts the legend on its own line above the options. */
-  stacked?: boolean;
 }
 
-/** Radio buttons for one choice out of a few. */
+/** Radio buttons for one choice out of a few; the library only knows text values. */
 function RadioGroup<Value extends string | number>({
-  name,
-  legend,
+  label,
   options,
   value,
   onChange,
-  stacked = false,
 }: RadioGroupProps<Value>) {
+  /** Reports the option that belongs to the chosen text value. */
+  const choose = (chosen: string) => {
+    const option = options.find((candidate) => String(candidate.value) === chosen);
+
+    if (option) onChange(option.value);
+  };
+
   return (
-    <fieldset className={stacked ? "stacked" : undefined}>
-      <legend>{legend}</legend>
+    <RadioInput.Group
+      label={label}
+      orientation="horizontal"
+      value={String(value)}
+      onChange={choose}
+    >
       {options.map((option) => (
-        <label key={option.value}>
-          <input
-            type="radio"
-            name={name}
-            value={option.value}
-            aria-label={option.spokenLabel}
-            checked={value === option.value}
-            onChange={() => onChange(option.value)}
-          />{" "}
+        <RadioInput key={option.value} value={String(option.value)} aria-label={option.spokenLabel}>
           {option.label}
-        </label>
+        </RadioInput>
       ))}
-    </fieldset>
+    </RadioInput.Group>
   );
 }
 
@@ -189,11 +175,9 @@ export function SettingsDialog({
 
   /** A checkbox bound to the boolean form field `field`. */
   const toggle = (field: BooleanSetting, label: string) => (
-    <Checkbox
-      label={label}
-      checked={form[field]}
-      onChange={(checked) => edit({ [field]: checked })}
-    />
+    <Checkbox checked={form[field]} onChange={(checked) => edit({ [field]: checked })}>
+      {label}
+    </Checkbox>
   );
 
   /** Saves the form; empty names fall back to the defaults. */
@@ -208,92 +192,63 @@ export function SettingsDialog({
 
   /** The name input of one player. */
   const nameField = (player: Player, label: string) => (
-    <label>
+    <Input
+      className="name-field"
+      maxLength={NAME_MAX_LENGTH}
+      value={form.names[player]}
+      onChange={(name) => editName(player, name)}
+      aria-label={label}
+    >
       <Chip player={player} />
-      <input
-        type="text"
-        maxLength={NAME_MAX_LENGTH}
-        value={form.names[player]}
-        onChange={(event) => editName(player, event.target.value)}
-        aria-label={label}
-      />
-    </label>
+    </Input>
   );
 
-  const tabs: readonly Tab[] = [
-    {
-      id: "players",
-      title: "Players",
-      content: (
-        <>
+  return (
+    <Modal title="Settings" onClose={onClose} onAccept={save} size="xl">
+      <Tabs keepMounted label="Settings groups">
+        <Tabs.Item id="players">Players</Tabs.Item>
+        <Tabs.Item id="rules">Rules</Tabs.Item>
+        <Tabs.Item id="play">Gameplay</Tabs.Item>
+        <Tabs.Item id="display">Display</Tabs.Item>
+        <Tabs.Item id="about">About</Tabs.Item>
+        <Tabs.Content id="players">
           {nameField(WHITE, "White player name")}
           {nameField(BLACK, "Black player name")}
           {toggle("flip", "Turn Black’s side upside down (face-to-face play)")}
-        </>
-      ),
-    },
-    {
-      id: "rules",
-      title: "Rules",
-      content: (
-        <>
+        </Tabs.Content>
+        <Tabs.Content id="rules">
           {toggle("cube", "Use the doubling cube")}
           {toggle("jacoby", "Jacoby rule (gammons only count once the cube is turned)")}
           {toggle(
             "exactBearOff",
             "Bear off only with the exact number (applies from the next game)",
           )}
-        </>
-      ),
-    },
-    {
-      id: "play",
-      title: "Gameplay",
-      content: (
-        <>
+        </Tabs.Content>
+        <Tabs.Content id="play">
           {toggle("hints", "Show possible moves of a selected checker")}
           {toggle("anim", "Dice roll animation")}
           <RadioGroup
-            name="no-move-seconds"
-            legend="Hand over when no move is possible"
+            label="Hand over when no move is possible"
             options={NO_MOVE_OPTIONS}
             value={form.noMoveSeconds}
             onChange={(noMoveSeconds) => edit({ noMoveSeconds })}
-            stacked
           />
-        </>
-      ),
-    },
-    {
-      id: "display",
-      title: "Display",
-      content: (
-        <>
+        </Tabs.Content>
+        <Tabs.Content id="display">
           <RadioGroup
-            name="theme"
-            legend="Theme"
+            label="Theme"
             options={THEME_OPTIONS}
             value={form.theme}
             onChange={(theme) => edit({ theme })}
           />
           {toggle("pointNumbers", "Show numbers below field")}
-        </>
-      ),
-    },
-    { id: "about", title: "About", content: <AboutInfo info={buildInfo} /> },
-  ];
-
-  return (
-    <Modal title="Settings" onClose={onClose} wide list>
-      <Tabs label="Settings groups" tabs={tabs} />
-      <div className="row">
-        <button type="button" className="pri" onClick={save}>
-          Save
-        </button>
-        <button type="button" onClick={onClose}>
-          Cancel
-        </button>
-      </div>
+        </Tabs.Content>
+        <Tabs.Content id="about">
+          <AboutInfo info={buildInfo} />
+        </Tabs.Content>
+      </Tabs>
+      <LibraryModal.CloseButton>Cancel</LibraryModal.CloseButton>
+      <LibraryModal.ActionButton>Save</LibraryModal.ActionButton>
     </Modal>
   );
 }

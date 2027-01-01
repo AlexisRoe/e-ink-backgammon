@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
+import { renderWithProviders } from "e-ink-ui-lib/testing";
 import { HISTORY_STORAGE_KEY } from "@/storage/storage.constants";
 import { type HistoryEntry, useHistoryStore } from "@/stores/history.store";
 import { HistoryDialog } from "./history-dialog.component";
@@ -38,7 +39,7 @@ const abandoned: HistoryEntry = {
 };
 
 function open(entries: readonly HistoryEntry[]) {
-  render(
+  renderWithProviders(
     <HistoryDialog
       entries={entries}
       names={["Ann", "Bob"]}

@@ -1,6 +1,6 @@
 {
   "name": "e-ink-backgammon",
-  "version": "1.9.1",
+  "version": "1.10.0",
   "description": "Offline-first backgammon PWA for two players on one e-ink tablet",
   "keywords": [
     "react",
@@ -40,7 +40,7 @@
     "node": ">=26.15.1"
   },
   "dependencies": {
-    "@fontsource/atkinson-hyperlegible": "5.3.1",
+    "e-ink-ui-lib": "1.8.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zustand": "5.1.1"

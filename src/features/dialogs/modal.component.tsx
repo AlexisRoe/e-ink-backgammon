@@ -1,68 +1,43 @@
-import { type ReactNode, useEffect, useRef } from "react";
-import { TurnIcon } from "@/features/panel/icons.component";
+import { Modal as LibraryModal, type ModalSize } from "e-ink-ui-lib";
+import type { ReactNode } from "react";
 import { useDialogFlip } from "./dialog-flip.hook";
 
 /** Props of {@link Modal}. */
 interface ModalProps {
   /** Heading, also the dialog's accessible name. */
   title: string;
-  /** Called on Escape. */
+  /** Called on Escape and by `Modal.CloseButton`. */
   onClose: () => void;
-  /** Dialog content. */
+  /** Called by `Modal.ActionButton`; closes the dialog by default. */
+  onAccept?: () => void;
+  /** Dialog content, with the footer buttons as direct children. */
   children: ReactNode;
-  /** Use the wide box, e.g. for a row of tabs. */
-  wide?: boolean;
-  /** Keep everything but the `.scroll` area in place, e.g. for a long list. */
-  list?: boolean;
+  /** Width of the dialog, `"md"` by default. */
+  size?: ModalSize;
 }
 
 /**
- * Modal dialog shell: veil, framed box, focus on open, Escape closes. Faces
- * Black when flipped; in face-to-face play a button turns it to the other player.
+ * Library modal with this game's behaviour: taps beside it are ignored, and it
+ * faces Black when flipped; in face-to-face play a button turns it to the other player.
  */
-export function Modal({ title, onClose, children, wide = false, list = false }: ModalProps) {
-  const boxRef = useRef<HTMLDivElement>(null);
+export function Modal({ title, onClose, onAccept = onClose, children, size = "md" }: ModalProps) {
   const { flipped, canTurn, turn } = useDialogFlip();
 
-  useEffect(() => {
-    boxRef.current?.focus();
-  }, []);
-
-  useEffect(() => {
-    /** Closes the dialog on Escape. */
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
-  const boxClass = ["box", wide && "wide", list && "list"].filter(Boolean).join(" ");
-
   return (
-    <div className={flipped ? "dlg flip" : "dlg"}>
-      <div
-        className={boxClass}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="dlg-title"
-        tabIndex={-1}
-        ref={boxRef}
-      >
-        {canTurn && (
-          <button
-            type="button"
-            className="turn"
-            aria-label="Turn to the other player"
-            onClick={turn}
-          >
-            <TurnIcon />
-          </button>
-        )}
-        <h2 id="dlg-title">{title}</h2>
-        {children}
-      </div>
-    </div>
+    <LibraryModal
+      open
+      title={title}
+      size={size}
+      onClosed={onClose}
+      onAccept={onAccept}
+      closeOnEscape
+      closeOnOverlayClick={false}
+      scrollBody
+      flipped={flipped}
+      {...(canTurn && { onTurn: turn })}
+      turnLabel="Turn to the other player"
+    >
+      {children}
+    </LibraryModal>
   );
 }

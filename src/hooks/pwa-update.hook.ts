@@ -1,6 +1,6 @@
 import { useRegisterSW } from "virtual:pwa-register/react";
+import { scheduleUpdateChecks } from "e-ink-ui-lib";
 import { UPDATE_CHECK_INTERVAL_MS } from "@/config/app.config";
-import { scheduleUpdateChecks } from "./pwa-update.utils";
 
 /**
  * Registers the service worker and keeps the app up to date without user

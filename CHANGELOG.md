@@ -2,6 +2,19 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Detailed release documents are in [docs/releases](docs/releases) and published as [GitHub Releases](https://github.com/AlexisRoe/e-ink-backgammon/releases).
 
+## [1.10.0] – 2027-01-02
+
+A new look with the author's own component library. Release document: [docs/releases/v1.10.0.md](docs/releases/v1.10.0.md).
+
+### Changed
+- Buttons, dialogs, tabs, form fields, the history table and the icons now come from `e-ink-ui-lib`, in its square-cornered look. The board keeps its design.
+- The font is JetBrains Mono instead of Atkinson Hyperlegible, also for the numbers on the board.
+- The name fields in the settings have a button to clear them.
+- "Clear history" moved from the bottom of the history to the row above the table, and the whole history scrolls below its title, with the column titles staying in view.
+
+### Fixed
+- The dashed rings of selected checkers no longer reach into the neighbouring checkers of the stack.
+
 ## [1.9.1] – 2027-01-01
 
 Updated tools and libraries; nothing changes in the game. Release document: [docs/releases/v1.9.1.md](docs/releases/v1.9.1.md).

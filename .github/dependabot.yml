@@ -6,6 +6,8 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+      # Own library, permanently exempt (ADR 0022).
+      exclude: ["e-ink-ui-lib"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]

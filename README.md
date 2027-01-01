@@ -81,17 +81,17 @@ White moves from point 24 toward 1, Black the opposite way. The short rules are 
 | ![Double offered](screenshots/double-offer.png) **Double offered:** Take or Drop                                                                  | ![Route choice](screenshots/route-choice.png) **Route choice:** same target, different hits                 |
 | ![Game over](screenshots/game-over.png) **Game over:** points, result and rounds                                                                  | ![History](screenshots/history.png) **History** with totals per player                                      |
 | ![Settings](screenshots/settings.png) **Settings:** grouped into five tabs                                                             | ![Rules](screenshots/rules.png) **Rules in brief**                                                          |
-| ![Dialog turned to the other player](screenshots/turned-dialog.png) **Turned dialog:** the round button turns any dialog in face-to-face play | ![Board without point numbers](screenshots/no-numbers.png) **Numbers off:** the black boxes still mark the points you can move from |
+| ![Dialog turned to the other player](screenshots/turned-dialog.png) **Turned dialog:** the button with the two arrows turns any dialog in face-to-face play | ![Board without point numbers](screenshots/no-numbers.png) **Numbers off:** the black boxes still mark the points you can move from |
 | ![Two checkers selected after a double](screenshots/several-checkers.png) **Several checkers:** after a double, two selected checkers and the targets both can reach | |
 
 ## Technologies
 
 | Purpose     | Technology                                                                    |
 | ----------- | ----------------------------------------------------------------------------- |
-| UI          | React 19, TypeScript (strict), plain CSS, SVG via JSX                         |
+| UI          | React 19, TypeScript (strict), `e-ink-ui-lib`, plain CSS, SVG via JSX         |
 | State       | zustand with validated localStorage persistence                               |
 | Build & PWA | Vite, vite-plugin-pwa (Workbox, precache, auto update)                        |
-| Font        | Atkinson Hyperlegible via `@fontsource` (self-hosted)                         |
+| Font        | JetBrains Mono from `e-ink-ui-lib` (self-hosted)                              |
 | Quality     | Biome (lint + format), Vitest + Testing Library (coverage thresholds), CodeQL |
 | Hosting     | Cloudflare Workers (static assets) via Workers Builds                         |
 

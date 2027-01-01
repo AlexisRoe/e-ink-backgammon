@@ -108,7 +108,7 @@ describe("App", () => {
     tapPoint(13, 4);
     expect(screen.getByTestId("selection")).toBeInTheDocument();
     expect(document.querySelector("[data-target]")).toBeNull();
-    expect(document.querySelector("path[stroke-dasharray]")).toBeNull();
+    expect(document.querySelector("[data-layer='base'] path[stroke-dasharray]")).toBeNull();
     tapPoint(7);
     expect(game().played).toEqual([{ from: 13, to: 7, die: 6 }]);
   });
@@ -277,23 +277,22 @@ describe("App", () => {
     const pos = makePosition({ 12: -1, 24: -14, 16: 1, 1: 14 });
     loadGame({ phase: "moving", turn: 1, dice: [6, 4], pos, turnStart: pos });
     render(<App />);
-    /** The veil around the open dialog. */
-    const veil = () => screen.getByRole("dialog").parentElement;
+    const dialog = () => screen.getByRole("dialog");
     tapPoint(12);
     tapPoint(22);
     expect(screen.getByRole("dialog", { name: "Choose your route" })).toBeInTheDocument();
-    expect(veil()).toHaveClass("flip");
+    expect(dialog()).toHaveClass("eink-modal--flipped");
     fireEvent.keyDown(document, { key: "Escape" });
     fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Menu" }));
-    expect(veil()).not.toHaveClass("flip");
+    expect(dialog()).not.toHaveClass("eink-modal--flipped");
     fireEvent.keyDown(document, { key: "Escape" });
     fireEvent.click(within(panel(/Black/)).getByRole("button", { name: "Menu" }));
     fireEvent.click(screen.getByRole("button", { name: "Rules" }));
-    expect(veil()).toHaveClass("flip");
+    expect(dialog()).toHaveClass("eink-modal--flipped");
     fireEvent.keyDown(document, { key: "Escape" });
     fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Menu" }));
     fireEvent.click(screen.getByRole("button", { name: "White resigns" }));
-    expect(screen.getByRole("dialog", { name: "Black wins" }).parentElement).toHaveClass("flip");
+    expect(screen.getByRole("dialog", { name: "Black wins" })).toHaveClass("eink-modal--flipped");
     useSettingsStore.setState({ flip: false });
   });
 
@@ -425,7 +424,7 @@ describe("App", () => {
   });
 
   describe("turning a dialog", () => {
-    const veil = () => screen.getByRole("dialog").parentElement;
+    const dialog = () => screen.getByRole("dialog");
     const turn = () => screen.getByRole("button", { name: "Turn to the other player" });
     const openMenu = (name: RegExp) =>
       fireEvent.click(within(panel(name)).getByRole("button", { name: "Menu" }));
@@ -437,7 +436,7 @@ describe("App", () => {
       fireEvent.click(screen.getByRole("button", { name: "Settings" }));
       fireEvent.click(screen.getByRole("tab", { name: "Gameplay" }));
       fireEvent.click(turn());
-      expect(veil()).toHaveClass("flip");
+      expect(dialog()).toHaveClass("eink-modal--flipped");
       expect(screen.getByRole("tabpanel", { name: "Gameplay" })).toBeInTheDocument();
     });
 
@@ -445,24 +444,24 @@ describe("App", () => {
       useSettingsStore.setState({ flip: true });
       render(<App />);
       openMenu(/White/);
-      expect(veil()).not.toHaveClass("flip");
+      expect(dialog()).not.toHaveClass("eink-modal--flipped");
       turn().focus();
       fireEvent.click(turn());
-      expect(veil()).toHaveClass("flip");
+      expect(dialog()).toHaveClass("eink-modal--flipped");
       expect(screen.getByRole("dialog")).toContainElement(document.activeElement as HTMLElement);
       fireEvent.click(turn());
-      expect(veil()).not.toHaveClass("flip");
+      expect(dialog()).not.toHaveClass("eink-modal--flipped");
 
       fireEvent.click(turn());
       fireEvent.click(screen.getByRole("button", { name: "History" }));
-      expect(screen.getByRole("dialog", { name: "Game history" }).parentElement).toHaveClass(
-        "flip",
+      expect(screen.getByRole("dialog", { name: "Game history" })).toHaveClass(
+        "eink-modal--flipped",
       );
       fireEvent.keyDown(document, { key: "Escape" });
       expect(screen.queryByRole("dialog")).toBeNull();
 
       openMenu(/White/);
-      expect(veil()).not.toHaveClass("flip");
+      expect(dialog()).not.toHaveClass("eink-modal--flipped");
       useSettingsStore.setState({ flip: false });
     });
 
@@ -473,8 +472,8 @@ describe("App", () => {
       openMenu(/White/);
       fireEvent.click(turn());
       fireEvent.click(screen.getByRole("button", { name: "Black resigns" }));
-      expect(screen.getByRole("dialog", { name: "White wins" }).parentElement).not.toHaveClass(
-        "flip",
+      expect(screen.getByRole("dialog", { name: "White wins" })).not.toHaveClass(
+        "eink-modal--flipped",
       );
       expect(turn()).toBeInTheDocument();
       useSettingsStore.setState({ flip: false });

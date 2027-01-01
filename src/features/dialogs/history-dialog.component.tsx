@@ -1,3 +1,4 @@
+import { Button, Checkbox, Flex, Modal as LibraryModal, Table, Text } from "e-ink-ui-lib";
 import { useState } from "react";
 import { BLACK, WHITE } from "@/engine/position.utils";
 import { Chip } from "@/features/panel/icons.component";
@@ -34,8 +35,8 @@ export function HistoryDialog({ entries, names, onAskClear, onClose }: HistoryDi
   const stats = winStats(visible);
 
   return (
-    <Modal title="Game history" onClose={onClose} list>
-      <p className="stats" data-testid="stats">
+    <Modal title="Game history" onClose={onClose} size="xl">
+      <Text className="stats" data-testid="stats">
         {showAll ? (
           <>
             Games: <b>{visible.length}</b> ({stats.completed} completed,{" "}
@@ -48,71 +49,58 @@ export function HistoryDialog({ entries, names, onAskClear, onClose }: HistoryDi
         )}{" "}
         · <Chip player={WHITE} /> {names[WHITE]}: <b>{plural(stats.wins[WHITE], "win")}</b> ·{" "}
         <Chip player={BLACK} /> {names[BLACK]}: <b>{plural(stats.wins[BLACK], "win")}</b>
-      </p>
+      </Text>
       {totals.length > 0 && (
-        <p data-testid="totals">
+        <Text data-testid="totals">
           {totals.map((total, i) => (
             <span key={total.name}>
               {i > 0 && " · "}
               <b>{total.name}</b>: {plural(total.wins, "win")}, {total.points} pts
             </span>
           ))}
-        </p>
+        </Text>
       )}
-      <label className="check">
-        <input
-          type="checkbox"
-          checked={showAll}
-          onChange={(event) => setShowAll(event.target.checked)}
-        />
-        Show all games
-      </label>
-      {newestFirst.length ? (
-        <div className="scroll">
-          <table>
-            <thead>
-              <tr>
-                <th className="n">#</th>
-                <th>Ended</th>
-                <th>Players</th>
-                <th>Result</th>
-                <th className="n">Rounds</th>
-                <th className="n">Pts</th>
-              </tr>
-            </thead>
-            <tbody>
-              {newestFirst.map((entry) => (
-                <tr key={entry.n}>
-                  <td className="n">{entry.n}</td>
-                  <td>{formatEnded(entry.end)}</td>
-                  <td>
-                    {entry.names[WHITE]} vs {entry.names[BLACK]}
-                  </td>
-                  <td>{historyResultText(entry)}</td>
-                  <td className="n">{entry.rounds}</td>
-                  <td className="n">{entry.finished ? entry.points : "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <p>
-          {entries.length
-            ? "No fully played games yet."
-            : "No games yet. Finished and abandoned games appear here."}
-        </p>
-      )}
-      <div className="row">
-        <button type="button" className="pri" onClick={onClose}>
-          Close
-        </button>
+      <Flex justify="space-between" align="center">
+        <Checkbox checked={showAll} onChange={setShowAll}>
+          Show all games
+        </Checkbox>
         {entries.length > 0 && (
-          <button type="button" className="sm" onClick={onAskClear}>
+          <Button.Outlined size="sm" onClick={onAskClear}>
             Clear history
-          </button>
+          </Button.Outlined>
         )}
-      </div>
+      </Flex>
+      <Table wrap stickyHeader className="compact">
+        <Table.Head>
+          <Table.HeaderCell className="n">#</Table.HeaderCell>
+          <Table.HeaderCell>Ended</Table.HeaderCell>
+          <Table.HeaderCell>Players</Table.HeaderCell>
+          <Table.HeaderCell>Result</Table.HeaderCell>
+          <Table.HeaderCell className="n">Rounds</Table.HeaderCell>
+          <Table.HeaderCell className="n">Pts</Table.HeaderCell>
+        </Table.Head>
+        <Table.Body
+          emptyLabel={
+            entries.length
+              ? "No fully played games yet."
+              : "No games yet. Finished and abandoned games appear here."
+          }
+        >
+          {newestFirst.map((entry) => (
+            <Table.Row key={entry.n} selectable={false}>
+              <Table.Cell className="n">{entry.n}</Table.Cell>
+              <Table.Cell>{formatEnded(entry.end)}</Table.Cell>
+              <Table.Cell>
+                {entry.names[WHITE]} vs {entry.names[BLACK]}
+              </Table.Cell>
+              <Table.Cell>{historyResultText(entry)}</Table.Cell>
+              <Table.Cell className="n">{entry.rounds}</Table.Cell>
+              <Table.Cell className="n">{entry.finished ? entry.points : "—"}</Table.Cell>
+            </Table.Row>
+          ))}
+        </Table.Body>
+      </Table>
+      <LibraryModal.ActionButton>Close</LibraryModal.ActionButton>
     </Modal>
   );
 }

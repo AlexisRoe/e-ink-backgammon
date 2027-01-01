@@ -1,4 +1,5 @@
 import { BLACK, WHITE } from "@/engine/position.utils";
+import { makePosition } from "@/test/positions.utils";
 import {
   barSlot,
   boardHeight,
@@ -8,8 +9,10 @@ import {
   labelRotation,
   pointX,
   readerDown,
+  ringPath,
   slotY,
   tooltipPath,
+  topCheckers,
   towardsMiddle,
   trayY,
 } from "./board-geometry.utils";
@@ -140,5 +143,39 @@ describe("boardHighlights", () => {
     const hidden = boardHighlights({ phase: "moving", turn: BLACK }, targets, false);
     expect(hidden.outlined.size).toBe(0);
     expect(hidden.trayTarget).toBe(-1);
+  });
+});
+
+describe("selection rings", () => {
+  const geo = geometry(1200, 900);
+  /** Which sides of the top `count` checkers on `location` are touched, as [above, below]. */
+  const touched = (pos: ReturnType<typeof makePosition>, location: number | "bar", count: number) =>
+    topCheckers(geo, pos, WHITE, location, count).map((checker) => [
+      checker.touchedAbove,
+      checker.touchedBelow,
+    ]);
+
+  it("knows the touching checkers on top points, bottom points, the bar and alone", () => {
+    const pos = makePosition({ 13: 3, 6: 3, 8: 1 }, [2, 0]);
+    expect(touched(pos, 13, 2)).toEqual([
+      [true, false],
+      [true, true],
+    ]);
+    expect(touched(pos, 6, 2)).toEqual([
+      [false, true],
+      [true, true],
+    ]);
+    expect(touched(pos, "bar", 2)).toEqual([
+      [true, false],
+      [false, true],
+    ]);
+    expect(touched(pos, 8, 1)).toEqual([[false, false]]);
+  });
+
+  it("ends a ring halfway to a touching checker and closes it elsewhere", () => {
+    const checker = { x: 100, y: 100, touchedAbove: true, touchedBelow: false };
+    expect(ringPath(checker, 50, 40)).toBe(
+      "M70 60 A50 50 0 0 0 100 150M130 60 A50 50 0 0 1 100 150",
+    );
   });
 });
