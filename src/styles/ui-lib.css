@@ -4,6 +4,7 @@
 @import "e-ink-ui-lib/css/button.css";
 @import "e-ink-ui-lib/css/card.css";
 @import "e-ink-ui-lib/css/checkbox.css";
+@import "e-ink-ui-lib/css/description.css";
 @import "e-ink-ui-lib/css/flex.css";
 @import "e-ink-ui-lib/css/grid.css";
 @import "e-ink-ui-lib/css/input.css";
@@ -110,23 +111,28 @@
   }
 }
 
-/* Tables (history, About): low rows, columns as wide as their content. */
-.compact {
-  table-layout: auto;
-}
-.compact th,
-.compact td {
-  padding: 6px 8px;
-}
+/* About: small names above large values, as in E-ink Solitaire. */
 .about {
-  border: 0;
+  width: 100%;
 }
-.about td:first-child {
-  width: 160px;
-  padding-left: 0;
+.eink-description__label {
+  font-size: 14px;
+  color: var(--ink);
+}
+.eink-description__value {
+  font-size: 18px;
   font-weight: 700;
 }
-.compact .n {
+
+/* History: low rows, columns as wide as their content. */
+.history {
+  table-layout: auto;
+}
+.history th,
+.history td {
+  padding: 6px 8px;
+}
+.history .n {
   text-align: right;
   white-space: nowrap;
 }
