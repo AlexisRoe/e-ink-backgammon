@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
+import { renderWithProviders } from "e-ink-ui-lib/testing";
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_NO_MOVE_SECONDS } from "@/config/app.config";
 import type { SettingsData } from "@/stores/settings.store";
@@ -22,7 +23,7 @@ const TAB_NAMES = ["Players", "Rules", "Gameplay", "Display", "About"];
 function setup() {
   const onSave = vi.fn();
   const onClose = vi.fn();
-  render(<SettingsDialog settings={SETTINGS} onSave={onSave} onClose={onClose} />);
+  renderWithProviders(<SettingsDialog settings={SETTINGS} onSave={onSave} onClose={onClose} />);
 
   return { onSave, onClose };
 }

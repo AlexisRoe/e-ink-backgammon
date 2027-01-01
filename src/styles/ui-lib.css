@@ -1,0 +1,135 @@
+/* Library styles of the components in use. Its full style.css is left out: that also
+   resets the whole page, removes the focus outlines and filters #root to greyscale. */
+@import "e-ink-ui-lib/css/tokens.css";
+@import "e-ink-ui-lib/css/button.css";
+@import "e-ink-ui-lib/css/card.css";
+@import "e-ink-ui-lib/css/checkbox.css";
+@import "e-ink-ui-lib/css/flex.css";
+@import "e-ink-ui-lib/css/grid.css";
+@import "e-ink-ui-lib/css/input.css";
+@import "e-ink-ui-lib/css/label.css";
+@import "e-ink-ui-lib/css/link.css";
+@import "e-ink-ui-lib/css/list.css";
+@import "e-ink-ui-lib/css/modal.css";
+@import "e-ink-ui-lib/css/radio-input.css";
+@import "e-ink-ui-lib/css/segmented.css";
+@import "e-ink-ui-lib/css/table.css";
+@import "e-ink-ui-lib/css/tabs.css";
+@import "e-ink-ui-lib/css/text.css";
+
+/* The package does not export its font files, hence the path into node_modules. */
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../../node_modules/e-ink-ui-lib/dist/JetBrainsMono-VariableFont_wght.ttf")
+    format("truetype");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+/* The library follows the app theme. Inter is left out: it would add 875 kB for a few labels. */
+:root {
+  --eink-color-primary: var(--ink);
+  --eink-color-secondary: var(--paper);
+  --eink-color-background: var(--paper);
+  --eink-color-overlay-semi-transparent: var(--veil);
+  --eink-font-family-secondary: var(--eink-font-family-main);
+}
+
+/* Touch targets and bold labels; narrow padding so the labels fit the portrait rail. */
+.eink-button {
+  font-weight: 700;
+  min-height: 44px;
+}
+.eink-button--icon {
+  min-width: 44px;
+}
+.btns .eink-button:not(.eink-button--icon) {
+  padding-inline: 4px;
+}
+.hb .btns .eink-button:not(.eink-button--icon) {
+  min-width: 78px;
+}
+.eink-checkbox,
+.eink-radio-input {
+  min-height: 36px;
+}
+
+/* Dialogs: wider than the library's sizes, buttons share the full width, main action first. */
+.eink-modal {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.eink-modal--md {
+  max-width: 640px;
+}
+.eink-modal--xl {
+  max-width: 920px;
+}
+.eink-modal__footer {
+  flex-direction: row-reverse;
+}
+.eink-modal__footer > *,
+.actions > * {
+  flex: 1 1 140px;
+}
+.eink-modal__turn svg {
+  width: 24px;
+  height: 24px;
+}
+.eink-modal__body > * + * {
+  margin-top: 12px;
+}
+
+/* Settings: compact tabs that stay in view on a low screen. */
+.eink-segmented {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.eink-segmented__item {
+  padding: 14px 4px;
+}
+.eink-tabs__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.name-field {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+.name-field .eink-input__label {
+  display: flex;
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .eink-segmented__item {
+    font-size: 11px;
+  }
+}
+
+/* Tables (history, About): low rows, columns as wide as their content. */
+.compact {
+  table-layout: auto;
+}
+.compact th,
+.compact td {
+  padding: 6px 8px;
+}
+.about {
+  border: 0;
+}
+.about td:first-child {
+  width: 160px;
+  padding-left: 0;
+  font-weight: 700;
+}
+.compact .n {
+  text-align: right;
+  white-space: nowrap;
+}
+.stats svg {
+  vertical-align: middle;
+}

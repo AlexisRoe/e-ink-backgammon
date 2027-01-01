@@ -7,7 +7,7 @@ The game exists as a single-file HTML prototype (vanilla JS, SVG strings assigne
 
 ## Decision
 - Same toolchain as the sister project: React 19, TypeScript strict (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), Vite, vite-plugin-pwa, zustand, Biome, Vitest with Testing Library.
-- **No UI library.** The prototype's look (paper/ink tokens, printed board) is reproduced with plain CSS in `src/styles/app.css`; the board, dice and icons are SVG rendered through JSX.
+- **No UI library** (superseded by ADR 0022)**.** The prototype's look (paper/ink tokens, printed board) is reproduced with plain CSS in `src/styles/app.css`; the board, dice and icons are SVG rendered through JSX.
 - No `innerHTML` anywhere: everything goes through React, which also keeps the Trusted Types CSP (ADR 0003) satisfied.
 
 ## Consequences

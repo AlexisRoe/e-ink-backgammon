@@ -1,3 +1,4 @@
+import { useStableCallback } from "e-ink-ui-lib";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import {
@@ -22,7 +23,6 @@ import type { DialogState, RouteChoice } from "@/features/dialogs/dialog.types";
 import { rollDie } from "@/features/dice/random-die.utils";
 import type { RollAnimation } from "@/features/dice/roll-animation.hook";
 import type { PanelAction } from "@/features/panel/panel-view.utils";
-import { useStableCallback } from "@/hooks/stable-callback.hook";
 import { useGameStore } from "@/stores/game.store";
 import { useHistoryStore } from "@/stores/history.store";
 import { type SettingsData, useSettingsStore } from "@/stores/settings.store";

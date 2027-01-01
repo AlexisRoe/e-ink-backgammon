@@ -136,7 +136,7 @@ describe("minimal repaint", () => {
     fireEvent.click(within(panel(/White/)).getByRole("button", { name: "Menu" }));
     const recorders = [board(), panel(/White/), panel(/Black/)].map(watch);
     fireEvent.click(screen.getByRole("button", { name: "Turn to the other player" }));
-    expect(document.querySelector(".dlg")).toHaveClass("flip");
+    expect(screen.getByRole("dialog")).toHaveClass("eink-modal--flipped");
     for (const recorder of recorders) expect(recorder.nodes()).toEqual([]);
   });
 

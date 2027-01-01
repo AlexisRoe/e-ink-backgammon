@@ -1,3 +1,4 @@
+import { ModalProvider } from "e-ink-ui-lib";
 import { useMemo } from "react";
 import { OPENING_DICE_COUNT } from "@/engine/backgammon.constants";
 import type { Player } from "@/engine/backgammon.types";
@@ -90,59 +91,61 @@ export function App() {
       <main className={`app ${portrait ? "vb" : "hb"}`}>
         {portrait ? [panel(WHITE), board, panel(BLACK)] : [panel(BLACK), board, panel(WHITE)]}
       </main>
-      <DialogFlipContext.Provider value={dialogFlip}>
-        {dialog?.kind === "menu" && (
-          <MenuDialog
-            game={game}
-            onNew={controller.askNew}
-            onHistory={() => openDialog("history")}
-            onSettings={() => openDialog("settings")}
-            onRules={() => openDialog("rules")}
-            onResign={controller.resign}
-            onClose={closeDialog}
-          />
-        )}
-        {dialog?.kind === "askNew" && (
-          <ConfirmNewDialog onNew={controller.startNew} onClose={closeDialog} />
-        )}
-        {dialog?.kind === "over" && (
-          <GameOverDialog
-            game={game}
-            onNew={controller.startNew}
-            onHistory={() => openDialog("history")}
-            onClose={closeDialog}
-          />
-        )}
-        {dialog?.kind === "history" && (
-          <HistoryDialog
-            entries={historyEntries}
-            names={settings.names}
-            onAskClear={() => openDialog("askClear")}
-            onClose={closeDialog}
-          />
-        )}
-        {dialog?.kind === "askClear" && (
-          <ConfirmClearDialog
-            onClear={controller.clearHistory}
-            onCancel={() => openDialog("history")}
-          />
-        )}
-        {dialog?.kind === "settings" && (
-          <SettingsDialog
-            settings={settings}
-            onSave={controller.saveSettings}
-            onClose={closeDialog}
-          />
-        )}
-        {dialog?.kind === "rules" && <RulesDialog onClose={closeDialog} />}
-        {dialog?.kind === "route" && (
-          <RouteDialog
-            routes={dialog.routes}
-            onChoose={controller.chooseRoute}
-            onClose={closeDialog}
-          />
-        )}
-      </DialogFlipContext.Provider>
+      <ModalProvider>
+        <DialogFlipContext.Provider value={dialogFlip}>
+          {dialog?.kind === "menu" && (
+            <MenuDialog
+              game={game}
+              onNew={controller.askNew}
+              onHistory={() => openDialog("history")}
+              onSettings={() => openDialog("settings")}
+              onRules={() => openDialog("rules")}
+              onResign={controller.resign}
+              onClose={closeDialog}
+            />
+          )}
+          {dialog?.kind === "askNew" && (
+            <ConfirmNewDialog onNew={controller.startNew} onClose={closeDialog} />
+          )}
+          {dialog?.kind === "over" && (
+            <GameOverDialog
+              game={game}
+              onNew={controller.startNew}
+              onHistory={() => openDialog("history")}
+              onClose={closeDialog}
+            />
+          )}
+          {dialog?.kind === "history" && (
+            <HistoryDialog
+              entries={historyEntries}
+              names={settings.names}
+              onAskClear={() => openDialog("askClear")}
+              onClose={closeDialog}
+            />
+          )}
+          {dialog?.kind === "askClear" && (
+            <ConfirmClearDialog
+              onClear={controller.clearHistory}
+              onCancel={() => openDialog("history")}
+            />
+          )}
+          {dialog?.kind === "settings" && (
+            <SettingsDialog
+              settings={settings}
+              onSave={controller.saveSettings}
+              onClose={closeDialog}
+            />
+          )}
+          {dialog?.kind === "rules" && <RulesDialog onClose={closeDialog} />}
+          {dialog?.kind === "route" && (
+            <RouteDialog
+              routes={dialog.routes}
+              onChoose={controller.chooseRoute}
+              onClose={closeDialog}
+            />
+          )}
+        </DialogFlipContext.Provider>
+      </ModalProvider>
     </>
   );
 }

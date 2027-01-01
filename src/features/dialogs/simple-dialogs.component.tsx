@@ -1,3 +1,4 @@
+import { Button, Flex, Grid, Modal as LibraryModal, List, Text } from "e-ink-ui-lib";
 import { NO_PLAYER, TURNS_PER_ROUND } from "@/engine/backgammon.constants";
 import type { Player } from "@/engine/backgammon.types";
 import type { Game } from "@/engine/game.types";
@@ -38,37 +39,23 @@ export function MenuDialog({
   const running = game.phase !== "over" && !isUntouched(game);
   return (
     <Modal title="Menu" onClose={onClose}>
-      <div className="row">
-        <button type="button" onClick={onNew}>
-          New game
-        </button>
-        <button type="button" onClick={onHistory}>
-          History
-        </button>
-      </div>
-      <div className="row">
-        <button type="button" onClick={onSettings}>
-          Settings
-        </button>
-        <button type="button" onClick={onRules}>
-          Rules
-        </button>
-      </div>
-      {running && (
-        <div className="row">
-          <button type="button" onClick={() => onResign(WHITE)}>
-            {game.names[WHITE]} resigns
-          </button>
-          <button type="button" onClick={() => onResign(BLACK)}>
-            {game.names[BLACK]} resigns
-          </button>
-        </div>
-      )}
-      <div className="row">
-        <button type="button" className="pri" onClick={onClose}>
-          Back to game
-        </button>
-      </div>
+      <Grid gap="sm">
+        <Button.Outlined onClick={onNew}>New game</Button.Outlined>
+        <Button.Outlined onClick={onHistory}>History</Button.Outlined>
+        <Button.Outlined onClick={onSettings}>Settings</Button.Outlined>
+        <Button.Outlined onClick={onRules}>Rules</Button.Outlined>
+        {running && (
+          <>
+            <Button.Outlined onClick={() => onResign(WHITE)}>
+              {game.names[WHITE]} resigns
+            </Button.Outlined>
+            <Button.Outlined onClick={() => onResign(BLACK)}>
+              {game.names[BLACK]} resigns
+            </Button.Outlined>
+          </>
+        )}
+      </Grid>
+      <LibraryModal.ActionButton>Back to game</LibraryModal.ActionButton>
     </Modal>
   );
 }
@@ -76,16 +63,10 @@ export function MenuDialog({
 /** Confirmation before abandoning an unfinished game. */
 export function ConfirmNewDialog({ onNew, onClose }: { onNew: () => void; onClose: () => void }) {
   return (
-    <Modal title="Start a new game?" onClose={onClose}>
-      <p>The current game is not finished. It will be kept in the history as unfinished.</p>
-      <div className="row">
-        <button type="button" className="pri" onClick={onNew}>
-          Start new game
-        </button>
-        <button type="button" onClick={onClose}>
-          Keep playing
-        </button>
-      </div>
+    <Modal title="Start a new game?" onClose={onClose} onAccept={onNew}>
+      <Text>The current game is not finished. It will be kept in the history as unfinished.</Text>
+      <LibraryModal.CloseButton>Keep playing</LibraryModal.CloseButton>
+      <LibraryModal.ActionButton>Start new game</LibraryModal.ActionButton>
     </Modal>
   );
 }
@@ -112,23 +93,17 @@ export function GameOverDialog({ game, onNew, onHistory, onClose }: GameOverDial
 
   return (
     <Modal title={`${game.names[game.winner]} wins`} onClose={onClose}>
-      <p>
+      <Text>
         <b>{plural(result.points, "point")}</b> — {gameEndText(game)}, cube at {game.cube.value}.
-      </p>
-      <p>
+      </Text>
+      <Text>
         Finished in <b>{plural(rounds, "round")}</b> ({game.turns} turns).
-      </p>
-      <div className="row">
-        <button type="button" className="pri" onClick={onNew}>
-          New game
-        </button>
-        <button type="button" onClick={onHistory}>
-          History
-        </button>
-        <button type="button" onClick={onClose}>
-          Look at board
-        </button>
-      </div>
+      </Text>
+      <Flex gap="sm" wrap className="actions">
+        <Button onClick={onNew}>New game</Button>
+        <Button.Outlined onClick={onHistory}>History</Button.Outlined>
+        <Button.Outlined onClick={onClose}>Look at board</Button.Outlined>
+      </Flex>
     </Modal>
   );
 }
@@ -142,16 +117,10 @@ export function ConfirmClearDialog({
   onCancel: () => void;
 }) {
   return (
-    <Modal title="Clear all history?" onClose={onCancel}>
-      <p>This removes every recorded game and the point totals.</p>
-      <div className="row">
-        <button type="button" className="pri" onClick={onClear}>
-          Clear
-        </button>
-        <button type="button" onClick={onCancel}>
-          Cancel
-        </button>
-      </div>
+    <Modal title="Clear all history?" onClose={onCancel} onAccept={onClear}>
+      <Text>This removes every recorded game and the point totals.</Text>
+      <LibraryModal.CloseButton>Cancel</LibraryModal.CloseButton>
+      <LibraryModal.ActionButton>Clear</LibraryModal.ActionButton>
     </Modal>
   );
 }
@@ -170,20 +139,16 @@ interface RouteDialogProps {
 export function RouteDialog({ routes, onChoose, onClose }: RouteDialogProps) {
   return (
     <Modal title="Choose your route" onClose={onClose}>
-      <p>Both routes reach the same point but hit differently.</p>
-      <div className="row">
+      <Text>Both routes reach the same point but hit differently.</Text>
+      <Flex gap="sm" wrap className="actions">
         {routes.map((route) => (
-          <button key={`${route.via}|${route.hits}`} type="button" onClick={() => onChoose(route)}>
+          <Button.Outlined key={`${route.via}|${route.hits}`} onClick={() => onChoose(route)}>
             Via {route.via}
             {route.hits ? ` — hits on ${route.hits}` : " — no hit"}
-          </button>
+          </Button.Outlined>
         ))}
-      </div>
-      <div className="row">
-        <button type="button" className="sm" onClick={onClose}>
-          Cancel
-        </button>
-      </div>
+      </Flex>
+      <LibraryModal.CloseButton>Cancel</LibraryModal.CloseButton>
     </Modal>
   );
 }
@@ -191,54 +156,50 @@ export function RouteDialog({ routes, onChoose, onClose }: RouteDialogProps) {
 /** Short rules and how to play in this app. */
 export function RulesDialog({ onClose }: { onClose: () => void }) {
   return (
-    <Modal title="Rules in brief" onClose={onClose}>
-      <ul>
-        <li>
+    <Modal title="Rules in brief" onClose={onClose} size="xl">
+      <List>
+        <List.Item>
           Each player rolls one die to start; the higher die starts, rolls both dice again and moves
           first. Ties re-roll.
-        </li>
-        <li>
+        </List.Item>
+        <List.Item>
           White moves from point 24 toward 1, Black the opposite way. Point numbers on the board are
           shown from the side of the player to move.
-        </li>
-        <li>
+        </List.Item>
+        <List.Item>
           Each die is a separate move. Doubles are played four times. You must use both dice if you
           can; if only one can be used, you must use the higher one.
-        </li>
-        <li>
+        </List.Item>
+        <List.Item>
           You may not land on a point held by two or more opposing checkers. Landing on a single one
           (a blot) hits it onto the bar.
-        </li>
-        <li>
+        </List.Item>
+        <List.Item>
           Checkers on the bar must re-enter in the opponent’s home board before any other move.
-        </li>
-        <li>
+        </List.Item>
+        <List.Item>
           Once all 15 checkers are in your home board you bear off: with the exact number, or a
           higher number from your highest occupied point. With “Bear off only with the exact number”
           in the settings, only the exact number bears off.
-        </li>
-        <li>
+        </List.Item>
+        <List.Item>
           Before rolling you may double. The opponent takes (and owns the cube) or drops and loses
           the current stake.
-        </li>
-        <li>
+        </List.Item>
+        <List.Item>
           Win = 1 × cube. Gammon (loser bore off nothing) = 2 ×. Backgammon (and loser still on the
           bar or in the winner’s home board) = 3 ×.
-        </li>
-      </ul>
-      <p>
+        </List.Item>
+      </List>
+      <Text>
         <b>Playing here:</b> tap a checker; every point it can reach is outlined with the dice it
         uses — single steps and every combined stop (unless the hints are turned off in the
         settings; tapping a reachable point still moves). Tap a marked point to move. After a
         double, tap the same stack again to move up to four checkers together. Moves are final, and
         the turn passes automatically once all playable dice are used. Points you can move from have
         their number in a black box.
-      </p>
-      <div className="row">
-        <button type="button" className="pri" onClick={onClose}>
-          Close
-        </button>
-      </div>
+      </Text>
+      <LibraryModal.ActionButton>Close</LibraryModal.ActionButton>
     </Modal>
   );
 }

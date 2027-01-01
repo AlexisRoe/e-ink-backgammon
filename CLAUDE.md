@@ -23,7 +23,8 @@ Use `npm ci` to install. Node version: `.nvmrc` (`nvm use`).
 - Updates install automatically without a prompt (ADR 0003); keep every game state change persisted so a reload loses nothing.
 
 ## UI rules
-- Plain CSS in `src/styles/app.css` using the theme tokens `--paper`, `--ink`, `--mid`, `--soft`, `--veil`; light is the default theme (ADR 0006).
+- Use `e-ink-ui-lib` components for everything except the board, dice and checker chips (ADR 0022). Its styles are imported per component and adjusted in `src/styles/ui-lib.css`; never import its full `style.css`. It is permanently exempt from the seven-day dependency cooldown.
+- Own layout in plain CSS in `src/styles/app.css` using the theme tokens `--paper`, `--ink`, `--mid`, `--soft`, `--veil`; light is the default theme (ADR 0006).
 - SVG only through JSX; never `innerHTML` or `dangerouslySetInnerHTML`.
 - No CSS transitions or fades (e-ink); animations are hard-cut frames.
 - Checker colours are fixed (White white, Black black) in both themes.
